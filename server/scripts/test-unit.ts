@@ -1,0 +1,316 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { AddressInfo } from 'node:net';
+import { MaterialType } from '@prisma/client';
+import { Webhook } from 'svix';
+
+// Provide safe deterministic defaults before importing env/app so unit tests run completely offline in CI
+process.env.NODE_ENV = 'test';
+process.env.ALLOW_TEST_TOKENS = 'true';
+process.env.DATABASE_URL ||= 'postgresql://test:test@localhost:5432/ai_lms_test';
+process.env.DIRECT_URL ||= 'postgresql://test:test@localhost:5432/ai_lms_test';
+process.env.CLERK_SECRET_KEY ||= 'sk_test_unit_ci_dummy_key';
+process.env.GEMINI_API_KEY ||= 'AIza_unit_ci_dummy_key';
+process.env.GROQ_API_KEY ||= 'gsk_unit_ci_dummy_key';
+process.env.CLERK_WEBHOOK_SECRET ||= 'whsec_dGVzdF9zZWNyZXRfMzJfYnl0ZXNfbG9uZ19jaV9rZXk=';
+
+async function main() {
+  const { parseListQuery, toPaginatedResult } = await import('../src/lib/pagination');
+  const { formatMaterialSourceName } = await import('../src/lib/rag');
+  const { chatCache } = await import('../src/lib/chatCache');
+  const { validateFileSize, EXTENSION_MAP, MIME_TYPE_MAP } = await import('../src/middleware/upload');
+  const { AppError } = await import('../src/middleware/errorHandler');
+  const { aiTelemetry, extractUsageMeta } = await import('../src/lib/telemetry');
+  const { openApiSpec, renderDocsHtml } = await import('../src/docs/openapi');
+  const { prisma } = await import('../src/lib/prisma');
+  const { app } = await import('../src/app');
+
+  let passed = 0;
+  async function runCase(name: string, fn: () => Promise<void> | void) {
+    try {
+      await fn();
+      console.log(`  PASS: ${name}`);
+      passed += 1;
+    } catch (err) {
+      console.error(`  FAIL: ${name}`);
+      throw err;
+    }
+  }
+
+  console.log('Running fast offline unit & HTTP contract tests...\n');
+
+  await runCase('Pagination helper defaults, bounds clamping, and page counts', () => {
+    const def = parseListQuery({});
+    assert.equal(def.page, 1);
+    assert.equal(def.limit, 12);
+    assert.equal(def.skip, 0);
+    assert.equal(def.paginated, false);
+
+    const clamped = parseListQuery({ search: '  graphs  ', page: '3', limit: '999' });
+    assert.equal(clamped.search, 'graphs');
+    assert.equal(clamped.page, 3);
+    assert.equal(clamped.limit, 50);
+    assert.equal(clamped.skip, 100);
+    assert.equal(clamped.paginated, true);
+
+    const pageObj = toPaginatedResult(['a', 'b'], 25, 2, 10);
+    assert.equal(pageObj.totalPages, 3);
+  });
+
+  await runCase('RAG citation label formatting for pages, ranges, and headings', () => {
+    assert.equal(formatMaterialSourceName('notes.pdf', { page: 4 }), 'notes.pdf (p. 4)');
+    assert.equal(
+      formatMaterialSourceName('notes.pdf', { pageStart: 2, pageEnd: 5 }),
+      'notes.pdf (pp. 2-5)'
+    );
+    assert.equal(
+      formatMaterialSourceName('guide.md', { heading: 'Backpropagation' }),
+      'guide.md — Backpropagation'
+    );
+    assert.equal(formatMaterialSourceName('plain.txt', null), 'plain.txt');
+  });
+
+  await runCase('ChatCache key normalization, isolation, and course invalidation', () => {
+    chatCache.clearAll();
+    chatCache.set('c1', undefined, '  What is   BFS? ', {
+      answer: 'Breadth-first search.',
+      sources: [{ materialName: 'algo.txt', snippet: 'BFS explores level by level.' }],
+    });
+    chatCache.set('c2', 'm2', 'What is DFS?', {
+      answer: 'Depth-first search.',
+      sources: [],
+    });
+
+    const hit = chatCache.get('c1', undefined, 'what is bfs?');
+    assert.ok(hit);
+    assert.equal(hit.cached, true);
+    assert.equal(hit.answer, 'Breadth-first search.');
+
+    chatCache.clearCourse('c1');
+    assert.equal(chatCache.get('c1', undefined, 'what is bfs?'), null);
+    assert.ok(chatCache.get('c2', 'm2', 'What is DFS?'));
+    chatCache.clearAll();
+  });
+
+  await runCase('Upload MIME/extension map and file-size validation limits', () => {
+    assert.equal(EXTENSION_MAP['.pdf'], MaterialType.PDF);
+    assert.equal(MIME_TYPE_MAP['audio/mpeg'], MaterialType.AUDIO);
+    validateFileSize({ size: 5 * 1024 * 1024 } as Express.Multer.File, MaterialType.PDF);
+
+    assert.throws(
+      () => validateFileSize({ size: 60 * 1024 * 1024 } as Express.Multer.File, MaterialType.PDF),
+      (err: unknown) => err instanceof AppError && err.statusCode === 400
+    );
+    assert.throws(
+      () => validateFileSize({ size: 30 * 1024 * 1024 } as Express.Multer.File, MaterialType.AUDIO),
+      (err: unknown) => err instanceof AppError && err.statusCode === 400
+    );
+  });
+
+  await runCase('AI telemetry tracker & token metadata extractor', () => {
+    const before = aiTelemetry.getSnapshot().totalCalls;
+    const usage = extractUsageMeta({
+      usage_metadata: { input_tokens: 120, output_tokens: 45, total_tokens: 165 },
+    });
+    assert.deepEqual(usage, { input_tokens: 120, output_tokens: 45, total_tokens: 165 });
+
+    aiTelemetry.record({
+      operation: 'unit_test_op',
+      model: 'gemini-2.5-flash',
+      durationMs: 42,
+      success: true,
+      usage,
+    });
+    const after = aiTelemetry.getSnapshot();
+    assert.equal(after.totalCalls, before + 1);
+    assert.ok(after.totalInputTokens >= 120);
+    assert.ok(after.totalOutputTokens >= 45);
+  });
+
+  await runCase('OpenAPI specification & self-contained docs HTML contract', () => {
+    assert.equal(openApiSpec.openapi, '3.1.0');
+    assert.ok('/api/materials/{materialId}/reader' in openApiSpec.paths);
+    assert.ok('/api/courses/{id}/members' in openApiSpec.paths);
+    assert.ok('/api/webhooks/clerk' in openApiSpec.paths);
+    const html = renderDocsHtml();
+    assert.ok(html.toLowerCase().includes('<!doctype html>'));
+    assert.ok(html.includes('/api/docs.json'));
+    assert.ok(!html.includes('cdn.jsdelivr.net'));
+  });
+
+  // Ephemeral HTTP server checks (mocking Prisma user/course lookups cleanly in-memory)
+  const server = http.createServer(app);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+  const { port } = server.address() as AddressInfo;
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  const origUserFindUnique = prisma.user.findUnique;
+  const origUserUpsert = prisma.user.upsert;
+  const origUserDeleteMany = prisma.user.deleteMany;
+  const origCourseFindUnique = prisma.course.findUnique;
+  const origQueryRaw = prisma.$queryRaw;
+
+  (prisma as any).$queryRaw = async () => [{ '?column?': 1 }];
+
+  try {
+    await runCase('HTTP /health, X-Request-Id propagation, OpenAPI docs, and 401 auth guard', async () => {
+      const healthRes = await fetch(`${baseUrl}/health`, {
+        headers: { 'x-request-id': 'unit-req-123' },
+      });
+      assert.equal(healthRes.status, 200);
+      assert.equal(healthRes.headers.get('x-request-id'), 'unit-req-123');
+      const healthJson = (await healthRes.json()) as { status: string };
+      assert.equal(healthJson.status, 'ok');
+
+      const docsJsonRes = await fetch(`${baseUrl}/api/docs.json`);
+      assert.equal(docsJsonRes.status, 200);
+      const specJson = (await docsJsonRes.json()) as { openapi: string };
+      assert.equal(specJson.openapi, '3.1.0');
+
+      const docsHtmlRes = await fetch(`${baseUrl}/api/docs`);
+      assert.equal(docsHtmlRes.status, 200);
+      assert.ok((docsHtmlRes.headers.get('content-type') || '').includes('text/html'));
+
+      const unauthCourses = await fetch(`${baseUrl}/api/courses`);
+      assert.equal(unauthCourses.status, 401);
+
+      const unauthMetrics = await fetch(`${baseUrl}/api/metrics/ai`);
+      assert.equal(unauthMetrics.status, 401);
+    });
+
+    await runCase('HTTP /api/metrics/ai & OWNER_ONLY upload policy guard (403 for student)', async () => {
+      (prisma.user as any).findUnique = async ({ where }: any) => {
+        if (where.clerkId === 'unit_student') {
+          return {
+            id: 'stu_1',
+            clerkId: 'unit_student',
+            email: 'student@example.com',
+            name: 'Student',
+            role: 'STUDENT',
+          };
+        }
+        return null;
+      };
+      (prisma.course as any).findUnique = async () => ({
+        id: 'course_locked',
+        ownerId: 'owner_1',
+        uploadPolicy: 'OWNER_ONLY',
+        enrollments: [{ userId: 'stu_1' }],
+      });
+
+      const metricsRes = await fetch(`${baseUrl}/api/metrics/ai`, {
+        headers: { Authorization: 'Bearer test_token_unit_student' },
+      });
+      assert.equal(metricsRes.status, 200);
+      const metricsJson = (await metricsRes.json()) as { totalCalls: number };
+      assert.ok(metricsJson.totalCalls >= 1);
+
+      const uploadBlocked = await fetch(`${baseUrl}/api/materials/course_locked/text`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer test_token_unit_student',
+        },
+        body: JSON.stringify({ title: 'Blocked', content: 'Should fail with 403.' }),
+      });
+      assert.equal(uploadBlocked.status, 403);
+    });
+
+    await runCase('Svix Clerk webhook rejects tampered signatures and syncs verified users', async () => {
+      const secret = process.env.CLERK_WEBHOOK_SECRET!;
+      const payload = JSON.stringify({
+        type: 'user.created',
+        data: {
+          id: 'clerk_wh_1',
+          first_name: 'Ada',
+          last_name: 'Lovelace',
+          primary_email_address_id: 'em_1',
+          email_addresses: [{ id: 'em_1', email_address: 'ada@example.com' }],
+        },
+      });
+
+      const missingHdr = await fetch(`${baseUrl}/api/webhooks/clerk`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      });
+      assert.equal(missingHdr.status, 400);
+
+      const invalidSig = await fetch(`${baseUrl}/api/webhooks/clerk`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'svix-id': 'msg_bad',
+          'svix-timestamp': String(Math.floor(Date.now() / 1000)),
+          'svix-signature': 'v1,invalid_signature',
+        },
+        body: payload,
+      });
+      assert.equal(invalidSig.status, 400);
+
+      let upsertedArgs: any = null;
+      (prisma.user as any).upsert = async (args: any) => {
+        upsertedArgs = args;
+        return { id: 'db_ada', ...args.create };
+      };
+      (prisma.user as any).deleteMany = async () => ({ count: 1 });
+
+      const wh = new Webhook(secret);
+      const msgId = `msg_${Date.now()}`;
+      const ts = new Date();
+      const signature = wh.sign(msgId, ts, payload);
+
+      const validRes = await fetch(`${baseUrl}/api/webhooks/clerk`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'svix-id': msgId,
+          'svix-timestamp': String(Math.floor(ts.getTime() / 1000)),
+          'svix-signature': signature,
+        },
+        body: payload,
+      });
+      assert.equal(validRes.status, 200);
+      const validJson = (await validRes.json()) as { received: boolean; synced: boolean };
+      assert.equal(validJson.received, true);
+      assert.equal(validJson.synced, true);
+      assert.equal(upsertedArgs.where.clerkId, 'clerk_wh_1');
+      assert.equal(upsertedArgs.create.email, 'ada@example.com');
+      assert.equal(upsertedArgs.create.name, 'Ada Lovelace');
+
+      const delPayload = JSON.stringify({
+        type: 'user.deleted',
+        data: { id: 'clerk_wh_1' },
+      });
+      const delMsgId = `msg_del_${Date.now()}`;
+      const delSig = wh.sign(delMsgId, ts, delPayload);
+      const delRes = await fetch(`${baseUrl}/api/webhooks/clerk`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'svix-id': delMsgId,
+          'svix-timestamp': String(Math.floor(ts.getTime() / 1000)),
+          'svix-signature': delSig,
+        },
+        body: delPayload,
+      });
+      assert.equal(delRes.status, 200);
+      const delJson = (await delRes.json()) as { deleted: number };
+      assert.equal(delJson.deleted, 1);
+    });
+  } finally {
+    (prisma.user as any).findUnique = origUserFindUnique;
+    (prisma.user as any).upsert = origUserUpsert;
+    (prisma.user as any).deleteMany = origUserDeleteMany;
+    (prisma.course as any).findUnique = origCourseFindUnique;
+    (prisma as any).$queryRaw = origQueryRaw;
+    await new Promise((resolve) => server.close(resolve));
+  }
+
+  console.log(`\nAll ${passed} offline unit/contract tests passed.`);
+}
+
+main().catch((err) => {
+  console.error('\nUnit test suite failed:', err);
+  process.exit(1);
+});

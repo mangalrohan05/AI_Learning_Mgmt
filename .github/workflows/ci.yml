@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate --schema server/prisma/schema.prisma
+
+      - name: Type-check server & client
+        run: |
+          npm run lint -w server
+          npx tsc --noEmit -p client/tsconfig.json
+
+      - name: Run offline backend unit & contract tests
+        env:
+          NODE_ENV: test
+          ALLOW_TEST_TOKENS: 'true'
+          DATABASE_URL: postgresql://test:test@localhost:5432/ai_lms_test
+          DIRECT_URL: postgresql://test:test@localhost:5432/ai_lms_test
+          CLERK_SECRET_KEY: sk_test_ci_dummy_key
+          GEMINI_API_KEY: AIza_ci_dummy_key
+          GROQ_API_KEY: gsk_ci_dummy_key
+          CLERK_WEBHOOK_SECRET: whsec_dGVzdF9zZWNyZXRfMzJfYnl0ZXNfbG9uZ19jaV9rZXk=
+        run: npm run test:unit -w server
+
+      - name: Build server & client production bundles
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:5000
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2ktZHVtbXktY2xlcmstZGV2LmFjY291bnRzLmRldiQ
+          CLERK_SECRET_KEY: sk_test_ci_dummy_key
+        run: npm run build

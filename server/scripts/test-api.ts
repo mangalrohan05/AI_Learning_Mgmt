@@ -3,7 +3,8 @@ import { courseService } from '../src/services/courseService';
 import { materialService } from '../src/services/materialService';
 import { storageProvider } from '../src/services/storage/localStorageProvider';
 import { validateFileSize, EXTENSION_MAP, MIME_TYPE_MAP } from '../src/middleware/upload';
-import { MaterialType, MaterialStatus } from '@prisma/client';
+import { parseListQuery } from '../src/lib/pagination';
+import { MaterialType, MaterialStatus, CourseVisibility, CourseUploadPolicy } from '@prisma/client';
 import { AppError } from '../src/middleware/errorHandler';
 
 /**
@@ -307,6 +308,106 @@ async function runTests() {
       );
     } catch (err: any) {
       assert(false, 'Unenroll and isOwner check failed', err.message);
+    }
+
+    // ── TEST 16: Course Visibility, Invite Code & Server Pagination ─
+    try {
+      const privateCourse = await courseService.createCourse(alice.id, {
+        title: 'Private Quantum Lab',
+        description: 'Invite-only study group',
+        visibility: CourseVisibility.PRIVATE,
+      });
+      createdCourseIds.push(privateCourse.id);
+
+      const exploreAll = await courseService.getExploreCourses(charlie.id);
+      const hiddenFromExplore = exploreAll.every((c) => c.id !== privateCourse.id);
+
+      let directEnrollBlocked = false;
+      try {
+        await courseService.enrollInCourse(privateCourse.id, charlie.id);
+      } catch (e: any) {
+        directEnrollBlocked = e instanceof AppError && e.statusCode === 403;
+      }
+
+      const joined = await courseService.joinByInviteCode(charlie.id, privateCourse.inviteCode!);
+      const charlieCourseView = await courseService.getCourseById(privateCourse.id, charlie.id);
+      const inviteHiddenFromMember = charlieCourseView.inviteCode === undefined;
+
+      const rotated = await courseService.regenerateInviteCode(privateCourse.id, alice.id);
+      const paginatedExplore = await courseService.listExploreCourses(
+        charlie.id,
+        parseListQuery({ paginated: 'true', search: 'Machine Learning', page: '1', limit: '5' })
+      );
+
+      assert(
+        privateCourse.visibility === CourseVisibility.PRIVATE &&
+          Boolean(privateCourse.inviteCode) &&
+          hiddenFromExplore &&
+          directEnrollBlocked &&
+          joined.course.id === privateCourse.id &&
+          inviteHiddenFromMember &&
+          rotated.inviteCode !== privateCourse.inviteCode &&
+          paginatedExplore.items.some((c) => c.id === 'seed_course_ml_01'),
+        'Course visibility, invite-code join, invite stripping, and Explore search work properly'
+      );
+    } catch (err: any) {
+      assert(false, 'Course visibility & invite code test failed', err.message);
+    }
+
+    // ── TEST 17: Upload Policy (OWNER_ONLY), Member Roster/Removal & Material Reader ─
+    try {
+      const ownedCourse = await courseService.createCourse(alice.id, {
+        title: 'Owner Locked Materials Seminar',
+        description: 'Testing uploadPolicy and member management',
+        visibility: CourseVisibility.PRIVATE,
+        uploadPolicy: CourseUploadPolicy.OWNER_ONLY,
+      });
+      createdCourseIds.push(ownedCourse.id);
+
+      await courseService.joinByInviteCode(charlie.id, ownedCourse.inviteCode!);
+
+      // Enrolled student should be blocked from adding notes under OWNER_ONLY
+      let studentBlocked = false;
+      try {
+        await materialService.createTextMaterial(ownedCourse.id, charlie.id, {
+          title: 'Unauthorized Note',
+          content: 'Should not be permitted under OWNER_ONLY policy.',
+        });
+      } catch (e: any) {
+        studentBlocked = e instanceof AppError && e.statusCode === 403;
+      }
+
+      // Course owner can still add materials and read them via getMaterialReader
+      const ownerNote = await materialService.createTextMaterial(ownedCourse.id, alice.id, {
+        title: 'Owner Lecture Notes',
+        content: 'Owners retain full upload privileges even under OWNER_ONLY.',
+      });
+      createdMaterialIds.push(ownerNote.id);
+
+      const readerData = await materialService.getMaterialReader(ownerNote.id, charlie.id);
+      const rosterBefore = await courseService.getCourseMembers(ownedCourse.id, alice.id);
+      await courseService.removeCourseMember(ownedCourse.id, charlie.id, alice.id);
+      const rosterAfter = await courseService.getCourseMembers(ownedCourse.id, alice.id);
+
+      let removedMemberForbidden = false;
+      try {
+        await materialService.getMaterialReader(ownerNote.id, charlie.id);
+      } catch (e: any) {
+        removedMemberForbidden = e instanceof AppError && e.statusCode === 403;
+      }
+
+      assert(
+        studentBlocked &&
+          readerData.id === ownerNote.id &&
+          !!readerData.transcript &&
+          rosterBefore.uploadPolicy === CourseUploadPolicy.OWNER_ONLY &&
+          rosterBefore.members.some((m) => m.userId === charlie.id) &&
+          rosterAfter.members.every((m) => m.userId !== charlie.id) &&
+          removedMemberForbidden,
+        'OWNER_ONLY upload policy, member roster removal, and material reader permissions enforced'
+      );
+    } catch (err: any) {
+      assert(false, 'Part 4 uploadPolicy / members / reader test failed', err.message);
     }
   } finally {
     // Complete teardown of any test data created during this run

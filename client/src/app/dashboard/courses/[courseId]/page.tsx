@@ -4,13 +4,21 @@ import React, { useEffect, useState, use } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Course, Material, api } from '@/lib/api';
+import {
+  Course,
+  Material,
+  CourseVisibility,
+  CourseUploadPolicy,
+  CourseMembersResponse,
+  api,
+} from '@/lib/api';
 import { MaterialUploader } from '@/components/materials/MaterialUploader';
 import { MaterialList } from '@/components/materials/MaterialList';
 import { CourseChat } from '@/components/chat/CourseChat';
 import { CourseQuizzes } from '@/components/quizzes/CourseQuizzes';
 import { CourseStudyPlan } from '@/components/study-plan/CourseStudyPlan';
 import { CourseAssignments } from '@/components/assignments/CourseAssignments';
+import { CourseLearn } from '@/components/learn/CourseLearn';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -39,6 +47,9 @@ import {
   ShieldAlert,
   AlertCircle,
   LogOut,
+  Copy,
+  RefreshCw,
+  BookOpen,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -65,13 +76,31 @@ export default function CourseDetailPage({
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
+  const [editVisibility, setEditVisibility] = useState<CourseVisibility>('PRIVATE');
   const [editSaving, setEditSaving] = useState(false);
+  const [regeneratingCode, setRegeneratingCode] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>('materials');
 
-  // Delete / Leave course dialog state
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get('tab');
+    if (
+      param &&
+      ['learn', 'materials', 'ask-ai', 'quizzes', 'study-plan', 'assignments'].includes(param)
+    ) {
+      setActiveTab(param);
+    }
+  }, [courseId]);
+
+  // Delete / Leave course & Members Settings dialog state
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingCourse, setDeletingCourse] = useState(false);
   const [leaveDialogOpen, setLeaveDialogOpen] = useState(false);
   const [leavingCourse, setLeavingCourse] = useState(false);
+  const [membersDialogOpen, setMembersDialogOpen] = useState(false);
+  const [membersData, setMembersData] = useState<CourseMembersResponse | null>(null);
+  const [loadingMembers, setLoadingMembers] = useState(false);
+  const [savingPolicy, setSavingPolicy] = useState(false);
+  const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
 
   async function loadCourseDetails() {
     setLoading(true);
@@ -93,6 +122,7 @@ export default function CourseDetailPage({
       if (meData?.id) setDbUserId(meData.id);
       setEditTitle(courseData.title);
       setEditDescription(courseData.description || '');
+      setEditVisibility(courseData.visibility || 'PRIVATE');
     } catch (err: any) {
       setErrorStatus(err.statusCode || 500);
       setErrorMessage(err.message || 'Failed to load course details');
@@ -122,7 +152,7 @@ export default function CourseDetailPage({
     if (!hasPending) return;
 
     let ticks = 0;
-    const maxTicks = 30; // 30 * 4s = 120s = 2 minutes
+    const maxTicks = 150; // 150 * 4s = 600s = 10 minutes
 
     const interval = setInterval(async () => {
       ticks += 1;
@@ -182,6 +212,7 @@ export default function CourseDetailPage({
       const updated = await api.updateCourse(token, courseId, {
         title: editTitle.trim(),
         description: editDescription.trim() || undefined,
+        visibility: editVisibility,
       });
 
       setCourse((prev) => (prev ? { ...prev, ...updated } : updated));
@@ -191,6 +222,31 @@ export default function CourseDetailPage({
       toast.error(err.message || 'Failed to update course');
     } finally {
       setEditSaving(false);
+    }
+  }
+
+  async function handleCopyInviteCode() {
+    if (!course?.inviteCode) return;
+    try {
+      await navigator.clipboard.writeText(course.inviteCode);
+      toast.success(`Copied invite code ${course.inviteCode}`);
+    } catch {
+      toast.error('Failed to copy invite code');
+    }
+  }
+
+  async function handleRegenerateInviteCode() {
+    setRegeneratingCode(true);
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('Not authenticated');
+      const res = await api.regenerateInviteCode(token, courseId);
+      setCourse((prev) => (prev ? { ...prev, inviteCode: res.inviteCode } : prev));
+      toast.success('Generated new invite code');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to regenerate code');
+    } finally {
+      setRegeneratingCode(false);
     }
   }
 
@@ -206,6 +262,65 @@ export default function CourseDetailPage({
     } catch (err: any) {
       toast.error(err.message || 'Failed to delete course');
       setDeletingCourse(false);
+    }
+  }
+
+  async function openMembersDialog() {
+    setMembersDialogOpen(true);
+    setLoadingMembers(true);
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('Not authenticated');
+      const data = await api.getCourseMembers(token, courseId);
+      setMembersData(data);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to load course members');
+    } finally {
+      setLoadingMembers(false);
+    }
+  }
+
+  async function handleUpdateUploadPolicy(nextPolicy: CourseUploadPolicy) {
+    setSavingPolicy(true);
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('Not authenticated');
+      const updated = await api.updateCourse(token, courseId, { uploadPolicy: nextPolicy });
+      setCourse((prev) => (prev ? { ...prev, uploadPolicy: updated.uploadPolicy } : prev));
+      setMembersData((prev) => (prev ? { ...prev, uploadPolicy: nextPolicy } : prev));
+      toast.success('Upload policy updated');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to update upload policy');
+    } finally {
+      setSavingPolicy(false);
+    }
+  }
+
+  async function handleRemoveMember(memberId: string, memberName: string) {
+    setRemovingMemberId(memberId);
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('Not authenticated');
+      await api.removeCourseMember(token, courseId, memberId);
+      setMembersData((prev) =>
+        prev ? { ...prev, members: prev.members.filter((m) => m.userId !== memberId) } : prev
+      );
+      setCourse((prev) =>
+        prev && prev._count
+          ? {
+              ...prev,
+              _count: {
+                ...prev._count,
+                enrollments: Math.max(0, (prev._count.enrollments || 1) - 1),
+              },
+            }
+          : prev
+      );
+      toast.success(`Removed ${memberName}`);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to remove member');
+    } finally {
+      setRemovingMemberId(null);
     }
   }
 
@@ -304,6 +419,11 @@ export default function CourseDetailPage({
               <Badge variant={isOwner ? 'default' : 'secondary'}>
                 {isOwner ? 'Instructor & Owner' : 'Enrolled Student'}
               </Badge>
+              {course.visibility && (
+                <Badge variant="outline" className="text-[11px]">
+                  {course.visibility === 'PUBLIC' ? 'Public' : 'Private'}
+                </Badge>
+              )}
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Users className="h-3.5 w-3.5 text-primary" />
                 {course._count?.enrollments ?? 0} Students enrolled
@@ -323,15 +443,53 @@ export default function CourseDetailPage({
               {course.description || 'No description provided for this course.'}
             </p>
 
-            <div className="pt-2 flex items-center gap-2 text-xs text-muted-foreground">
-              <GraduationCap className="h-4 w-4 text-primary" />
-              <span>Created by {course.owner?.name || 'Instructor'}</span>
+            <div className="pt-2 flex items-center gap-4 flex-wrap text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <GraduationCap className="h-4 w-4 text-primary" />
+                Created by {course.owner?.name || 'Instructor'}
+              </span>
+              {isOwner && course.inviteCode && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span>Invite code:</span>
+                  <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">
+                    {course.inviteCode}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={handleCopyInviteCode}
+                    className="inline-flex items-center gap-1 text-primary hover:underline"
+                    title="Copy invite code"
+                  >
+                    <Copy className="h-3 w-3" />
+                    Copy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRegenerateInviteCode}
+                    disabled={regeneratingCode}
+                    className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                    title="Regenerate invite code"
+                  >
+                    <RefreshCw className={`h-3 w-3 ${regeneratingCode ? 'animate-spin' : ''}`} />
+                    New
+                  </button>
+                </span>
+              )}
             </div>
           </div>
 
-          {/* Owner actions (Edit / Delete) or Student Leave Course */}
+          {/* Owner actions (Edit / Members / Delete) or Student Leave Course */}
           {isOwner ? (
-            <div className="flex gap-2 shrink-0 self-start">
+            <div className="flex flex-wrap gap-2 shrink-0 self-start">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                onClick={openMembersDialog}
+              >
+                <Users className="h-3.5 w-3.5" />
+                Members &amp; Settings
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -367,9 +525,14 @@ export default function CourseDetailPage({
         </div>
       </div>
 
-      {/* Feature Navigation Tabs (Consolidated to 5 core tabs) */}
-      <Tabs defaultValue="materials" className="space-y-6">
+      {/* Feature Navigation Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="flex flex-wrap h-auto gap-2 p-1.5 bg-card/60 border border-border">
+          <TabsTrigger value="learn" className="gap-2">
+            <BookOpen className="h-4 w-4" />
+            Learn
+          </TabsTrigger>
+
           <TabsTrigger value="materials" className="gap-2">
             <FileText className="h-4 w-4" />
             Materials ({materials.length})
@@ -396,21 +559,37 @@ export default function CourseDetailPage({
           </TabsTrigger>
         </TabsList>
 
+        {/* Tab: Step-by-Step Learn Classroom */}
+        <TabsContent value="learn" forceMount className="space-y-6 data-[state=inactive]:hidden">
+          <CourseLearn
+            courseId={courseId}
+            materials={materials}
+            isCourseOwner={Boolean(isOwner)}
+            currentUserId={currentUserId}
+          />
+        </TabsContent>
+
         {/* Tab 1: Materials */}
         <TabsContent value="materials" className="space-y-6">
           {/* Uploader / Write Note Card */}
-          <div className="space-y-3">
-            <div>
-              <h2 className="text-base font-semibold">Add Course Material</h2>
-              <p className="text-xs text-muted-foreground">
-                Upload PDFs, Word docs, text files, or audio recordings, or write notes manually.
-              </p>
+          {isOwner || course.uploadPolicy !== 'OWNER_ONLY' ? (
+            <div className="space-y-3">
+              <div>
+                <h2 className="text-base font-semibold">Add Course Material</h2>
+                <p className="text-xs text-muted-foreground">
+                  Upload PDFs, Word docs, text files, or audio recordings, or write notes manually.
+                </p>
+              </div>
+              <MaterialUploader
+                courseId={courseId}
+                onUploadSuccess={reloadMaterials}
+              />
             </div>
-            <MaterialUploader
-              courseId={courseId}
-              onUploadSuccess={reloadMaterials}
-            />
-          </div>
+          ) : (
+            <div className="rounded-md border border-border bg-card/50 px-4 py-3 text-xs text-muted-foreground">
+              Only the course owner can upload files or add notes to this course.
+            </div>
+          )}
 
           {/* Materials List Card */}
           <div className="space-y-3 pt-4 border-t border-border">
@@ -497,6 +676,22 @@ export default function CourseDetailPage({
                   disabled={editSaving}
                 />
               </div>
+
+              <div className="space-y-2">
+                <label htmlFor="edit-visibility" className="text-sm font-medium">
+                  Visibility
+                </label>
+                <select
+                  id="edit-visibility"
+                  value={editVisibility}
+                  onChange={(e) => setEditVisibility(e.target.value as CourseVisibility)}
+                  disabled={editSaving}
+                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                >
+                  <option value="PRIVATE">Private — Invite code only</option>
+                  <option value="PUBLIC">Public — Listed in Explore Courses</option>
+                </select>
+              </div>
             </div>
 
             <DialogFooter>
@@ -541,6 +736,93 @@ export default function CourseDetailPage({
               disabled={leavingCourse}
             >
               {leavingCourse ? 'Leaving...' : 'Leave Course'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Members & Upload Policy Dialog (Owner only) */}
+      <Dialog open={membersDialogOpen} onOpenChange={setMembersDialogOpen}>
+        <DialogContent className="sm:max-w-lg max-h-[80vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>Members &amp; Course Settings</DialogTitle>
+            <DialogDescription>
+              Manage who can add materials and review enrolled students.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2 overflow-y-auto flex-1">
+            <div className="space-y-1.5">
+              <label htmlFor="course-upload-policy" className="text-xs font-semibold">
+                Material Upload Policy
+              </label>
+              <select
+                id="course-upload-policy"
+                value={membersData?.uploadPolicy || course.uploadPolicy || 'COLLABORATIVE'}
+                onChange={(e) => handleUpdateUploadPolicy(e.target.value as CourseUploadPolicy)}
+                disabled={savingPolicy || loadingMembers}
+                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+              >
+                <option value="COLLABORATIVE">
+                  Collaborative — Enrolled members can also upload notes
+                </option>
+                <option value="OWNER_ONLY">
+                  Owner Only — Only the course owner can add materials
+                </option>
+              </select>
+            </div>
+
+            <div className="space-y-2 border-t border-border pt-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold">
+                  Enrolled Students ({membersData ? membersData.members.length : '...'})
+                </span>
+                {membersData?.owner && (
+                  <span className="text-muted-foreground">
+                    Owner: {membersData.owner.name}
+                  </span>
+                )}
+              </div>
+
+              {loadingMembers ? (
+                <p className="text-xs text-muted-foreground py-4 text-center">
+                  Loading roster...
+                </p>
+              ) : !membersData || membersData.members.length === 0 ? (
+                <p className="text-xs text-muted-foreground py-4 text-center border border-dashed border-border rounded">
+                  No enrolled students yet.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {membersData.members.map((m) => (
+                    <div
+                      key={m.userId}
+                      className="flex items-center justify-between gap-3 rounded border border-border px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium text-foreground truncate">{m.name}</p>
+                        <p className="text-muted-foreground truncate">{m.email}</p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs text-destructive hover:bg-destructive/10 shrink-0"
+                        disabled={removingMemberId === m.userId}
+                        onClick={() => handleRemoveMember(m.userId, m.name)}
+                      >
+                        {removingMemberId === m.userId ? 'Removing...' : 'Remove'}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setMembersDialogOpen(false)}>
+              Close
             </Button>
           </DialogFooter>
         </DialogContent>

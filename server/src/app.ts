@@ -1,15 +1,33 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import { env } from './config/env';
 import { prisma } from './lib/prisma';
+import { apiRateLimiter } from './middleware/rateLimit';
+import { requireAuth } from './middleware/auth';
+import { requestLogger } from './middleware/requestLogger';
+import { aiTelemetry } from './lib/telemetry';
+import { openApiSpec, renderDocsHtml } from './docs/openapi';
+import webhookRoutes from './routes/webhooks';
 import authRoutes from './routes/auth';
 import courseRoutes from './routes/courses';
 import materialRoutes from './routes/materials';
 import quizRoutes from './routes/quizzes';
 import progressRoutes from './routes/progress';
+import curriculumRoutes from './routes/curriculum';
 import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
+
+// Trust the first reverse proxy (Render / Vercel edge) for accurate IP rate-limiting
+app.set('trust proxy', 1);
+
+// ── Security Headers ──────────────────────────────────────────
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
 
 // ── CORS ──────────────────────────────────────────────────────
 const allowedOrigins = env.CLIENT_URL.split(',')
@@ -30,9 +48,24 @@ app.use(
   })
 );
 
+// ── Webhooks (raw body required BEFORE express.json() for Svix) ──
+app.use('/api/webhooks', express.raw({ type: 'application/json' }), webhookRoutes);
+
 // ── Body parsers ──────────────────────────────────────────────
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// ── Request ID & Structured HTTP Logging ──────────────────────
+app.use(requestLogger);
+
+// ── OpenAPI Documentation ─────────────────────────────────────
+app.get('/api/docs.json', (_req, res) => {
+  res.json(openApiSpec);
+});
+app.get('/api/docs', (_req, res) => {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(renderDocsHtml());
+});
 
 // ── Health Check ──────────────────────────────────────────────
 app.get('/health', async (_req, res) => {
@@ -53,11 +86,18 @@ app.get('/health', async (_req, res) => {
 });
 
 // ── API Routes ────────────────────────────────────────────────
+app.use('/api', apiRateLimiter);
 app.use('/api/auth', authRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/materials', materialRoutes);
 app.use('/api/quizzes', quizRoutes);
 app.use('/api/progress', progressRoutes);
+app.use('/api/curriculum', curriculumRoutes);
+
+// ── Observability Telemetry Snapshot (authenticated) ──────────
+app.get('/api/metrics/ai', requireAuth, (_req, res) => {
+  res.json(aiTelemetry.getSnapshot());
+});
 
 // ── Central Error Handler ─────────────────────────────────────
 app.use(errorHandler);

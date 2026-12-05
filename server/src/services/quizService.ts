@@ -1,12 +1,16 @@
+import { Prisma, QuizStatus } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../middleware/errorHandler';
 import { generateQuizQuestions, QuizQuestion } from '../lib/ai';
+import { jobQueue } from './jobQueue';
+import type { ParsedListQuery } from '../lib/pagination';
 
 export interface GenerateQuizInput {
   materialId?: string;
   numQuestions?: number;
   difficulty?: 'easy' | 'medium' | 'hard';
   topic?: string;
+  async?: boolean;
 }
 
 /**
@@ -25,7 +29,84 @@ function sampleEvenly<T>(items: T[], maxCount: number): T[] {
 
 export class QuizService {
   /**
-   * Generates multiple-choice questions (1-25) from course materials via Google Gemini
+   * Executes question generation for an existing Quiz record (either inline or via durable worker).
+   */
+  public async completeQuizGenerationJob(
+    quizId: string,
+    payload: {
+      courseId: string;
+      materialId?: string;
+      numQuestions: number;
+      difficulty?: 'easy' | 'medium' | 'hard';
+      topic?: string;
+    },
+    markFailedOnError = true
+  ) {
+    try {
+      const whereClause: any = {
+        material: {
+          courseId: payload.courseId,
+          status: 'READY',
+        },
+      };
+      if (payload.materialId) {
+        whereClause.materialId = payload.materialId;
+      }
+
+      const allChunks = await prisma.documentChunk.findMany({
+        where: whereClause,
+        orderBy: [{ materialId: 'asc' }, { chunkIndex: 'asc' }],
+        select: { content: true },
+      });
+
+      if (allChunks.length === 0) {
+        throw new Error('No processed materials available in this course to generate quiz questions');
+      }
+
+      const sampledChunks = sampleEvenly(allChunks, 40);
+      const questions = await generateQuizQuestions(
+        sampledChunks.map((c) => c.content),
+        payload.numQuestions,
+        {
+          difficulty: payload.difficulty,
+          topic: payload.topic,
+        }
+      );
+
+      if (!questions || questions.length === 0) {
+        throw new Error('AI could not generate questions from these materials. Please try again.');
+      }
+
+      await prisma.quiz.update({
+        where: { id: quizId },
+        data: {
+          status: QuizStatus.READY,
+          errorMessage: null,
+          questions: questions as any,
+        },
+      });
+
+      return questions;
+    } catch (err: any) {
+      if (markFailedOnError) {
+        await prisma.quiz
+          .update({
+            where: { id: quizId },
+            data: {
+              status: QuizStatus.FAILED,
+              errorMessage: err?.message || 'Quiz generation failed',
+            },
+          })
+          .catch(() => {});
+      }
+      throw err;
+    }
+  }
+
+  /**
+   * Generates multiple-choice questions (1-25) from course materials via Google Gemini.
+   * Supports synchronous (default, returns 201 with full questionCount) and durable background
+   * async mode (`input.async === true`, returns 202 with `status: GENERATING`).
    */
   public async generateQuiz(
     courseId: string,
@@ -73,48 +154,21 @@ export class QuizService {
       materialName = targetMaterial.name;
     }
 
-    // 3. Fetch chunks ordered across the full material/course and sample evenly
-    const whereClause: any = {
-      material: {
-        courseId,
-        status: 'READY',
+    const chunkCount = await prisma.documentChunk.count({
+      where: {
+        ...(input.materialId ? { materialId: input.materialId } : {}),
+        material: { courseId, status: 'READY' },
       },
-    };
-    if (input.materialId) {
-      whereClause.materialId = input.materialId;
-    }
-
-    const allChunks = await prisma.documentChunk.findMany({
-      where: whereClause,
-      orderBy: [{ materialId: 'asc' }, { chunkIndex: 'asc' }],
-      select: { content: true },
     });
 
-    if (allChunks.length === 0) {
+    if (chunkCount === 0) {
       throw new AppError(
         400,
         'No processed materials available in this course to generate quiz questions'
       );
     }
 
-    const sampledChunks = sampleEvenly(allChunks, 35);
     const numQuestions = Math.min(Math.max(input.numQuestions || 5, 1), 25);
-    const contextTexts = sampledChunks.map((c) => c.content);
-
-    // 4. Generate structured questions via Gemini
-    const questions = await generateQuizQuestions(contextTexts, numQuestions, {
-      difficulty: input.difficulty,
-      topic: input.topic,
-    });
-
-    if (!questions || questions.length === 0) {
-      throw new AppError(
-        502,
-        'AI could not generate questions from these materials. Please try again.'
-      );
-    }
-
-    // 5. Store Quiz in DB
     const baseName = materialName.replace(/\.[^/.]+$/, '');
     const quizTitle = input.topic?.trim()
       ? `${baseName}: ${input.topic.trim()}`
@@ -124,26 +178,47 @@ export class QuizService {
       data: {
         courseId,
         title: quizTitle.slice(0, 120),
-        questions: questions as any,
-      },
-      include: {
-        course: { select: { id: true, title: true } },
+        status: QuizStatus.GENERATING,
+        questions: [],
       },
     });
+
+    const jobPayload = {
+      courseId,
+      materialId: input.materialId,
+      numQuestions,
+      difficulty: input.difficulty,
+      topic: input.topic,
+    };
+
+    if (input.async) {
+      await jobQueue.enqueue('GENERATE_QUIZ', quiz.id, jobPayload);
+      return {
+        id: quiz.id,
+        title: quiz.title,
+        courseId: quiz.courseId,
+        status: QuizStatus.GENERATING,
+        totalQuestions: 0,
+        createdAt: quiz.createdAt,
+      };
+    }
+
+    const questions = await this.completeQuizGenerationJob(quiz.id, jobPayload, true);
 
     return {
       id: quiz.id,
       title: quiz.title,
       courseId: quiz.courseId,
+      status: QuizStatus.READY,
       totalQuestions: questions.length,
       createdAt: quiz.createdAt,
     };
   }
 
   /**
-   * List all quizzes for a course with current user attempt history
+   * List all quizzes for a course with durable status, attempt history, and optional pagination
    */
-  public async listQuizzes(courseId: string, userId: string) {
+  public async listQuizzesPage(courseId: string, userId: string, query?: ParsedListQuery) {
     const course = await prisma.course.findUnique({
       where: { id: courseId },
       include: {
@@ -161,30 +236,50 @@ export class QuizService {
       throw new AppError(403, 'Access denied: Must be enrolled or course owner to view quizzes');
     }
 
-    const quizzes = await prisma.quiz.findMany({
-      where: { courseId },
-      orderBy: { createdAt: 'desc' },
-      include: {
-        attempts: {
-          where: { studentId: userId },
-          orderBy: { createdAt: 'desc' },
-          take: 1,
-          select: { id: true, score: true, completedAt: true, createdAt: true },
-        },
-      },
-    });
+    const where: Prisma.QuizWhereInput = {
+      courseId,
+      ...(query?.search
+        ? { title: { contains: query.search, mode: 'insensitive' } }
+        : {}),
+    };
 
-    return quizzes.map((q) => {
+    const [quizzes, total] = await Promise.all([
+      prisma.quiz.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        ...(query?.paginated ? { skip: query.skip, take: query.limit } : {}),
+        include: {
+          attempts: {
+            where: { studentId: userId },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: { id: true, score: true, completedAt: true, createdAt: true },
+          },
+        },
+      }),
+      prisma.quiz.count({ where }),
+    ]);
+
+    const items = quizzes.map((q) => {
       const questions = (q.questions as any[]) || [];
       return {
         id: q.id,
         courseId: q.courseId,
         title: q.title,
+        status: q.status,
+        errorMessage: q.errorMessage,
         questionCount: questions.length,
         createdAt: q.createdAt,
         latestAttempt: q.attempts[0] || null,
       };
     });
+
+    return { items, total };
+  }
+
+  public async listQuizzes(courseId: string, userId: string) {
+    const { items } = await this.listQuizzesPage(courseId, userId);
+    return items;
   }
 
   /**
@@ -212,9 +307,15 @@ export class QuizService {
       throw new AppError(403, 'Access denied: Must be enrolled or course owner to take this quiz');
     }
 
+    if (quiz.status === QuizStatus.GENERATING) {
+      throw new AppError(409, 'Quiz is still generating. Please wait a moment.');
+    }
+    if (quiz.status === QuizStatus.FAILED) {
+      throw new AppError(400, quiz.errorMessage || 'Quiz generation failed.');
+    }
+
     const rawQuestions = (quiz.questions as unknown as QuizQuestion[]) || [];
 
-    // Strip correctAnswer and explanation to prevent student inspection
     const sanitizedQuestions = rawQuestions.map((q, index) => ({
       index,
       question: q.question,
@@ -328,7 +429,6 @@ export class QuizService {
       throw new AppError(400, 'Quiz has no questions');
     }
 
-    // Strict validation: answer count must match question count
     if (answers.length !== questions.length) {
       throw new AppError(400, 'Validation failed', {
         answers: [
@@ -337,7 +437,6 @@ export class QuizService {
       });
     }
 
-    // Strict validation: each answer must be -1 (unanswered) or within valid option range for that question
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i]!;
       const ans = answers[i];

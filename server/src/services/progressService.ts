@@ -118,42 +118,68 @@ export class ProgressService {
         };
       });
 
-    // 4. Per-course completion calculation:
-    // quizzes attempted at least once / quizzes available in that course
-    const courseCompletionList = await Promise.all(
-      Array.from(courseMetaMap.values()).map(async (meta) => {
-        const [attemptedDistinct, assignmentsCount] = await Promise.all([
-          prisma.quizAttempt.findMany({
-            where: {
-              studentId: userId,
-              quiz: { courseId: meta.id },
-            },
-            select: { quizId: true },
-            distinct: ['quizId'],
-          }),
-          prisma.assignment.count({
-            where: { courseId: meta.id, studentId: userId },
-          }),
-        ]);
+    // 4. Per-course completion calculation using batched queries (eliminates N+1)
+    const courseIds = Array.from(courseMetaMap.keys());
+    const completedQuizIdsByCourse = new Map<string, Set<string>>();
+    const assignmentsCountByCourse = new Map<string, number>();
 
-        const totalQuizzes = meta.quizzesCount;
-        const completedQuizzes = attemptedDistinct.length;
-        const completionRate =
-          totalQuizzes === 0
-            ? 0
-            : Math.min(Math.round((completedQuizzes / totalQuizzes) * 100), 100);
+    if (courseIds.length > 0) {
+      const [attemptedRows, assignmentGroups] = await Promise.all([
+        prisma.quizAttempt.findMany({
+          where: {
+            studentId: userId,
+            quiz: { courseId: { in: courseIds } },
+          },
+          select: {
+            quizId: true,
+            quiz: { select: { courseId: true } },
+          },
+          distinct: ['quizId'],
+        }),
+        prisma.assignment.groupBy({
+          by: ['courseId'],
+          where: {
+            studentId: userId,
+            courseId: { in: courseIds },
+          },
+          _count: { _all: true },
+        }),
+      ]);
 
-        return {
-          courseId: meta.id,
-          courseTitle: meta.title,
-          totalQuizzes,
-          completedQuizzes,
-          materialsCount: meta.materialsCount,
-          assignmentsCount,
-          completionPercentage: completionRate,
-        };
-      })
-    );
+      for (const row of attemptedRows) {
+        const cid = row.quiz.courseId;
+        let quizSet = completedQuizIdsByCourse.get(cid);
+        if (!quizSet) {
+          quizSet = new Set<string>();
+          completedQuizIdsByCourse.set(cid, quizSet);
+        }
+        quizSet.add(row.quizId);
+      }
+
+      for (const grp of assignmentGroups) {
+        assignmentsCountByCourse.set(grp.courseId, grp._count._all);
+      }
+    }
+
+    const courseCompletionList = Array.from(courseMetaMap.values()).map((meta) => {
+      const totalQuizzes = meta.quizzesCount;
+      const completedQuizzes = completedQuizIdsByCourse.get(meta.id)?.size ?? 0;
+      const assignmentsCount = assignmentsCountByCourse.get(meta.id) ?? 0;
+      const completionRate =
+        totalQuizzes === 0
+          ? 0
+          : Math.min(Math.round((completedQuizzes / totalQuizzes) * 100), 100);
+
+      return {
+        courseId: meta.id,
+        courseTitle: meta.title,
+        totalQuizzes,
+        completedQuizzes,
+        materialsCount: meta.materialsCount,
+        assignmentsCount,
+        completionPercentage: completionRate,
+      };
+    });
 
     return {
       counts: {

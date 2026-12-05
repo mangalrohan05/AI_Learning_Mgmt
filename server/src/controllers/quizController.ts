@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { quizService } from '../services/quizService';
+import { parseListQuery, sendListResponse } from '../lib/pagination';
 
 export class QuizController {
   public async generateQuiz(req: Request, res: Response, next: NextFunction) {
@@ -9,7 +10,7 @@ export class QuizController {
         req.user!.id,
         req.body
       );
-      res.status(201).json(quiz);
+      res.status(quiz.status === 'GENERATING' ? 202 : 201).json(quiz);
     } catch (error) {
       next(error);
     }
@@ -17,11 +18,13 @@ export class QuizController {
 
   public async listQuizzes(req: Request, res: Response, next: NextFunction) {
     try {
-      const quizzes = await quizService.listQuizzes(
+      const query = parseListQuery(req.query as Record<string, unknown>);
+      const { items, total } = await quizService.listQuizzesPage(
         req.params.id as string,
-        req.user!.id
+        req.user!.id,
+        query
       );
-      res.json(quizzes);
+      sendListResponse(res, query, items, total);
     } catch (error) {
       next(error);
     }

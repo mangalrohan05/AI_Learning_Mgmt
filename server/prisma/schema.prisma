@@ -20,6 +20,55 @@ enum Role {
   INSTRUCTOR
 }
 
+enum CourseVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum CourseUploadPolicy {
+  OWNER_ONLY
+  COLLABORATIVE
+}
+
+enum CurriculumSourceType {
+  SYLLABUS
+  TOPIC
+  MATERIALS
+  HYBRID
+}
+
+enum TeachingLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXAM_PREP
+}
+
+enum LessonUnitStatus {
+  READY_TO_START
+  GENERATING
+  GENERATED
+  FAILED
+}
+
+enum QuizStatus {
+  GENERATING
+  READY
+  FAILED
+}
+
+enum JobType {
+  PROCESS_MATERIAL
+  GENERATE_QUIZ
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
 enum MaterialType {
   PDF
   DOCX
@@ -44,31 +93,40 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  ownedCourses Course[]      @relation("CourseOwner")
-  enrollments  Enrollment[]
-  materials    Material[]    @relation("MaterialUploader")
-  quizAttempts QuizAttempt[]
-  studyPlans   StudyPlan[]
-  assignments  Assignment[]
+  ownedCourses     Course[]          @relation("CourseOwner")
+  enrollments      Enrollment[]
+  materials        Material[]        @relation("MaterialUploader")
+  quizAttempts     QuizAttempt[]
+  studyPlans       StudyPlan[]
+  assignments      Assignment[]
+  curriculumTracks CurriculumTrack[]
+  lessonProgress   LessonProgress[]
+  chatThreads      ChatThread[]
 }
 
 model Course {
-  id          String   @id @default(cuid())
+  id          String           @id @default(cuid())
   title       String
   description String?
+  visibility   CourseVisibility   @default(PRIVATE)
+  uploadPolicy CourseUploadPolicy @default(COLLABORATIVE)
+  inviteCode   String?            @unique
   // Any authenticated user can own a course (no INSTRUCTOR gate in Phase 1)
   ownerId     String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
 
-  owner       User         @relation("CourseOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  enrollments Enrollment[]
-  materials   Material[]
-  quizzes     Quiz[]
-  studyPlans  StudyPlan[]
-  assignments Assignment[]
+  owner            User              @relation("CourseOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  enrollments      Enrollment[]
+  materials        Material[]
+  quizzes          Quiz[]
+  studyPlans       StudyPlan[]
+  assignments      Assignment[]
+  curriculumTracks CurriculumTrack[]
+  chatThreads      ChatThread[]
 
   @@index([ownerId])
+  @@index([visibility])
 }
 
 // Join table: one row per (student, course) pair
@@ -98,13 +156,16 @@ model Material {
   size        Int             // bytes
   summary       String?         // AI-generated summary
   failureReason String?         // Reason explaining FAILED status (e.g. image-only PDF)
-  transcript    String?         // Full audio transcript (from Whisper)
+  transcript    String?         // Extracted text / audio transcript fallback
+  totalChunks   Int?            // Total chunks extracted in document
+  indexedChunks Int?            // Number of chunks embedded & indexed
   createdAt     DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
   course         Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
   uploader       User            @relation("MaterialUploader", fields: [uploaderId], references: [id])
   documentChunks DocumentChunk[]
+  chatThreads    ChatThread[]
 
   @@index([courseId])
   @@index([uploaderId])
@@ -113,13 +174,14 @@ model Material {
 // ── Phase 2: Document Chunks & Vector Embeddings ──────────────
 
 model DocumentChunk {
-  id         String                      @id @default(cuid())
-  materialId String
-  content    String                      // raw text of this chunk
-  chunkIndex Int                         // order within the material
-  metadata   Json?                       // e.g. { page: 3, section: "Introduction" }
-  embedding  Unsupported("vector(768)")? // 768-dim embeddings from text-embedding-004
-  createdAt  DateTime                    @default(now())
+  id           String                      @id @default(cuid())
+  materialId   String
+  content      String                      // raw text of this chunk
+  chunkIndex   Int                         // order within the material
+  metadata     Json?                       // e.g. { page: 3, pageEnd: 4, section: "Introduction" }
+  embedding    Unsupported("vector(768)")? // 768-dim embeddings from gemini-embedding-001
+  searchVector Unsupported("tsvector")?    // Generated STORED tsvector for hybrid search
+  createdAt    DateTime                    @default(now())
 
   material Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
 
@@ -129,18 +191,21 @@ model DocumentChunk {
 // ── Phase 3 placeholders ──────────────────────────────────────
 
 model Quiz {
-  id        String   @id @default(cuid())
-  courseId  String
-  title     String
+  id           String     @id @default(cuid())
+  courseId     String
+  title        String
+  status       QuizStatus @default(READY)
+  errorMessage String?
   // Structured array of questions; schema defined in Phase 3
-  questions Json     @default("[]")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  questions    Json       @default("[]")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
   course   Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
   attempts QuizAttempt[]
 
   @@index([courseId])
+  @@index([courseId, status])
 }
 
 model QuizAttempt {
@@ -193,4 +258,124 @@ model Assignment {
 
   @@index([courseId])
   @@index([studentId])
+}
+
+// ── Automated Step-by-Step Teaching Engine ────────────────────
+
+model CurriculumTrack {
+  id           String               @id @default(cuid())
+  courseId     String
+  createdById  String
+  title        String
+  overview     String?
+  sourceType   CurriculumSourceType @default(TOPIC)
+  sourceInput  String?
+  level        TeachingLevel        @default(INTERMEDIATE)
+  rollingState Json                 @default("{\"coveredConcepts\":[],\"weakAreas\":[]}")
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  course    Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdBy User         @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  units     LessonUnit[]
+
+  @@index([courseId])
+  @@index([createdById])
+}
+
+model LessonUnit {
+  id                 String           @id @default(cuid())
+  trackId            String
+  orderIndex         Int
+  moduleTitle        String
+  title              String
+  estimatedMinutes   Int              @default(15)
+  learningObjectives Json             @default("[]")
+  searchQueries      Json             @default("[]")
+  status             LessonUnitStatus @default(READY_TO_START)
+  contentMarkdown    String?
+  subRecap           String?
+  microCheck         Json?
+  citations          Json?
+  deepDives          Json             @default("[]")
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  track    CurriculumTrack  @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  progress LessonProgress[]
+
+  @@index([trackId, orderIndex])
+}
+
+model LessonProgress {
+  id              String   @id @default(cuid())
+  lessonUnitId    String
+  studentId       String
+  completed       Boolean  @default(false)
+  microCheckScore Float?
+  answers         Json?
+  weakConcepts    Json?
+  lastAccessedAt  DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  lessonUnit LessonUnit @relation(fields: [lessonUnitId], references: [id], onDelete: Cascade)
+  student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonUnitId, studentId])
+  @@index([studentId])
+  @@index([lessonUnitId])
+}
+
+// ── Phase 3: Persistent Ask AI Threads & Durable Jobs ─────────
+
+model ChatThread {
+  id         String   @id @default(cuid())
+  courseId   String
+  userId     String
+  materialId String?
+  title      String   @default("New conversation")
+  mode       String   @default("strict")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  course   Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  material Material?     @relation(fields: [materialId], references: [id], onDelete: SetNull)
+  messages ChatMessage[]
+
+  @@index([courseId, userId, updatedAt])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  threadId  String
+  question  String
+  answer    String
+  mode      String   @default("strict")
+  sources   Json     @default("[]")
+  cached    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  thread ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+}
+
+model BackgroundJob {
+  id          String    @id @default(cuid())
+  type        JobType
+  entityId    String
+  payload     Json      @default("{}")
+  status      JobStatus @default(PENDING)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
+  runAt       DateTime  @default(now())
+  lockedAt    DateTime?
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, runAt])
+  @@index([type, entityId])
 }

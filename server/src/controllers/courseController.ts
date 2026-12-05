@@ -1,11 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
 import { courseService } from '../services/courseService';
+import { parseListQuery, sendListResponse } from '../lib/pagination';
 
 export class CourseController {
   public async getCourses(req: Request, res: Response, next: NextFunction) {
     try {
-      const courses = await courseService.getUserCourses(req.user!.id);
-      res.json(courses);
+      const query = parseListQuery(req.query as Record<string, unknown>);
+      const { items, total } = await courseService.listUserCourses(req.user!.id, query);
+      sendListResponse(res, query, items, total);
     } catch (error) {
       next(error);
     }
@@ -13,8 +15,9 @@ export class CourseController {
 
   public async getExploreCourses(req: Request, res: Response, next: NextFunction) {
     try {
-      const courses = await courseService.getExploreCourses(req.user!.id);
-      res.json(courses);
+      const query = parseListQuery(req.query as Record<string, unknown>);
+      const { items, total } = await courseService.listExploreCourses(req.user!.id, query);
+      sendListResponse(res, query, items, total);
     } catch (error) {
       next(error);
     }
@@ -51,6 +54,18 @@ export class CourseController {
     }
   }
 
+  public async regenerateInviteCode(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await courseService.regenerateInviteCode(
+        req.params.id as string,
+        req.user!.id
+      );
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   public async deleteCourse(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await courseService.deleteCourse(
@@ -75,10 +90,47 @@ export class CourseController {
     }
   }
 
+  public async joinByInviteCode(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await courseService.joinByInviteCode(
+        req.user!.id,
+        req.body.inviteCode
+      );
+      res.status(201).json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   public async unenrollFromCourse(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await courseService.unenrollFromCourse(
         req.params.id as string,
+        req.user!.id
+      );
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  public async getMembers(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await courseService.getCourseMembers(
+        req.params.id as string,
+        req.user!.id
+      );
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  public async removeMember(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await courseService.removeCourseMember(
+        req.params.id as string,
+        req.params.memberId as string,
         req.user!.id
       );
       res.json(result);

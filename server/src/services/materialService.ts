@@ -1,12 +1,13 @@
 import fs from 'fs/promises';
 import path from 'path';
-import { MaterialStatus, MaterialType } from '@prisma/client';
+import { MaterialStatus, MaterialType, Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../middleware/errorHandler';
+import { summarizeDocumentChunks } from '../lib/ai';
+import { chatCache } from '../lib/chatCache';
 import { storageProvider } from './storage/localStorageProvider';
 import { EXTENSION_MAP, MIME_TYPE_MAP, validateFileSize } from '../middleware/upload';
-import { summarizeText } from '../lib/ai';
-import { chatCache } from '../lib/chatCache';
+import type { ParsedListQuery } from '../lib/pagination';
 
 export class MaterialService {
   /**
@@ -23,9 +24,13 @@ export class MaterialService {
   }
 
   /**
-   * List materials for a course with access check (owner or enrolled)
+   * List materials for a course with access check (owner or enrolled) and optional search/pagination
    */
-  public async getCourseMaterials(courseId: string, userId: string) {
+  public async listCourseMaterials(
+    courseId: string,
+    userId: string,
+    query?: ParsedListQuery
+  ) {
     const course = await prisma.course.findUnique({
       where: { id: courseId },
       include: {
@@ -44,15 +49,40 @@ export class MaterialService {
       throw new AppError(403, 'Access denied: You must be enrolled or the course owner');
     }
 
-    return prisma.material.findMany({
-      where: { courseId },
-      include: {
-        uploader: {
-          select: { id: true, name: true, email: true },
+    if (course.uploadPolicy === 'OWNER_ONLY' && !isOwner) {
+      throw new AppError(
+        403,
+        'Only the course instructor can add notes to this course'
+      );
+    }
+
+    const where: Prisma.MaterialWhereInput = {
+      courseId,
+      ...(query?.search
+        ? { name: { contains: query.search, mode: 'insensitive' } }
+        : {}),
+    };
+
+    const [items, total] = await Promise.all([
+      prisma.material.findMany({
+        where,
+        include: {
+          uploader: {
+            select: { id: true, name: true, email: true },
+          },
         },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+        orderBy: { createdAt: 'desc' },
+        ...(query?.paginated ? { skip: query.skip, take: query.limit } : {}),
+      }),
+      prisma.material.count({ where }),
+    ]);
+
+    return { items, total };
+  }
+
+  public async getCourseMaterials(courseId: string, userId: string) {
+    const { items } = await this.listCourseMaterials(courseId, userId);
+    return items;
   }
 
   /**
@@ -84,10 +114,32 @@ export class MaterialService {
       );
     }
 
+    if (storageProvider.isRemote) {
+      try {
+        const signedUrl = await storageProvider.getSignedDownloadUrl?.(
+          material.storagePath,
+          material.name
+        );
+        if (signedUrl) {
+          return {
+            signedUrl,
+            fullPath: '',
+            buffer: undefined as Buffer | undefined,
+            fileName: material.name,
+            mimeType: material.mimeType,
+            size: material.size,
+          };
+        }
+      } catch {
+        // fall through to read/transcript fallback
+      }
+    }
+
     const fullPath = path.resolve(process.cwd(), material.storagePath);
     try {
       await fs.access(fullPath);
       return {
+        signedUrl: undefined as string | undefined,
         fullPath,
         buffer: undefined as Buffer | undefined,
         fileName: material.name,
@@ -95,13 +147,20 @@ export class MaterialService {
         size: material.size,
       };
     } catch {
-      // Fallback for manual TXT notes or transcripts if ephemeral disk storage was reset
+      // Fallback for notes, transcripts, or extracted PDF/DOCX text if ephemeral disk resets
       if (material.transcript) {
         const buffer = Buffer.from(material.transcript, 'utf-8');
+        const downloadName =
+          material.type === 'AUDIO'
+            ? `${material.name}.transcript.txt`
+            : material.type === 'TXT'
+              ? material.name
+              : `${material.name}.extracted.txt`;
         return {
+          signedUrl: undefined as string | undefined,
           fullPath: '',
           buffer,
-          fileName: material.type === 'AUDIO' ? `${material.name}.transcript.txt` : material.name,
+          fileName: downloadName,
           mimeType: 'text/plain; charset=utf-8',
           size: buffer.length,
         };
@@ -140,6 +199,13 @@ export class MaterialService {
 
       if (!isOwner && !isEnrolled) {
         throw new AppError(403, 'Access denied: You must be enrolled or the course owner');
+      }
+
+      if (course.uploadPolicy === 'OWNER_ONLY' && !isOwner) {
+        throw new AppError(
+          403,
+          'Only the course instructor can upload materials to this course'
+        );
       }
 
       // 2. Determine MaterialType
@@ -258,6 +324,13 @@ export class MaterialService {
       throw new AppError(403, 'Access denied: You must be enrolled or the course owner');
     }
 
+    if (course.uploadPolicy === 'OWNER_ONLY' && !isOwner) {
+      throw new AppError(
+        403,
+        'Only the course instructor can add notes to this course'
+      );
+    }
+
     const cleanTitle = input.title.trim();
     const cleanContent = input.content.replace(/\x00/g, '').trim();
     const displayName = cleanTitle.toLowerCase().endsWith('.txt')
@@ -356,21 +429,8 @@ export class MaterialService {
       throw new AppError(400, 'No extracted content found to summarize.');
     }
 
-    // Sample evenly across the document so long PDFs aren't cut off after the opening pages
-    const MAX_SUMMARY_CHARS = 45000;
-    let combinedContent = chunks.map((c) => c.content).join('\n\n');
-    if (combinedContent.length > MAX_SUMMARY_CHARS) {
-      const targetChunkCount = Math.min(chunks.length, 32);
-      const step = (chunks.length - 1) / Math.max(targetChunkCount - 1, 1);
-      const sampled: string[] = [];
-      for (let i = 0; i < targetChunkCount; i++) {
-        sampled.push(chunks[Math.round(i * step)]!.content);
-      }
-      combinedContent = sampled.join('\n\n').slice(0, MAX_SUMMARY_CHARS);
-    }
-
-    // 4. Call AI summarizer via Google Gemini
-    const summary = await summarizeText(combinedContent);
+    // Hierarchical Map-Reduce summarization covers full long documents without silent truncation
+    const summary = await summarizeDocumentChunks(chunks.map((c) => c.content));
 
     // 5. Store in Material.summary
     await prisma.material.update({
@@ -379,6 +439,54 @@ export class MaterialService {
     });
 
     return { summary, cached: false };
+  }
+
+  /**
+   * Returns extracted text & ordered chunk excerpts for the in-app Reader modal
+   */
+  public async getMaterialReader(materialId: string, userId: string) {
+    const material = await prisma.material.findUnique({
+      where: { id: materialId },
+      include: {
+        course: {
+          include: {
+            enrollments: { where: { userId } },
+          },
+        },
+        documentChunks: {
+          orderBy: { chunkIndex: 'asc' },
+          take: 200,
+          select: {
+            chunkIndex: true,
+            content: true,
+            metadata: true,
+          },
+        },
+      },
+    });
+
+    if (!material) {
+      throw new AppError(404, 'Material not found');
+    }
+
+    const isOwner = material.course.ownerId === userId;
+    const isEnrolled = material.course.enrollments.length > 0;
+    if (!isOwner && !isEnrolled) {
+      throw new AppError(403, 'Access denied: You must be enrolled or the course owner');
+    }
+
+    return {
+      id: material.id,
+      courseId: material.courseId,
+      name: material.name,
+      type: material.type,
+      status: material.status,
+      summary: material.summary,
+      transcript: material.transcript,
+      totalChunks: material.totalChunks,
+      indexedChunks: material.indexedChunks,
+      chunks: material.documentChunks,
+    };
   }
 }
 

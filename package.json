@@ -11,6 +11,7 @@
     "build": "npm run build -w server && npm run build -w client",
     "lint": "npm run lint -w server && npm run lint -w client",
     "test": "npm run test -w server",
+    "test:unit": "npm run test:unit -w server",
     "seed": "npm run seed -w server"
   },
   "devDependencies": {

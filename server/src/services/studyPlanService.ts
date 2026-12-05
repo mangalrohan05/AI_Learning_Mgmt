@@ -76,8 +76,8 @@ export class StudyPlanService {
     // Limit hoursPerWeek bounds
     const hoursPerWeek = Math.min(Math.max(input.hoursPerWeek || 5, 1), 60);
 
-    // 4. Generate structured plan via Google Gemini
-    const planData = await generateStudyPlan(
+    // 4. Generate structured plan via Google Gemini and initialize interactive task checkboxes
+    const generatedPlan = await generateStudyPlan(
       materialTopics,
       weakTopics.slice(0, 5),
       {
@@ -86,6 +86,14 @@ export class StudyPlanService {
         goal: input.goal?.trim() || undefined,
       }
     );
+
+    const planData = {
+      ...generatedPlan,
+      weeklySchedule: generatedPlan.weeklySchedule.map((item) => ({
+        ...item,
+        completedTasks: item.tasks.map(() => false),
+      })),
+    };
 
     // 5. Store / Upsert as StudyPlan (one per user per course)
     const studyPlan = await prisma.studyPlan.upsert({
@@ -157,6 +165,69 @@ export class StudyPlanService {
       studentId: studyPlan.studentId,
       plan: studyPlan.content,
       updatedAt: studyPlan.updatedAt,
+    };
+  }
+
+  /**
+   * Persists interactive checkbox completion on a single study plan task
+   */
+  public async toggleScheduleTask(
+    courseId: string,
+    userId: string,
+    input: { scheduleIndex: number; taskIndex: number; completed: boolean }
+  ) {
+    const existing = await prisma.studyPlan.findUnique({
+      where: {
+        studentId_courseId: {
+          studentId: userId,
+          courseId,
+        },
+      },
+    });
+
+    if (!existing) {
+      throw new AppError(404, 'Study plan not found');
+    }
+
+    const planContent = (existing.content || {}) as Record<string, any>;
+    const schedule = Array.isArray(planContent.weeklySchedule)
+      ? [...planContent.weeklySchedule]
+      : [];
+
+    const item = schedule[input.scheduleIndex];
+    if (!item || !Array.isArray(item.tasks) || input.taskIndex < 0 || input.taskIndex >= item.tasks.length) {
+      throw new AppError(400, 'Invalid schedule or task index');
+    }
+
+    const prevCompleted: boolean[] = Array.isArray(item.completedTasks)
+      ? [...item.completedTasks]
+      : item.tasks.map(() => false);
+    while (prevCompleted.length < item.tasks.length) {
+      prevCompleted.push(false);
+    }
+    prevCompleted[input.taskIndex] = Boolean(input.completed);
+
+    schedule[input.scheduleIndex] = {
+      ...item,
+      completedTasks: prevCompleted,
+    };
+
+    const updatedPlan = {
+      ...planContent,
+      weeklySchedule: schedule,
+    };
+
+    const saved = await prisma.studyPlan.update({
+      where: { id: existing.id },
+      data: { content: updatedPlan as any },
+    });
+
+    return {
+      id: saved.id,
+      courseId: saved.courseId,
+      studentId: saved.studentId,
+      plan: saved.content,
+      updatedAt: saved.updatedAt,
     };
   }
 }

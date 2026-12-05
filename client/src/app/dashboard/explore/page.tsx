@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import Link from 'next/link';
 import { api, ExploreCourse } from '@/lib/api';
@@ -12,33 +12,51 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Compass, GraduationCap, CheckCircle2, AlertCircle, BookOpen, Loader2, Search } from 'lucide-react';
 import { toast } from 'sonner';
 
+const PAGE_LIMIT = 12;
+
 export default function ExploreCoursesPage() {
   const { getToken } = useAuth();
   const [courses, setCourses] = useState<ExploreCourse[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [enrollingId, setEnrollingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  async function loadExploreCourses() {
-    setLoading(true);
-    setError(null);
-    try {
-      const token = await getToken();
-      if (!token) return;
-      const data = await api.getExploreCourses(token);
-      setCourses(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load courses');
-      toast.error('Could not load explore courses');
-    } finally {
-      setLoading(false);
-    }
-  }
+  const loadExploreCourses = useCallback(
+    async (search = '', targetPage = 1) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const token = await getToken();
+        if (!token) return;
+        const data = await api.getExploreCoursesPage(token, {
+          search,
+          page: targetPage,
+          limit: PAGE_LIMIT,
+        });
+        setCourses(data.items);
+        setTotal(data.total);
+        setPage(data.page);
+        setTotalPages(data.totalPages);
+      } catch (err: any) {
+        setError(err.message || 'Failed to load courses');
+        toast.error('Could not load explore courses');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [getToken]
+  );
 
   useEffect(() => {
-    loadExploreCourses();
-  }, [getToken]);
+    const timer = setTimeout(() => {
+      loadExploreCourses(searchQuery, page);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery, page, loadExploreCourses]);
 
   async function handleEnroll(course: ExploreCourse) {
     setEnrollingId(course.id);
@@ -49,24 +67,14 @@ export default function ExploreCoursesPage() {
       await api.enrollCourse(token, course.id);
       toast.success(`Enrolled in ${course.title}`);
 
-      // Optimistically remove from explore list
       setCourses((prev) => prev.filter((c) => c.id !== course.id));
+      setTotal((prev) => Math.max(0, prev - 1));
     } catch (err: any) {
       toast.error(err.message || 'Failed to enroll');
     } finally {
       setEnrollingId(null);
     }
   }
-
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredCourses = normalizedQuery
-    ? courses.filter(
-        (c) =>
-          c.title.toLowerCase().includes(normalizedQuery) ||
-          (c.description && c.description.toLowerCase().includes(normalizedQuery)) ||
-          (c.owner?.name && c.owner.name.toLowerCase().includes(normalizedQuery))
-      )
-    : courses;
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
@@ -78,7 +86,7 @@ export default function ExploreCoursesPage() {
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Explore Courses</h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            Browse available courses and join with one click.
+            Browse public courses and join with one click.
           </p>
         </div>
 
@@ -90,18 +98,24 @@ export default function ExploreCoursesPage() {
         </Button>
       </div>
 
-      {/* Search Bar */}
-      {!loading && courses.length > 0 && (
-        <div className="relative max-w-md">
+      {/* Server-side Search Bar */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="relative max-w-md w-full">
           <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <Input
-            placeholder="Search courses by title, description, or instructor..."
+            placeholder="Search public courses by title, description, or instructor..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setPage(1);
+              setSearchQuery(e.target.value);
+            }}
             className="pl-9 h-9 text-sm"
           />
         </div>
-      )}
+        {!loading && total > 0 && (
+          <span className="text-xs text-muted-foreground">{total} available</span>
+        )}
+      </div>
 
       {/* Error state */}
       {error && (
@@ -110,7 +124,7 @@ export default function ExploreCoursesPage() {
             <AlertCircle className="h-4 w-4" />
             <span>{error}</span>
           </div>
-          <Button variant="outline" size="sm" onClick={loadExploreCourses}>
+          <Button variant="outline" size="sm" onClick={() => loadExploreCourses(searchQuery, page)}>
             Retry
           </Button>
         </div>
@@ -129,78 +143,115 @@ export default function ExploreCoursesPage() {
           ))}
         </div>
       ) : courses.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 px-4 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary mb-4">
-            <CheckCircle2 className="h-6 w-6" />
+        searchQuery.trim() ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-14 px-4 text-center">
+            <p className="text-sm font-semibold">No courses match &ldquo;{searchQuery.trim()}&rdquo;</p>
+            <p className="text-xs text-muted-foreground mt-1 mb-4">
+              Try a different keyword or clear the search filter.
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setSearchQuery('');
+                setPage(1);
+              }}
+            >
+              Clear search
+            </Button>
           </div>
-          <h3 className="text-base font-semibold">Nothing new to join</h3>
-          <p className="text-sm text-muted-foreground max-w-sm mt-1 mb-6">
-            You already own or are enrolled in every available course.
-          </p>
-          <Button asChild>
-            <Link href="/dashboard/courses">Go to My Courses</Link>
-          </Button>
-        </div>
-      ) : filteredCourses.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-14 px-4 text-center">
-          <p className="text-sm font-semibold">No courses match &ldquo;{searchQuery.trim()}&rdquo;</p>
-          <p className="text-xs text-muted-foreground mt-1 mb-4">
-            Try a different keyword or clear the search filter.
-          </p>
-          <Button variant="outline" size="sm" onClick={() => setSearchQuery('')}>
-            Clear search
-          </Button>
-        </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 px-4 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary mb-4">
+              <CheckCircle2 className="h-6 w-6" />
+            </div>
+            <h3 className="text-base font-semibold">Nothing new to join</h3>
+            <p className="text-sm text-muted-foreground max-w-sm mt-1 mb-6">
+              You already own or are enrolled in every available public course.
+            </p>
+            <Button asChild>
+              <Link href="/dashboard/courses">Go to My Courses</Link>
+            </Button>
+          </div>
+        )
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredCourses.map((course) => {
-            const isEnrolling = enrollingId === course.id;
-            return (
-              <Card
-                key={course.id}
-                className="flex flex-col justify-between border-border hover:border-primary/40 transition-all hover:shadow-sm"
-              >
-                <CardHeader>
-                  <div className="flex justify-between items-start gap-2">
-                    <Badge variant="outline" className="text-xs">
-                      Available to Enroll
-                    </Badge>
-                  </div>
-                  <CardTitle className="text-lg line-clamp-1 mt-2">
-                    {course.title}
-                  </CardTitle>
-                  <CardDescription className="line-clamp-2 min-h-[2.5rem]">
-                    {course.description || 'No description provided.'}
-                  </CardDescription>
-                </CardHeader>
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {courses.map((course) => {
+              const isEnrolling = enrollingId === course.id;
+              return (
+                <Card
+                  key={course.id}
+                  className="flex flex-col justify-between border-border hover:border-primary/40 transition-all hover:shadow-sm"
+                >
+                  <CardHeader>
+                    <div className="flex justify-between items-start gap-2">
+                      <Badge variant="outline" className="text-xs">
+                        Public Course
+                      </Badge>
+                    </div>
+                    <CardTitle className="text-lg line-clamp-1 mt-2">
+                      {course.title}
+                    </CardTitle>
+                    <CardDescription className="line-clamp-2 min-h-[2.5rem]">
+                      {course.description || 'No description provided.'}
+                    </CardDescription>
+                  </CardHeader>
 
-                <CardContent className="pt-0 text-xs text-muted-foreground">
-                  <div className="flex items-center gap-1.5">
-                    <GraduationCap className="h-3.5 w-3.5 text-primary" />
-                    <span>Instructor: {course.owner?.name || 'Instructor'}</span>
-                  </div>
-                </CardContent>
+                  <CardContent className="pt-0 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-1.5">
+                      <GraduationCap className="h-3.5 w-3.5 text-primary" />
+                      <span>Instructor: {course.owner?.name || 'Instructor'}</span>
+                    </div>
+                  </CardContent>
 
-                <CardFooter className="pt-2 border-t border-border/50">
-                  <Button
-                    className="w-full gap-2"
-                    disabled={isEnrolling}
-                    onClick={() => handleEnroll(course)}
-                  >
-                    {isEnrolling ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        Enrolling...
-                      </>
-                    ) : (
-                      'Enroll in Course'
-                    )}
-                  </Button>
-                </CardFooter>
-              </Card>
-            );
-          })}
-        </div>
+                  <CardFooter className="pt-2 border-t border-border/50">
+                    <Button
+                      className="w-full gap-2"
+                      disabled={isEnrolling}
+                      onClick={() => handleEnroll(course)}
+                    >
+                      {isEnrolling ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Enrolling...
+                        </>
+                      ) : (
+                        'Enroll in Course'
+                      )}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              );
+            })}
+          </div>
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between pt-2 border-t border-border">
+              <span className="text-xs text-muted-foreground">
+                Page {page} of {totalPages}
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

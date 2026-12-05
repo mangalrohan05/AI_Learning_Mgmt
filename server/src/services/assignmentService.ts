@@ -1,11 +1,14 @@
 import fs from 'fs/promises';
 import path from 'path';
 import mammoth from 'mammoth';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../middleware/errorHandler';
 import { evaluateAssignmentText, AssignmentFeedback } from '../lib/ai';
+import { formatMaterialSourceName, retrieveCourseChunks } from '../lib/rag';
 import { extractPdfText } from './processingService';
 import { env } from '../config/env';
+import type { ParsedListQuery } from '../lib/pagination';
 
 export interface EvaluateAssignmentInput {
   title?: string;
@@ -99,11 +102,30 @@ export class AssignmentService {
         throw new AppError(400, 'Assignment content is empty or contains no readable text');
       }
 
-      // 3. Assemble course context
+      // 3. Assemble RAG-grounded course context (Hybrid search against draft + course summaries)
+      const ragHits = await retrieveCourseChunks({
+        courseId,
+        queryText: `${submissionTitle}\n${cleanedText.slice(0, 1200)}`,
+        limit: 5,
+        expandNeighbors: true,
+      }).catch(() => []);
+
+      const ragPassages = ragHits
+        .map(
+          (h, idx) =>
+            `[Course Excerpt ${idx + 1} - ${formatMaterialSourceName(h.materialName, h.metadata)}]:\n${h.content}`
+        )
+        .join('\n\n---\n\n');
+
       const materialSummaries = course.materials
-        .map((m) => `${m.name}: ${m.summary || ''}`)
+        .map((m) => `${m.name}: ${m.summary?.slice(0, 400) || ''}`)
         .join('\n');
-      const courseContext = `Course: ${course.title}\nDescription: ${course.description || ''}\nKey Topics:\n${materialSummaries}`;
+
+      const courseContext = `Course: ${course.title}\nDescription: ${course.description || ''}\n${
+        ragPassages
+          ? `Relevant Course Material Passages:\n${ragPassages}`
+          : `Course Topic Summaries:\n${materialSummaries}`
+      }`;
 
       // 4. Run AI Evaluation via Google Gemini
       const feedback: AssignmentFeedback = await evaluateAssignmentText(
@@ -111,13 +133,13 @@ export class AssignmentService {
         courseContext
       );
 
-      // 5. Persist to Assignment table
+      // 5. Persist to Assignment table (preserve up to 50k chars cleanly)
       const assignment = await prisma.assignment.create({
         data: {
           courseId,
           studentId: userId,
           title: submissionTitle,
-          content: cleanedText.slice(0, 10000),
+          content: cleanedText.slice(0, 50000),
           score: feedback.score,
           aiFeedback: JSON.stringify(feedback),
         },
@@ -141,9 +163,9 @@ export class AssignmentService {
   }
 
   /**
-   * List past assignment evaluations for a user in a course
+   * List past assignment evaluations for a user in a course with optional search/pagination
    */
-  public async listAssignments(courseId: string, userId: string) {
+  public async listAssignmentsPage(courseId: string, userId: string, query?: ParsedListQuery) {
     const course = await prisma.course.findUnique({
       where: { id: courseId },
       include: {
@@ -164,15 +186,24 @@ export class AssignmentService {
       );
     }
 
-    const assignments = await prisma.assignment.findMany({
-      where: {
-        courseId,
-        studentId: userId,
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+    const where: Prisma.AssignmentWhereInput = {
+      courseId,
+      studentId: userId,
+      ...(query?.search
+        ? { title: { contains: query.search, mode: 'insensitive' } }
+        : {}),
+    };
 
-    return assignments.map((a) => {
+    const [assignments, total] = await Promise.all([
+      prisma.assignment.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        ...(query?.paginated ? { skip: query.skip, take: query.limit } : {}),
+      }),
+      prisma.assignment.count({ where }),
+    ]);
+
+    const items = assignments.map((a) => {
       let feedback: AssignmentFeedback | null = null;
       if (a.aiFeedback) {
         try {
@@ -193,6 +224,13 @@ export class AssignmentService {
         createdAt: a.createdAt,
       };
     });
+
+    return { items, total };
+  }
+
+  public async listAssignments(courseId: string, userId: string) {
+    const { items } = await this.listAssignmentsPage(courseId, userId);
+    return items;
   }
 
   /**

@@ -88,6 +88,123 @@ export interface CourseOwner {
 
 export type MaterialType = 'PDF' | 'DOCX' | 'TXT' | 'AUDIO';
 export type MaterialStatus = 'PENDING' | 'READY' | 'FAILED';
+export type CourseVisibility = 'PUBLIC' | 'PRIVATE';
+export type CourseUploadPolicy = 'OWNER_ONLY' | 'COLLABORATIVE';
+export type CurriculumSourceType = 'SYLLABUS' | 'TOPIC' | 'MATERIALS' | 'HYBRID';
+export type TeachingLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXAM_PREP';
+export type DeepDiveMode = 'deeper' | 'simplify' | 'example' | 'custom';
+
+export interface LessonUnitSummary {
+  id: string;
+  orderIndex: number;
+  moduleTitle: string;
+  title: string;
+  estimatedMinutes: number;
+  learningObjectives: string[];
+  searchQueries: string[];
+  status: 'READY_TO_START' | 'GENERATING' | 'GENERATED' | 'FAILED';
+  hasContent: boolean;
+  completed: boolean;
+  microCheckScore: number | null;
+}
+
+export interface CurriculumTrack {
+  id: string;
+  courseId: string;
+  createdById: string;
+  createdBy?: { id: string; name: string };
+  title: string;
+  overview: string | null;
+  sourceType: CurriculumSourceType;
+  level: TeachingLevel;
+  createdAt: string;
+  updatedAt: string;
+  units: LessonUnitSummary[];
+}
+
+export interface LessonCitation {
+  materialId?: string;
+  materialName: string;
+  snippet: string;
+}
+
+export interface LessonDeepDive {
+  id: string;
+  mode: DeepDiveMode;
+  prompt?: string;
+  contentMarkdown: string;
+  createdAt: string;
+}
+
+export interface MicroCheckQuestion {
+  index: number;
+  question: string;
+  options: string[];
+  conceptTag: string;
+  selectedAnswer?: number;
+  correctAnswer?: number;
+  isCorrect?: boolean;
+  explanation?: string;
+}
+
+export interface ChatThreadSummary {
+  id: string;
+  courseId: string;
+  materialId: string | null;
+  title: string;
+  mode: 'strict' | 'tutor';
+  messageCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChatThreadMessage {
+  id: string;
+  question: string;
+  answer: string;
+  mode: 'strict' | 'tutor';
+  sources: { materialId?: string; materialName: string; snippet: string }[];
+  cached?: boolean;
+  createdAt: string;
+}
+
+export interface ChatThreadDetail extends ChatThreadSummary {
+  messages: ChatThreadMessage[];
+}
+
+export type QuizStatus = 'GENERATING' | 'READY' | 'FAILED';
+
+export interface MicroCheckState {
+  completed: boolean;
+  score: number | null;
+  items: MicroCheckQuestion[];
+}
+
+export interface LessonUnitDetail {
+  id: string;
+  trackId: string;
+  orderIndex: number;
+  moduleTitle: string;
+  title: string;
+  estimatedMinutes: number;
+  learningObjectives: string[];
+  status: 'READY_TO_START' | 'GENERATING' | 'GENERATED' | 'FAILED';
+  contentMarkdown: string | null;
+  citations: LessonCitation[];
+  grounded: boolean;
+  deepDives: LessonDeepDive[];
+  microCheck: MicroCheckState;
+  prevUnitId: string | null;
+  nextUnitId: string | null;
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
 
 export interface Material {
   id: string;
@@ -102,6 +219,8 @@ export interface Material {
   summary?: string | null;
   transcript?: string | null;
   failureReason?: string | null;
+  totalChunks?: number | null;
+  indexedChunks?: number | null;
   createdAt: string;
   updatedAt: string;
   uploader?: {
@@ -115,6 +234,9 @@ export interface Course {
   id: string;
   title: string;
   description: string | null;
+  visibility?: CourseVisibility;
+  uploadPolicy?: CourseUploadPolicy;
+  inviteCode?: string;
   ownerId?: string;
   isOwner?: boolean;
   owner?: CourseOwner;
@@ -132,6 +254,7 @@ export interface ExploreCourse {
   id: string;
   title: string;
   description: string | null;
+  visibility?: CourseVisibility;
   owner: {
     name: string;
   };
@@ -146,6 +269,48 @@ export interface UserProfile {
   createdAt: string;
 }
 
+export interface CourseMemberInfo {
+  userId: string;
+  name: string;
+  email: string;
+  enrolledAt: string;
+}
+
+export interface CourseMembersResponse {
+  owner: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  uploadPolicy: CourseUploadPolicy;
+  visibility: CourseVisibility;
+  members: CourseMemberInfo[];
+}
+
+export interface MaterialReaderChunk {
+  chunkIndex: number;
+  content: string;
+  metadata: {
+    page?: number;
+    pageStart?: number;
+    pageEnd?: number;
+    heading?: string;
+  } | null;
+}
+
+export interface MaterialReaderResponse {
+  id: string;
+  courseId: string;
+  name: string;
+  type: MaterialType;
+  status: MaterialStatus;
+  summary: string | null;
+  transcript: string | null;
+  totalChunks: number;
+  indexedChunks: number;
+  chunks: MaterialReaderChunk[];
+}
+
 // ── API Functions ─────────────────────────────────────────────
 
 export const api = {
@@ -155,12 +320,42 @@ export const api = {
   // Courses
   getCourses: (token: string) => apiClient<Course[]>('/api/courses', { token }),
 
+  getCoursesPage: (
+    token: string,
+    params: { search?: string; page?: number; limit?: number } = {}
+  ) => {
+    const qs = new URLSearchParams({ paginated: 'true' });
+    if (params.search?.trim()) qs.set('search', params.search.trim());
+    if (params.page) qs.set('page', String(params.page));
+    if (params.limit) qs.set('limit', String(params.limit));
+    return apiClient<PaginatedResponse<Course>>(`/api/courses?${qs.toString()}`, { token });
+  },
+
   getExploreCourses: (token: string) =>
     apiClient<ExploreCourse[]>('/api/courses/explore', { token }),
 
+  getExploreCoursesPage: (
+    token: string,
+    params: { search?: string; page?: number; limit?: number } = {}
+  ) => {
+    const qs = new URLSearchParams({ paginated: 'true' });
+    if (params.search?.trim()) qs.set('search', params.search.trim());
+    if (params.page) qs.set('page', String(params.page));
+    if (params.limit) qs.set('limit', String(params.limit));
+    return apiClient<PaginatedResponse<ExploreCourse>>(
+      `/api/courses/explore?${qs.toString()}`,
+      { token }
+    );
+  },
+
   createCourse: (
     token: string,
-    data: { title: string; description?: string }
+    data: {
+      title: string;
+      description?: string;
+      visibility?: CourseVisibility;
+      uploadPolicy?: CourseUploadPolicy;
+    }
   ) =>
     apiClient<Course>('/api/courses', {
       method: 'POST',
@@ -174,12 +369,45 @@ export const api = {
   updateCourse: (
     token: string,
     courseId: string,
-    data: { title?: string; description?: string }
+    data: {
+      title?: string;
+      description?: string;
+      visibility?: CourseVisibility;
+      uploadPolicy?: CourseUploadPolicy;
+    }
   ) =>
     apiClient<Course>(`/api/courses/${courseId}`, {
       method: 'PUT',
       token,
       body: JSON.stringify(data),
+    }),
+
+  getCourseMembers: (token: string, courseId: string) =>
+    apiClient<CourseMembersResponse>(`/api/courses/${courseId}/members`, { token }),
+
+  removeCourseMember: (token: string, courseId: string, memberId: string) =>
+    apiClient<{ success: boolean; message: string }>(
+      `/api/courses/${courseId}/members/${memberId}`,
+      {
+        method: 'DELETE',
+        token,
+      }
+    ),
+
+  regenerateInviteCode: (token: string, courseId: string) =>
+    apiClient<{ inviteCode: string }>(`/api/courses/${courseId}/invite-code`, {
+      method: 'POST',
+      token,
+    }),
+
+  joinCourseByCode: (token: string, inviteCode: string) =>
+    apiClient<{
+      enrollment: { id: string; courseId: string; userId: string };
+      course: { id: string; title: string; visibility: CourseVisibility };
+    }>('/api/courses/join', {
+      method: 'POST',
+      token,
+      body: JSON.stringify({ inviteCode }),
     }),
 
   deleteCourse: (token: string, courseId: string) =>
@@ -209,6 +437,9 @@ export const api = {
   // Materials
   getMaterials: (token: string, courseId: string) =>
     apiClient<Material[]>(`/api/materials/${courseId}`, { token }),
+
+  getMaterialReader: (token: string, materialId: string) =>
+    apiClient<MaterialReaderResponse>(`/api/materials/${materialId}/reader`, { token }),
 
   createTextMaterial: (
     token: string,
@@ -257,26 +488,46 @@ export const api = {
     window.URL.revokeObjectURL(blobUrl);
   },
 
-  // AI & Ask AI (unified RAG notes mode + guided tutor mode)
+  // AI & Ask AI (unified RAG notes mode + guided tutor mode + persisted threads)
   chatCourse: (
     token: string,
     courseId: string,
     data: {
       question: string;
       materialId?: string;
+      threadId?: string;
+      persist?: boolean;
       mode?: 'strict' | 'tutor';
       history?: { role: 'user' | 'assistant'; content: string }[];
     }
   ) =>
     apiClient<{
+      threadId?: string;
       answer: string;
-      sources: { materialName: string; snippet: string }[];
+      sources: { materialId?: string; materialName: string; snippet: string }[];
       cached?: boolean;
     }>(`/api/courses/${courseId}/chat`, {
       method: 'POST',
       token,
       body: JSON.stringify(data),
     }),
+
+  getChatThreads: (token: string, courseId: string) =>
+    apiClient<ChatThreadSummary[]>(`/api/courses/${courseId}/chat/threads`, { token }),
+
+  getChatThread: (token: string, courseId: string, threadId: string) =>
+    apiClient<ChatThreadDetail>(`/api/courses/${courseId}/chat/threads/${threadId}`, {
+      token,
+    }),
+
+  deleteChatThread: (token: string, courseId: string, threadId: string) =>
+    apiClient<{ success: boolean; message: string }>(
+      `/api/courses/${courseId}/chat/threads/${threadId}`,
+      {
+        method: 'DELETE',
+        token,
+      }
+    ),
 
   summarizeMaterial: (token: string, materialId: string, force = false) =>
     apiClient<{ summary: string; cached: boolean }>(
@@ -306,12 +557,14 @@ export const api = {
       numQuestions?: number;
       difficulty?: 'easy' | 'medium' | 'hard';
       topic?: string;
+      async?: boolean;
     }
   ) =>
     apiClient<{
       id: string;
       title: string;
       courseId: string;
+      status: QuizStatus;
       totalQuestions: number;
       createdAt: string;
     }>(`/api/courses/${courseId}/quizzes/generate`, {
@@ -326,6 +579,8 @@ export const api = {
         id: string;
         courseId: string;
         title: string;
+        status: QuizStatus;
+        errorMessage?: string | null;
         questionCount: number;
         createdAt: string;
         latestAttempt: {
@@ -417,6 +672,7 @@ export const api = {
           period: string;
           topic: string;
           tasks: string[];
+          completedTasks?: boolean[];
           estimatedHours: number;
         }[];
         tips: string[];
@@ -440,12 +696,41 @@ export const api = {
           period: string;
           topic: string;
           tasks: string[];
+          completedTasks?: boolean[];
           estimatedHours: number;
         }[];
         tips: string[];
       };
       updatedAt: string;
     } | null>(`/api/courses/${courseId}/study-plan`, { token }),
+
+  toggleStudyPlanTask: (
+    token: string,
+    courseId: string,
+    data: { scheduleIndex: number; taskIndex: number; completed: boolean }
+  ) =>
+    apiClient<{
+      id: string;
+      courseId: string;
+      studentId: string;
+      plan: {
+        title: string;
+        overview: string;
+        weeklySchedule: {
+          period: string;
+          topic: string;
+          tasks: string[];
+          completedTasks?: boolean[];
+          estimatedHours: number;
+        }[];
+        tips: string[];
+      };
+      updatedAt: string;
+    }>(`/api/courses/${courseId}/study-plan/task`, {
+      method: 'PATCH',
+      token,
+      body: JSON.stringify(data),
+    }),
 
   // ── Phase 3: Assignment Evaluation ──────────────────────────
   submitAssignment: async (
@@ -549,4 +834,215 @@ export const api = {
         completionPercentage: number;
       }[];
     }>('/api/progress', { token }),
+
+  // ── Phase 2: Step-by-Step Teaching Engine ───────────────────
+  createCurriculumBlueprint: (
+    token: string,
+    courseId: string,
+    data: {
+      sourceType: CurriculumSourceType;
+      topic?: string;
+      syllabusText?: string;
+      materialIds?: string[];
+      level?: TeachingLevel;
+    }
+  ) =>
+    apiClient<CurriculumTrack>(`/api/courses/${courseId}/curriculum/blueprint`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  getCurriculumTracks: (token: string, courseId: string) =>
+    apiClient<CurriculumTrack[]>(`/api/courses/${courseId}/curriculum`, { token }),
+
+  updateCurriculumUnits: (
+    token: string,
+    courseId: string,
+    trackId: string,
+    units: {
+      id?: string;
+      moduleTitle: string;
+      title: string;
+      estimatedMinutes?: number;
+      learningObjectives?: string[];
+      searchQueries?: string[];
+    }[]
+  ) =>
+    apiClient<CurriculumTrack>(`/api/courses/${courseId}/curriculum/${trackId}/units`, {
+      method: 'PATCH',
+      token,
+      body: JSON.stringify({ units }),
+    }),
+
+  deleteCurriculumTrack: (token: string, courseId: string, trackId: string) =>
+    apiClient<{ success: boolean; message: string }>(
+      `/api/courses/${courseId}/curriculum/${trackId}`,
+      {
+        method: 'DELETE',
+        token,
+      }
+    ),
+
+  getLessonUnit: (token: string, unitId: string) =>
+    apiClient<LessonUnitDetail>(`/api/curriculum/units/${unitId}`, { token }),
+
+  streamLessonUnit: async (
+    token: string,
+    unitId: string,
+    handlers: {
+      force?: boolean;
+      signal?: AbortSignal;
+      onStatus?: (message: string) => void;
+      onCitations?: (payload: { grounded: boolean; sources: LessonCitation[] }) => void;
+      onChunk?: (text: string) => void;
+      onMicroCheck?: (state: MicroCheckState) => void;
+      onDone?: (payload: { cached: boolean; unitId: string }) => void;
+    }
+  ) => {
+    const res = await fetch(`${API_BASE_URL}/api/curriculum/units/${unitId}/stream`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ force: Boolean(handlers.force) }),
+      signal: handlers.signal,
+    });
+
+    if (!res.ok) {
+      let msg = res.statusText || 'Failed to stream lesson';
+      try {
+        const errJson = await res.json();
+        msg = errJson.error || msg;
+      } catch {
+        // ignore JSON parse failure
+      }
+      throw new ApiError(res.status, msg);
+    }
+
+    if (!res.body) {
+      throw new Error('Streaming response body unavailable');
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    const dispatchBlock = (rawBlock: string) => {
+      const lines = rawBlock.split(/\r?\n/);
+      let eventName = 'message';
+      const dataParts: string[] = [];
+
+      for (const line of lines) {
+        if (line.startsWith('event:')) {
+          eventName = line.slice(6).trim();
+        } else if (line.startsWith('data:')) {
+          dataParts.push(line.slice(5).trim());
+        }
+      }
+
+      if (dataParts.length === 0) return;
+      const dataStr = dataParts.join('\n');
+      let parsed: any = null;
+      try {
+        parsed = JSON.parse(dataStr);
+      } catch {
+        parsed = dataStr;
+      }
+
+      switch (eventName) {
+        case 'status':
+          handlers.onStatus?.(parsed?.message || '');
+          break;
+        case 'citations':
+          handlers.onCitations?.(parsed);
+          break;
+        case 'chunk':
+          if (typeof parsed?.text === 'string') {
+            handlers.onChunk?.(parsed.text);
+          }
+          break;
+        case 'microCheck':
+          handlers.onMicroCheck?.(parsed);
+          break;
+        case 'done':
+          handlers.onDone?.(parsed);
+          break;
+        case 'error':
+          throw new Error(parsed?.error || 'Lesson generation error');
+        default:
+          break;
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = blocks.pop() || '';
+      for (const blk of blocks) {
+        if (blk.trim()) dispatchBlock(blk);
+      }
+    }
+
+    if (buffer.trim()) {
+      dispatchBlock(buffer);
+    }
+  },
+
+  addLessonDeepDive: (
+    token: string,
+    unitId: string,
+    data: { mode: DeepDiveMode; customPrompt?: string }
+  ) =>
+    apiClient<{ deepDive: LessonDeepDive; deepDives: LessonDeepDive[] }>(
+      `/api/curriculum/units/${unitId}/deep-dive`,
+      {
+        method: 'POST',
+        token,
+        body: JSON.stringify(data),
+      }
+    ),
+
+  completeLessonUnit: (token: string, unitId: string, answers?: number[]) =>
+    apiClient<{
+      completed: boolean;
+      microCheckScore: number | null;
+      weakConcepts: string[];
+      results: {
+        questionIndex: number;
+        question: string;
+        options: string[];
+        selectedAnswer: number;
+        correctAnswer: number;
+        isCorrect: boolean;
+        explanation: string;
+        conceptTag: string;
+      }[];
+      nextUnitId: string | null;
+    }>(`/api/curriculum/units/${unitId}/complete`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify({ answers }),
+    }),
+
+  askLessonDoubt: (
+    token: string,
+    unitId: string,
+    data: {
+      question: string;
+      history?: { role: 'user' | 'assistant'; content: string }[];
+    }
+  ) =>
+    apiClient<{ answer: string; sources: LessonCitation[] }>(
+      `/api/curriculum/units/${unitId}/doubt`,
+      {
+        method: 'POST',
+        token,
+        body: JSON.stringify(data),
+      }
+    ),
 };

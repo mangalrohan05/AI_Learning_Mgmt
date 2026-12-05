@@ -1,0 +1,4 @@
+export const MAX_CHAT_QUESTION_LENGTH = 1000;
+export const MAX_CHAT_HISTORY_CONTENT_LENGTH = 2000;
+export const DEFAULT_PAGE_LIMIT = 12;
+export const MAX_PAGE_LIMIT = 50;

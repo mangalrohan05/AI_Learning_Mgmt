@@ -23,7 +23,10 @@ export const requireAuth = async (
     }
 
     let clerkId: string;
-    if (env.NODE_ENV !== 'production' && token.startsWith('test_token_')) {
+    const allowTestTokens =
+      env.NODE_ENV !== 'production' && env.ALLOW_TEST_TOKENS !== 'false';
+
+    if (allowTestTokens && token.startsWith('test_token_')) {
       clerkId = token.replace('test_token_', '');
     } else {
       try {

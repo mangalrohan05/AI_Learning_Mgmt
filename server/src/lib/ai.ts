@@ -2,18 +2,22 @@ import { ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings } from '@langchain
 import { HumanMessage, SystemMessage, AIMessage, BaseMessage } from '@langchain/core/messages';
 import { z } from 'zod';
 import { env } from '../config/env';
+import { aiTelemetry, extractUsageMeta } from './telemetry';
+
+export const GEMINI_CHAT_MODEL = 'gemini-3.1-flash-lite';
+export const GEMINI_EMBEDDING_MODEL = 'gemini-embedding-001';
 
 // Hardcoded Google Gemini configuration
 export const chatModel = new ChatGoogleGenerativeAI({
-  model: 'gemini-3.1-flash-lite',
+  model: GEMINI_CHAT_MODEL,
   apiKey: env.GEMINI_API_KEY,
   temperature: 0.2,
   maxOutputTokens: 2048,
   maxRetries: 1,
 });
 
-const longOutputModel = new ChatGoogleGenerativeAI({
-  model: 'gemini-3.1-flash-lite',
+export const longOutputModel = new ChatGoogleGenerativeAI({
+  model: GEMINI_CHAT_MODEL,
   apiKey: env.GEMINI_API_KEY,
   temperature: 0.2,
   maxOutputTokens: 4096,
@@ -21,33 +25,77 @@ const longOutputModel = new ChatGoogleGenerativeAI({
 });
 
 export const embeddingsModel = new GoogleGenerativeAIEmbeddings({
-  model: 'gemini-embedding-001',
+  model: GEMINI_EMBEDDING_MODEL,
   apiKey: env.GEMINI_API_KEY,
   outputDimensionality: 768,
   maxRetries: 1,
 });
 
+export async function trackedModelInvoke(
+  operation: string,
+  model: ChatGoogleGenerativeAI,
+  messages: BaseMessage[]
+) {
+  const startedAt = Date.now();
+  try {
+    const res = await withAiRetry(() => model.invoke(messages));
+    aiTelemetry.record({
+      operation,
+      model: model.model,
+      durationMs: Date.now() - startedAt,
+      success: true,
+      usage: extractUsageMeta(res),
+    });
+    return res;
+  } catch (err: any) {
+    aiTelemetry.record({
+      operation,
+      model: model.model,
+      durationMs: Date.now() - startedAt,
+      success: false,
+      error: err?.message,
+    });
+    throw err;
+  }
+}
+
+function isTransientAiError(error: any): boolean {
+  const message = String(error?.message || '').toLowerCase();
+  return (
+    message.includes('429') ||
+    message.includes('resource_exhausted') ||
+    message.includes('quota exceeded') ||
+    message.includes('rate limit') ||
+    message.includes('503') ||
+    message.includes('service unavailable') ||
+    message.includes('unavailable') ||
+    message.includes('high demand') ||
+    message.includes('overloaded')
+  );
+}
+
 /**
  * Normalizes error messages from Gemini API to provide friendly rate limit feedback
  */
 export function handleAiError(error: any): Error {
-  const message = error?.message || '';
+  const message = String(error?.message || '');
+  const lower = message.toLowerCase();
   if (
-    message.includes('429') ||
-    message.includes('RESOURCE_EXHAUSTED') ||
-    message.includes('Quota exceeded') ||
-    message.includes('rate limit')
+    lower.includes('429') ||
+    lower.includes('resource_exhausted') ||
+    lower.includes('quota exceeded') ||
+    lower.includes('rate limit')
   ) {
     return new Error(
       'Rate limit reached right now — please wait a few seconds and try again.'
     );
   }
   if (
-    message.includes('503') ||
-    message.includes('Service Unavailable') ||
-    message.includes('UNAVAILABLE') ||
-    message.includes('high demand') ||
-    message.includes('overloaded')
+    lower.includes('503') ||
+    lower.includes('service unavailable') ||
+    lower.includes('unavailable') ||
+    lower.includes('high demand') ||
+    lower.includes('overloaded')
   ) {
     return new Error(
       'The AI service is busy right now — please try again in a few seconds.'
@@ -57,13 +105,73 @@ export function handleAiError(error: any): Error {
 }
 
 /**
- * Helper to invoke Gemini and parse JSON with Zod validation + 1 retry
+ * Executes an async AI operation with exponential backoff on transient 429/503 responses.
  */
-async function invokeStructuredJson<T>(
+export async function withAiRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
+  let lastErr: any;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (err: any) {
+      lastErr = err;
+      if (attempt < maxRetries && isTransientAiError(err)) {
+        const delayMs = 1500 * Math.pow(2, attempt);
+        await new Promise((r) => setTimeout(r, delayMs));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
+}
+
+/**
+ * Extracts readable text from a scanned/image-based PDF via Gemini multimodal vision.
+ */
+export async function extractTextFromScannedPdf(buffer: Buffer): Promise<string> {
+  const MAX_MULTIMODAL_BYTES = 20 * 1024 * 1024;
+  if (buffer.length > MAX_MULTIMODAL_BYTES) {
+    throw new Error('Scanned PDF exceeds 20MB OCR limit.');
+  }
+
+  try {
+    const base64Pdf = buffer.toString('base64');
+    const response = await trackedModelInvoke('ocr:scanned_pdf', longOutputModel, [
+      new SystemMessage(
+        'Extract all readable instructional text, headings, equations (in LaTeX), tables, and slide notes accurately from the attached PDF document. Do not invent content not visible in the document. Separate pages clearly with "--- Page N ---".'
+      ),
+      new HumanMessage({
+        content: [
+          {
+            type: 'application/pdf',
+            data: base64Pdf,
+          } as any,
+          {
+            type: 'text',
+            text: 'Extract all text content cleanly from this PDF.',
+          },
+        ],
+      }),
+    ]);
+
+    return typeof response.content === 'string'
+      ? response.content.trim()
+      : JSON.stringify(response.content);
+  } catch (error) {
+    throw handleAiError(error);
+  }
+}
+
+/**
+ * Helper to invoke Gemini using native Structured Outputs (withStructuredOutput)
+ * and fallback JSON parsing with Zod validation.
+ */
+export async function invokeStructuredJson<T>(
   systemPrompt: string,
   userPrompt: string,
   schema: z.ZodType<T>,
-  model: ChatGoogleGenerativeAI = chatModel
+  model: ChatGoogleGenerativeAI = chatModel,
+  schemaName = 'StructuredResponse'
 ): Promise<T> {
   const parseJson = (text: string) => {
     const cleaned = text
@@ -74,8 +182,32 @@ async function invokeStructuredJson<T>(
     return JSON.parse(cleaned);
   };
 
+  // Primary path: Gemini native responseSchema structured output
+  const startedAt = Date.now();
   try {
-    const res1 = await model.invoke([
+    const structuredModel = model.withStructuredOutput(schema as any, {
+      name: schemaName,
+    });
+    const res = await withAiRetry(() =>
+      structuredModel.invoke([
+        new SystemMessage(systemPrompt),
+        new HumanMessage(userPrompt),
+      ])
+    );
+    const parsed = schema.parse(res);
+    aiTelemetry.record({
+      operation: `structured:${schemaName}`,
+      model: model.model,
+      durationMs: Date.now() - startedAt,
+      success: true,
+    });
+    return parsed;
+  } catch {
+    // Fallback path: direct JSON instruction + 1 correction retry
+  }
+
+  try {
+    const res1 = await trackedModelInvoke(`structured_fallback:${schemaName}`, model, [
       new SystemMessage(
         `${systemPrompt}\nIMPORTANT: Respond strictly with valid JSON conforming to the schema. Do not include markdown codeblocks, backticks, or preamble.`
       ),
@@ -83,10 +215,9 @@ async function invokeStructuredJson<T>(
     ]);
     const raw1 = typeof res1.content === 'string' ? res1.content : JSON.stringify(res1.content);
     return schema.parse(parseJson(raw1));
-  } catch (err1) {
-    // Retry once with an explicit correction prompt
+  } catch {
     try {
-      const res2 = await model.invoke([
+      const res2 = await trackedModelInvoke(`structured_retry:${schemaName}`, model, [
         new SystemMessage(
           `${systemPrompt}\nYour previous response was not valid JSON. You MUST return strictly valid raw JSON conforming to the schema. No markdown formatting.`
         ),
@@ -105,7 +236,7 @@ async function invokeStructuredJson<T>(
  */
 export async function embedQuery(text: string): Promise<number[]> {
   try {
-    return await embeddingsModel.embedQuery(text);
+    return await withAiRetry(() => embeddingsModel.embedQuery(text));
   } catch (error) {
     throw handleAiError(error);
   }
@@ -120,11 +251,10 @@ export async function embedDocuments(texts: string[]): Promise<number[][]> {
     const results: number[][] = [];
     for (let i = 0; i < texts.length; i += batchSize) {
       if (i > 0) {
-        // Pause 1 second between batches to stay safely within free-tier rate limits
-        await new Promise((r) => setTimeout(r, 1000));
+        await new Promise((r) => setTimeout(r, 900));
       }
       const batch = texts.slice(i, i + batchSize);
-      const batchEmbeddings = await embeddingsModel.embedDocuments(batch);
+      const batchEmbeddings = await withAiRetry(() => embeddingsModel.embedDocuments(batch));
       results.push(...batchEmbeddings);
     }
     return results;
@@ -134,11 +264,12 @@ export async function embedDocuments(texts: string[]): Promise<number[][]> {
 }
 
 /**
- * Answers a question strictly based on retrieved context snippets (PDF Chat)
+ * Answers a question strictly based on retrieved context snippets (Notes Only mode)
  */
 export async function answerWithContext(
   question: string,
-  contexts: { materialName: string; content: string }[]
+  contexts: { materialName: string; content: string }[],
+  history?: { role: 'user' | 'assistant'; content: string }[]
 ): Promise<string> {
   if (contexts.length === 0) {
     return "I couldn't find anything about that in your uploaded course materials.";
@@ -157,20 +288,29 @@ If the excerpts don't cover the answer, reply directly:
 "I couldn't find an answer to that in the provided course materials."
 Do NOT guess or add external knowledge. Keep your tone natural, direct, and concise.`;
 
-  const userPrompt = `Context from course materials:
+  const messages: BaseMessage[] = [new SystemMessage(systemPrompt)];
+  if (history && history.length > 0) {
+    for (const msg of history.slice(-4)) {
+      if (msg.role === 'user') {
+        messages.push(new HumanMessage(msg.content.slice(0, 400)));
+      } else {
+        messages.push(new AIMessage(msg.content.slice(0, 600)));
+      }
+    }
+  }
+
+  messages.push(
+    new HumanMessage(`Context from course materials:
 ${formattedContexts}
 
 Student question:
 ${question}
 
-Answer:`;
+Answer:`)
+  );
 
   try {
-    const response = await chatModel.invoke([
-      new SystemMessage(systemPrompt),
-      new HumanMessage(userPrompt),
-    ]);
-
+    const response = await trackedModelInvoke('chat:notes_only', chatModel, messages);
     return typeof response.content === 'string'
       ? response.content
       : JSON.stringify(response.content);
@@ -205,7 +345,6 @@ Guidelines:
 
   const messages: BaseMessage[] = [new SystemMessage(systemPrompt)];
 
-  // Attach last up to 6 messages of history
   if (history && history.length > 0) {
     const recentHistory = history.slice(-6);
     for (const msg of recentHistory) {
@@ -228,7 +367,7 @@ Tutor Explanation:`;
   messages.push(new HumanMessage(currentPrompt));
 
   try {
-    const response = await chatModel.invoke(messages);
+    const response = await trackedModelInvoke('chat:tutor', chatModel, messages);
     return typeof response.content === 'string'
       ? response.content
       : JSON.stringify(response.content);
@@ -238,7 +377,7 @@ Tutor Explanation:`;
 }
 
 /**
- * Generates a thorough, well-structured study summary from material text
+ * Single-pass structured summary (for concise/short documents).
  */
 export async function summarizeText(content: string): Promise<string> {
   const systemPrompt = `Create thorough, well-organized study notes from the provided course material using clean Markdown.
@@ -247,7 +386,7 @@ Structure your summary into clear sections:
 Briefly explain the main topic and scope of this material.
 
 ## Core Concepts & Details
-Break down each major topic, mechanism, formula, or argument in detail with clear bullet points or subheadings so a student can actually study from this without losing important context.
+Break down each major topic, mechanism, formula, or argument in detail with clear bullet points or subheadings so a student can actually study from this without losing important context. Use LaTeX math ($...$ / $$...$$) where appropriate.
 
 ## Key Terms & Definitions
 Define important terminology, algorithms, or theorems mentioned.
@@ -258,7 +397,7 @@ List the most important points worth remembering for exams or assignments.
 Write clearly and cover all major sections present in the text — do not reduce a multi-section document to a tiny blurb.`;
 
   try {
-    const response = await longOutputModel.invoke([
+    const response = await trackedModelInvoke('summarize:reduce', longOutputModel, [
       new SystemMessage(systemPrompt),
       new HumanMessage(`Material text to summarize:\n\n${content}`),
     ]);
@@ -271,6 +410,68 @@ Write clearly and cover all major sections present in the text — do not reduce
   }
 }
 
+/**
+ * Hierarchical Map-Reduce summarization for multi-section/long documents.
+ * Uses direct summary when total length <= 22,000 chars, or summarizes sequential
+ * section windows and synthesizes them so middle sections aren't silently lost.
+ */
+export async function summarizeDocumentChunks(chunks: string[]): Promise<string> {
+  const fullText = chunks.join('\n\n');
+  if (fullText.length <= 22000) {
+    return summarizeText(fullText);
+  }
+
+  // Partition chunks into sequential windows up to ~15,000 chars each (cap at 10 windows)
+  const windows: string[] = [];
+  let current = '';
+  for (const ch of chunks) {
+    if (current.length + ch.length + 2 > 15000 && current.length > 0) {
+      windows.push(current);
+      current = ch;
+    } else {
+      current = current ? `${current}\n\n${ch}` : ch;
+    }
+  }
+  if (current) windows.push(current);
+
+  // Evenly select up to 10 windows if extraordinarily huge textbook (>150k chars)
+  let selectedWindows = windows;
+  if (windows.length > 10) {
+    selectedWindows = [];
+    const step = (windows.length - 1) / 9;
+    for (let i = 0; i < 10; i++) {
+      selectedWindows.push(windows[Math.round(i * step)]!);
+    }
+  }
+
+  // Map phase: extract structured section notes cleanly in batches of 2
+  const sectionNotes: string[] = [];
+  for (let i = 0; i < selectedWindows.length; i += 2) {
+    const batch = selectedWindows.slice(i, i + 2);
+    const results = await Promise.all(
+      batch.map((sectionText, offset) => {
+        const partNum = i + offset + 1;
+        return withAiRetry(() =>
+          chatModel.invoke([
+            new SystemMessage(
+              `Extract dense, accurate study notes from Section ${partNum} of ${selectedWindows.length}. Preserve key definitions, mechanisms, formulas (in LaTeX), algorithms, examples, and conclusions in concise bullet points.`
+            ),
+            new HumanMessage(sectionText),
+          ])
+        ).then((res) =>
+          `### Part ${partNum}\n${
+            typeof res.content === 'string' ? res.content : JSON.stringify(res.content)
+          }`
+        );
+      })
+    );
+    sectionNotes.push(...results);
+  }
+
+  // Reduce phase: synthesize section notes into unified comprehensive Markdown guide
+  return summarizeText(sectionNotes.join('\n\n'));
+}
+
 // ── Phase 3 Schemas & AI Functions ────────────────────────────
 
 export const QuizQuestionSchema = z.object({
@@ -281,6 +482,9 @@ export const QuizQuestionSchema = z.object({
 });
 
 export const QuizQuestionsArraySchema = z.array(QuizQuestionSchema).min(1);
+const QuizQuestionsWrapperSchema = z.object({
+  questions: QuizQuestionsArraySchema,
+});
 export type QuizQuestion = z.infer<typeof QuizQuestionSchema>;
 
 /**
@@ -316,16 +520,18 @@ Each question must have:
 - "options": array of exactly 4 strings (plausible options, labeled implicitly 0 to 3).
 - "correctAnswer": integer from 0 to 3 pointing to the index of the single correct option.
 - "explanation": string, concise rationale for why the answer is correct based on the material.
-Output format: JSON array of exactly ${count} question objects.`;
+Output JSON object: { "questions": [ ... ] } containing exactly ${count} question objects.`;
 
     const userPrompt = `Material content:\n${combinedContext}\n\nGenerate ${count} multiple-choice questions:`;
 
-    return await invokeStructuredJson(
+    const wrapped = await invokeStructuredJson(
       systemPrompt,
       userPrompt,
-      QuizQuestionsArraySchema,
-      longOutputModel
+      QuizQuestionsWrapperSchema,
+      longOutputModel,
+      'QuizQuestionsPayload'
     );
+    return wrapped.questions;
   };
 
   if (clampedNum <= 13) {
@@ -333,7 +539,6 @@ Output format: JSON array of exactly ${count} question objects.`;
     return batch.slice(0, clampedNum);
   }
 
-  // Split larger quizzes into two batches so output never truncates
   const firstCount = Math.ceil(clampedNum / 2);
   const secondCount = clampedNum - firstCount;
   const firstBatch = await makeBatch(firstCount, []);
@@ -388,7 +593,13 @@ Output format: JSON object with:
 
 Generate JSON study plan:`;
 
-  return await invokeStructuredJson(systemPrompt, userPrompt, StudyPlanSchema);
+  return await invokeStructuredJson(
+    systemPrompt,
+    userPrompt,
+    StudyPlanSchema,
+    chatModel,
+    'StudyPlan'
+  );
 }
 
 export const AssignmentFeedbackSchema = z.object({
@@ -418,16 +629,18 @@ Provide:
 Output format: JSON object matching this schema strictly.`;
 
   const userPrompt = `Course Context:
-${courseContext.slice(0, 4000) || 'General college-level coursework'}
+${courseContext.slice(0, 6000) || 'General college-level coursework'}
 
 Student Assignment Submission:
-${submissionText.slice(0, 10000)}
+${submissionText.slice(0, 15000)}
 
 Generate JSON evaluation:`;
 
   return await invokeStructuredJson(
     systemPrompt,
     userPrompt,
-    AssignmentFeedbackSchema
+    AssignmentFeedbackSchema,
+    chatModel,
+    'AssignmentFeedback'
   );
 }

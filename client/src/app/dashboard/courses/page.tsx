@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import Link from 'next/link';
-import { api, Course } from '@/lib/api';
+import { useRouter } from 'next/navigation';
+import { api, Course, CourseVisibility, TeachingLevel } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -20,43 +21,55 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Plus, BookOpen, GraduationCap, Users, FileText, ArrowRight, AlertCircle } from 'lucide-react';
+import { Plus, BookOpen, GraduationCap, Users, FileText, ArrowRight, AlertCircle, Search } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function CoursesPage() {
   const { getToken } = useAuth();
   const { user } = useUser();
+  const router = useRouter();
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [inviteCodeInput, setInviteCodeInput] = useState('');
+  const [joiningByCode, setJoiningByCode] = useState(false);
 
   // Create course dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [visibility, setVisibility] = useState<CourseVisibility>('PRIVATE');
+  const [buildPlanNow, setBuildPlanNow] = useState(false);
+  const [starterInputType, setStarterInputType] = useState<'TOPIC' | 'SYLLABUS'>('TOPIC');
+  const [starterText, setStarterText] = useState('');
+  const [starterLevel, setStarterLevel] = useState<TeachingLevel>('INTERMEDIATE');
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  async function loadCourses() {
+  const loadCourses = useCallback(async (search = '') => {
     setLoading(true);
     setError(null);
     try {
       const token = await getToken();
       if (!token) return;
-      const data = await api.getCourses(token);
-      setCourses(data);
+      const page = await api.getCoursesPage(token, { search, limit: 50 });
+      setCourses(page.items);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch courses');
       toast.error('Could not load courses');
     } finally {
       setLoading(false);
     }
-  }
+  }, [getToken]);
 
   useEffect(() => {
-    loadCourses();
-  }, [getToken]);
+    const timer = setTimeout(() => {
+      loadCourses(searchQuery);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery, loadCourses]);
 
   const currentUserId = user?.id;
   // Prefer backend isOwner flag, fall back to client comparisons
@@ -92,19 +105,60 @@ export default function CoursesPage() {
       const created = await api.createCourse(token, {
         title: trimmedTitle,
         description: description.trim() || undefined,
+        visibility,
       });
+
+      if (buildPlanNow && starterText.trim()) {
+        try {
+          await api.createCurriculumBlueprint(token, created.id, {
+            sourceType: starterInputType,
+            level: starterLevel,
+            ...(starterInputType === 'TOPIC'
+              ? { topic: starterText.trim() }
+              : { syllabusText: starterText.trim() }),
+          });
+          toast.success(`Created "${created.title}" with step-by-step teaching outline`);
+          setDialogOpen(false);
+          router.push(`/dashboard/courses/${created.id}?tab=learn`);
+          return;
+        } catch (planErr: any) {
+          toast.error(planErr?.message || 'Course created, but outline generation failed');
+        }
+      }
 
       toast.success(`Created "${created.title}"`);
       setTitle('');
       setDescription('');
+      setVisibility('PRIVATE');
+      setBuildPlanNow(false);
+      setStarterText('');
       setDialogOpen(false);
       // Reload list
-      await loadCourses();
+      await loadCourses(searchQuery);
     } catch (err: any) {
       setFormError(err.message || 'Failed to create course');
       toast.error(err.message || 'Failed to create course');
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleJoinByCode(e: React.FormEvent) {
+    e.preventDefault();
+    const code = inviteCodeInput.trim();
+    if (!code) return;
+    setJoiningByCode(true);
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('Not authenticated');
+      const res = await api.joinCourseByCode(token, code);
+      toast.success(`Joined "${res.course.title}"`);
+      setInviteCodeInput('');
+      await loadCourses(searchQuery);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to join course');
+    } finally {
+      setJoiningByCode(false);
     }
   }
 
@@ -119,78 +173,179 @@ export default function CoursesPage() {
           </p>
         </div>
 
-        {/* Create Course Dialog */}
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="gap-2 shadow-sm">
-              <Plus className="h-4 w-4" />
-              New Course
+        <div className="flex flex-wrap items-center gap-2">
+          <form onSubmit={handleJoinByCode} className="flex items-center gap-2">
+            <Input
+              placeholder="Invite code"
+              value={inviteCodeInput}
+              onChange={(e) => setInviteCodeInput(e.target.value)}
+              className="h-9 w-36 text-xs uppercase"
+              disabled={joiningByCode}
+              maxLength={32}
+            />
+            <Button
+              type="submit"
+              variant="outline"
+              size="sm"
+              disabled={joiningByCode || inviteCodeInput.trim().length < 4}
+            >
+              {joiningByCode ? 'Joining...' : 'Join'}
             </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[480px]">
-            <form onSubmit={handleCreateCourse}>
-              <DialogHeader>
-                <DialogTitle>New Course</DialogTitle>
-                <DialogDescription>
-                  Add a title and optional overview for your course.
-                </DialogDescription>
-              </DialogHeader>
+          </form>
 
-              <div className="space-y-4 py-4">
-                {formError && (
-                  <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive flex items-center gap-2">
-                    <AlertCircle className="h-4 w-4 shrink-0" />
-                    <span>{formError}</span>
+          {/* Create Course Dialog */}
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="gap-2 shadow-sm">
+                <Plus className="h-4 w-4" />
+                New Course
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[480px]">
+              <form onSubmit={handleCreateCourse}>
+                <DialogHeader>
+                  <DialogTitle>New Course</DialogTitle>
+                  <DialogDescription>
+                    Add a title, optional overview, and visibility for your course.
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="space-y-4 py-4">
+                  {formError && (
+                    <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive flex items-center gap-2">
+                      <AlertCircle className="h-4 w-4 shrink-0" />
+                      <span>{formError}</span>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <label htmlFor="title" className="text-sm font-medium">
+                      Course Title <span className="text-destructive">*</span>
+                    </label>
+                    <Input
+                      id="title"
+                      placeholder="e.g. Distributed Operating Systems"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      maxLength={100}
+                      disabled={submitting}
+                      required
+                    />
                   </div>
-                )}
 
-                <div className="space-y-2">
-                  <label htmlFor="title" className="text-sm font-medium">
-                    Course Title <span className="text-destructive">*</span>
-                  </label>
-                  <Input
-                    id="title"
-                    placeholder="e.g. Distributed Operating Systems"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    maxLength={100}
-                    disabled={submitting}
-                    required
-                  />
+                  <div className="space-y-2">
+                    <label htmlFor="description" className="text-sm font-medium">
+                      Description <span className="text-xs text-muted-foreground">(Optional)</span>
+                    </label>
+                    <Textarea
+                      id="description"
+                      placeholder="Brief description of course topics, prerequisites, or objectives..."
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      maxLength={500}
+                      rows={3}
+                      disabled={submitting}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="visibility" className="text-sm font-medium">
+                      Visibility
+                    </label>
+                    <select
+                      id="visibility"
+                      value={visibility}
+                      onChange={(e) => setVisibility(e.target.value as CourseVisibility)}
+                      disabled={submitting}
+                      className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                    >
+                      <option value="PRIVATE">Private — Join via invite code only</option>
+                      <option value="PUBLIC">Public — Listed in Explore Courses</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-2 border-t border-border pt-3">
+                    <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={buildPlanNow}
+                        onChange={(e) => setBuildPlanNow(e.target.checked)}
+                        disabled={submitting}
+                      />
+                      Generate a step-by-step teaching plan right away (Optional)
+                    </label>
+
+                    {buildPlanNow && (
+                      <div className="space-y-2 pt-1">
+                        <div className="flex gap-2">
+                          <select
+                            value={starterInputType}
+                            onChange={(e) =>
+                              setStarterInputType(e.target.value as 'TOPIC' | 'SYLLABUS')
+                            }
+                            disabled={submitting}
+                            className="h-8 rounded border border-input bg-background px-2 text-xs"
+                          >
+                            <option value="TOPIC">Topic of Interest</option>
+                            <option value="SYLLABUS">Paste Syllabus</option>
+                          </select>
+                          <select
+                            value={starterLevel}
+                            onChange={(e) => setStarterLevel(e.target.value as TeachingLevel)}
+                            disabled={submitting}
+                            className="h-8 rounded border border-input bg-background px-2 text-xs flex-1"
+                          >
+                            <option value="BEGINNER">Beginner</option>
+                            <option value="INTERMEDIATE">Intermediate</option>
+                            <option value="ADVANCED">Advanced</option>
+                            <option value="EXAM_PREP">Exam Prep</option>
+                          </select>
+                        </div>
+                        <Textarea
+                          placeholder={
+                            starterInputType === 'TOPIC'
+                              ? 'Enter topic, e.g., Distributed consensus protocols (Paxos and Raft)...'
+                              : 'Paste your syllabus topics or modules...'
+                          }
+                          value={starterText}
+                          onChange={(e) => setStarterText(e.target.value)}
+                          rows={3}
+                          disabled={submitting}
+                          className="text-xs"
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label htmlFor="description" className="text-sm font-medium">
-                    Description <span className="text-xs text-muted-foreground">(Optional)</span>
-                  </label>
-                  <Textarea
-                    id="description"
-                    placeholder="Brief description of course topics, prerequisites, or objectives..."
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    maxLength={500}
-                    rows={3}
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setDialogOpen(false)}
                     disabled={submitting}
-                  />
-                </div>
-              </div>
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={submitting}>
+                    {submitting ? 'Creating...' : 'Create Course'}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
 
-              <DialogFooter>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setDialogOpen(false)}
-                  disabled={submitting}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={submitting}>
-                  {submitting ? 'Creating...' : 'Create Course'}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+      {/* Server-side Search */}
+      <div className="relative max-w-sm">
+        <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Input
+          placeholder="Filter your courses..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-9 h-9 text-sm"
+        />
       </div>
 
       {/* Error state */}
@@ -200,7 +355,7 @@ export default function CoursesPage() {
             <AlertCircle className="h-4 w-4" />
             <span>{error}</span>
           </div>
-          <Button variant="outline" size="sm" onClick={loadCourses}>
+          <Button variant="outline" size="sm" onClick={() => loadCourses(searchQuery)}>
             Retry
           </Button>
         </div>
@@ -276,9 +431,16 @@ function CourseCard({ course, isOwner }: { course: Course; isOwner: boolean }) {
     <Card className="flex flex-col justify-between border-border hover:border-primary/50 transition-all hover:shadow-md">
       <CardHeader>
         <div className="flex justify-between items-start gap-2">
-          <Badge variant={isOwner ? 'default' : 'secondary'}>
-            {isOwner ? 'Instructor / Owner' : 'Enrolled'}
-          </Badge>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Badge variant={isOwner ? 'default' : 'secondary'}>
+              {isOwner ? 'Instructor / Owner' : 'Enrolled'}
+            </Badge>
+            {course.visibility && (
+              <Badge variant="outline" className="text-[10px]">
+                {course.visibility === 'PUBLIC' ? 'Public' : 'Private'}
+              </Badge>
+            )}
+          </div>
           <span className="text-xs text-muted-foreground flex items-center gap-1">
             <Users className="h-3 w-3" />
             {course._count?.enrollments ?? 0}

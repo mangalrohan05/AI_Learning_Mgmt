@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { BackendWakeBanner } from '@/components/layout/backend-wake-banner';
 
 export default function DashboardLayout({
   children,
@@ -68,6 +69,9 @@ export default function DashboardLayout({
             <UserButton />
           </div>
         </header>
+
+        {/* Global Cold-Start Wake Notice */}
+        <BackendWakeBanner />
 
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto p-6 md:p-8">{children}</main>

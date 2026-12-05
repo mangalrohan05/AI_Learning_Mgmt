@@ -18,7 +18,6 @@ import {
   BarChart3,
   CheckCircle2,
   ArrowRight,
-  Clock,
 } from 'lucide-react';
 import {
   BarChart,
@@ -70,10 +69,8 @@ export default function DashboardOverviewPage() {
   const { user } = useUser();
   const [progress, setProgress] = useState<ProgressData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [slowLoading, setSlowLoading] = useState(false);
 
   useEffect(() => {
-    const slowTimer = setTimeout(() => setSlowLoading(true), 4000);
     async function loadProgress() {
       try {
         const token = await getToken();
@@ -84,13 +81,10 @@ export default function DashboardOverviewPage() {
       } catch (err) {
         console.error('Failed to load dashboard progress:', err);
       } finally {
-        clearTimeout(slowTimer);
         setLoading(false);
-        setSlowLoading(false);
       }
     }
     loadProgress();
-    return () => clearTimeout(slowTimer);
   }, [getToken]);
 
   return (
@@ -116,16 +110,6 @@ export default function DashboardOverviewPage() {
           </div>
         </div>
       </div>
-
-      {/* Cold-Start Server Wake Notice */}
-      {loading && slowLoading && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200">
-          <Clock className="h-4 w-4 shrink-0 text-amber-500" />
-          <span>
-            Waking up the backend server — free-tier cold starts can take up to 30 seconds on the first load.
-          </span>
-        </div>
-      )}
 
       {/* Overview Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">

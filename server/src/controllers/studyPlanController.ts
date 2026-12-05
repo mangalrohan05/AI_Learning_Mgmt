@@ -26,6 +26,19 @@ export class StudyPlanController {
       next(error);
     }
   }
+
+  public async toggleTask(req: Request, res: Response, next: NextFunction) {
+    try {
+      const updated = await studyPlanService.toggleScheduleTask(
+        req.params.id as string,
+        req.user!.id,
+        req.body
+      );
+      res.json(updated);
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const studyPlanController = new StudyPlanController();

@@ -34,7 +34,9 @@ import {
   Copy,
   Check,
   AlignLeft,
+  BookOpen,
 } from 'lucide-react';
+import { MaterialReaderDialog } from '@/components/materials/MaterialReaderDialog';
 import { toast } from 'sonner';
 
 interface MaterialListProps {
@@ -70,6 +72,7 @@ export function MaterialList({
   const [summaryStates, setSummaryStates] = useState<Record<string, SummaryState>>({});
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [readerMaterial, setReaderMaterial] = useState<Material | null>(null);
 
   function toggleNoteViewer(materialId: string) {
     setExpandedNotes((prev) => ({
@@ -308,6 +311,11 @@ export function MaterialList({
                       >
                         {m.status}
                       </Badge>
+                      {m.totalChunks && m.indexedChunks && m.indexedChunks < m.totalChunks && (
+                        <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                          {m.indexedChunks}/{m.totalChunks} chunks indexed
+                        </Badge>
+                      )}
                       {m.status === 'FAILED' && m.failureReason && (
                         <span className="text-[11px] text-destructive/90 font-normal">
                           {m.failureReason}
@@ -349,8 +357,22 @@ export function MaterialList({
                           ? 'Hide'
                           : m.type === 'AUDIO'
                             ? 'Transcript'
-                            : 'View Note'}
+                            : m.type === 'TXT'
+                              ? 'View Note'
+                              : 'Extracted Text'}
                       </span>
+                    </Button>
+                  )}
+
+                  {m.status === 'READY' && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 h-8 text-xs"
+                      onClick={() => setReaderMaterial(m)}
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      <span>Read</span>
                     </Button>
                   )}
 
@@ -433,7 +455,11 @@ export function MaterialList({
                     <div className="flex items-center gap-2">
                       <AlignLeft className="h-4 w-4 text-primary" />
                       <span className="text-xs font-semibold text-foreground">
-                        {m.type === 'AUDIO' ? 'Audio Transcript' : 'Saved Note Text'}
+                        {m.type === 'AUDIO'
+                          ? 'Audio Transcript'
+                          : m.type === 'TXT'
+                            ? 'Saved Note Text'
+                            : 'Extracted Text'}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -575,6 +601,13 @@ export function MaterialList({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <MaterialReaderDialog
+        open={!!readerMaterial}
+        onOpenChange={(open) => !open && setReaderMaterial(null)}
+        materialId={readerMaterial?.id || null}
+        materialName={readerMaterial?.name}
+      />
     </>
   );
 }

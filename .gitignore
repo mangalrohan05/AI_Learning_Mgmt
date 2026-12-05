@@ -35,3 +35,7 @@ server/uploads/*
 *.swp
 .neon
 .clerk
+
+# ── Test outputs ──────────────────────────────────────────────
+client/test-results/
+client/playwright-report/

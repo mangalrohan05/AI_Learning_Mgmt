@@ -4,7 +4,7 @@
  * Run with:  npm run seed  (from monorepo root)
  *        or: npx prisma db seed  (from server/)
  */
-import { PrismaClient, Role, MaterialType, MaterialStatus } from '@prisma/client';
+import { PrismaClient, Role, CourseVisibility, MaterialType, MaterialStatus } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -41,22 +41,26 @@ async function main() {
   // ── Courses ────────────────────────────────────────────────
   const mlCourse = await prisma.course.upsert({
     where: { id: 'seed_course_ml_01' },
-    update: {},
+    update: { visibility: CourseVisibility.PUBLIC, inviteCode: 'SEEDML01' },
     create: {
       id:          'seed_course_ml_01',
       title:       'Introduction to Machine Learning',
       description: 'Learn the fundamentals of ML with practical Python examples.',
+      visibility:  CourseVisibility.PUBLIC,
+      inviteCode:  'SEEDML01',
       ownerId:     alice.id,
     },
   });
 
   const dsCourse = await prisma.course.upsert({
     where: { id: 'seed_course_ds_01' },
-    update: {},
+    update: { visibility: CourseVisibility.PUBLIC, inviteCode: 'SEEDDS01' },
     create: {
       id:          'seed_course_ds_01',
       title:       'Data Structures & Algorithms',
       description: 'Master core CS concepts through hands-on problem solving.',
+      visibility:  CourseVisibility.PUBLIC,
+      inviteCode:  'SEEDDS01',
       ownerId:     alice.id,
     },
   });

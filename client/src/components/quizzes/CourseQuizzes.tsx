@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@clerk/nextjs';
-import { api, Material } from '@/lib/api';
+import { api, Material, QuizStatus } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -32,18 +32,12 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-interface PendingQuizJob {
-  tempId: string;
-  title: string;
-  numQuestions: number;
-  difficulty: 'any' | 'easy' | 'medium' | 'hard';
-  startedAt: number;
-}
-
 interface QuizItem {
   id: string;
   courseId: string;
   title: string;
+  status: QuizStatus;
+  errorMessage?: string | null;
   questionCount: number;
   createdAt: string;
   latestAttempt: {
@@ -101,10 +95,8 @@ export function CourseQuizzes({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteQuiz, setConfirmDeleteQuiz] = useState<QuizItem | null>(null);
 
-  // Generate Dialog & Background Jobs State
+  // Generate Dialog State
   const [generateOpen, setGenerateOpen] = useState(false);
-  const [pendingQuizzes, setPendingQuizzes] = useState<PendingQuizJob[]>([]);
-  const [nowTs, setNowTs] = useState<number>(() => Date.now());
   const [selectedMaterialId, setSelectedMaterialId] = useState<string>('all');
   const [numQuestions, setNumQuestions] = useState<number>(10);
   const [difficulty, setDifficulty] = useState<'any' | 'easy' | 'medium' | 'hard'>('any');
@@ -126,13 +118,16 @@ export function CourseQuizzes({
     };
   }, []);
 
-  // Update elapsed timer while background quiz generation jobs are running
+  // Poll every 3 seconds while any DB quiz has status === 'GENERATING'
+  const hasGeneratingQuizzes = quizzes.some((q) => q.status === 'GENERATING');
   useEffect(() => {
-    if (pendingQuizzes.length === 0) return;
-    setNowTs(Date.now());
-    const timer = setInterval(() => setNowTs(Date.now()), 1000);
+    if (!hasGeneratingQuizzes) return;
+    const timer = setInterval(() => {
+      loadQuizzes(true);
+    }, 3000);
     return () => clearInterval(timer);
-  }, [pendingQuizzes.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasGeneratingQuizzes, courseId]);
 
   const readyMaterials = materials.filter((m) => m.status === 'READY');
 
@@ -167,27 +162,6 @@ export function CourseQuizzes({
     const currentDifficulty = difficulty;
     const trimmedTopic = topic.trim();
 
-    const baseName =
-      currentMaterialId === 'all'
-        ? 'Course'
-        : readyMaterials
-            .find((m) => m.id === currentMaterialId)
-            ?.name.replace(/\.[^/.]+$/, '') || 'Material';
-    const previewTitle = trimmedTopic
-      ? `${baseName}: ${trimmedTopic}`
-      : `${baseName} Practice Quiz`;
-
-    const tempId = `pending_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    const job: PendingQuizJob = {
-      tempId,
-      title: previewTitle,
-      numQuestions: clampedCount,
-      difficulty: currentDifficulty,
-      startedAt: Date.now(),
-    };
-
-    // Collapse modal immediately and display live generating card in background
-    setPendingQuizzes((prev) => [job, ...prev]);
     setGenerateOpen(false);
     setTopic('');
 
@@ -200,24 +174,27 @@ export function CourseQuizzes({
         numQuestions: clampedCount,
         difficulty: currentDifficulty === 'any' ? undefined : currentDifficulty,
         topic: trimmedTopic || undefined,
+        async: true,
       };
 
       const created = await api.generateQuiz(token, courseId, payload);
-      const freshList = await api.getCourseQuizzes(token, courseId).catch(() => null);
-
       if (isMountedRef.current) {
-        if (freshList) {
-          setQuizzes(freshList);
-        }
-        setPendingQuizzes((prev) => prev.filter((p) => p.tempId !== tempId));
+        setQuizzes((prev) => [
+          {
+            id: created.id,
+            courseId: created.courseId,
+            title: created.title,
+            status: created.status,
+            questionCount: created.totalQuestions,
+            createdAt: created.createdAt,
+            latestAttempt: null,
+          },
+          ...prev,
+        ]);
       }
-
-      toast.success(`"${created.title}" is ready (${created.totalQuestions} questions)`);
+      toast.success(`Generating "${created.title}" in background...`);
     } catch (err: any) {
-      if (isMountedRef.current) {
-        setPendingQuizzes((prev) => prev.filter((p) => p.tempId !== tempId));
-      }
-      toast.error(err.message || 'Failed to generate quiz');
+      toast.error(err.message || 'Failed to start quiz generation');
     }
   }
 
@@ -576,13 +553,13 @@ export function CourseQuizzes({
                 Multiple-choice questions pulled from your course files
               </p>
             </div>
-            {pendingQuizzes.length > 0 && (
+            {hasGeneratingQuizzes && (
               <Badge
                 variant="secondary"
                 className="gap-1.5 text-[11px] border border-primary/30 bg-primary/10 text-primary"
               >
                 <Loader2 className="h-3 w-3 animate-spin" />
-                Generating {pendingQuizzes.length} in background
+                Generating {quizzes.filter((q) => q.status === 'GENERATING').length} in background
               </Badge>
             )}
           </div>
@@ -603,11 +580,11 @@ export function CourseQuizzes({
           </div>
         )}
 
-        {loading && pendingQuizzes.length === 0 ? (
+        {loading ? (
           <div className="py-12 flex justify-center">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
-        ) : quizzes.length === 0 && pendingQuizzes.length === 0 ? (
+        ) : quizzes.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-12 px-4 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted mb-3 text-muted-foreground">
               <HelpCircle className="h-6 w-6" />
@@ -619,70 +596,34 @@ export function CourseQuizzes({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {/* Live Background-Generating Quiz Cards */}
-            {pendingQuizzes.map((job) => {
-              const elapsedSec = Math.max(0, Math.floor((nowTs - job.startedAt) / 1000));
-              const stageText =
-                elapsedSec < 4
-                  ? 'Reading course material chunks...'
-                  : elapsedSec < 11
-                    ? 'Drafting questions & explanations with AI...'
-                    : 'Finalizing question set...';
-
-              return (
-                <Card
-                  key={job.tempId}
-                  className="p-4 border-primary/40 bg-primary/5 flex flex-col justify-between space-y-3"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
-                        <span className="font-semibold text-sm truncate text-foreground">
-                          {job.title}
-                        </span>
-                      </div>
-                      <Badge variant="outline" className="text-[10px] border-primary/40 text-primary shrink-0">
-                        {job.numQuestions} Questions
-                      </Badge>
-                    </div>
-
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
-                      <span>{stageText}</span>
-                      <span className="ml-auto font-mono text-[11px]">{elapsedSec}s</span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5 pt-1">
-                    <div className="h-2 w-full rounded-full bg-primary/15 overflow-hidden">
-                      <div className="h-full w-2/3 rounded-full bg-primary/60 animate-pulse" />
-                    </div>
-                    <p className="text-[11px] text-muted-foreground">
-                      Generating in background — you can continue browsing while it builds.
-                    </p>
-                  </div>
-                </Card>
-              );
-            })}
-
             {quizzes.map((q) => {
-              const isEmptyQuiz = q.questionCount === 0;
+              const isGenerating = q.status === 'GENERATING';
+              const isFailed = q.status === 'FAILED';
+              const isEmptyQuiz = q.status === 'READY' && q.questionCount === 0;
               const isOpeningThis = openingQuizId === q.id;
 
               return (
                 <Card
                   key={q.id}
-                  className="p-4 border-border bg-card/60 hover:bg-card/90 transition-colors flex flex-col justify-between"
+                  className="p-4 border-border bg-card/60 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="font-semibold text-sm truncate">{q.title}</span>
+                      <span className="font-semibold text-sm truncate flex items-center gap-2">
+                        {isGenerating && <Loader2 className="h-3.5 w-3.5 animate-spin text-primary shrink-0" />}
+                        {q.title}
+                      </span>
                       <Badge
-                        variant={isEmptyQuiz ? 'destructive' : 'outline'}
+                        variant={isFailed || isEmptyQuiz ? 'destructive' : 'outline'}
                         className="text-[10px] shrink-0"
                       >
-                        {isEmptyQuiz ? 'Empty' : `${q.questionCount} Questions`}
+                        {isGenerating
+                          ? 'Generating...'
+                          : isFailed
+                            ? 'Failed'
+                            : isEmptyQuiz
+                              ? 'Empty'
+                              : `${q.questionCount} Questions`}
                       </Badge>
                     </div>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -696,6 +637,14 @@ export function CourseQuizzes({
                         </span>
                       )}
                     </div>
+                    {isGenerating && (
+                      <p className="text-[11px] text-muted-foreground mt-2">
+                        Generating questions in background — safe to switch tabs or reload.
+                      </p>
+                    )}
+                    {isFailed && q.errorMessage && (
+                      <p className="text-[11px] text-destructive mt-2">{q.errorMessage}</p>
+                    )}
                   </div>
 
                   <div className="pt-4 flex items-center justify-between gap-2">
@@ -713,7 +662,7 @@ export function CourseQuizzes({
                       )}
                     </div>
                     <div className="flex items-center gap-2">
-                      {q.latestAttempt && !isEmptyQuiz && (
+                      {q.latestAttempt && q.status === 'READY' && !isEmptyQuiz && (
                         <Button
                           size="sm"
                           variant="ghost"
@@ -725,7 +674,7 @@ export function CourseQuizzes({
                           <span>Last Results</span>
                         </Button>
                       )}
-                      {!isEmptyQuiz && (
+                      {q.status === 'READY' && !isEmptyQuiz && (
                         <Button
                           size="sm"
                           variant="outline"

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireAuth } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import { upload } from '../middleware/upload';
+import { aiRateLimiter } from '../middleware/rateLimit';
 import { materialController } from '../controllers/materialController';
 
 const router = Router();
@@ -62,9 +63,17 @@ router.post(
   materialController.createTextMaterial
 );
 
+// GET /api/materials/:materialId/reader - In-app chunk/transcript/summary reader
+router.get(
+  '/:materialId/reader',
+  validate(materialIdParamSchema, 'params'),
+  materialController.getReader
+);
+
 // POST /api/materials/:materialId/summary - Generate or get material summary (owner or enrolled)
 router.post(
   '/:materialId/summary',
+  aiRateLimiter,
   validate(materialIdParamSchema, 'params'),
   materialController.summarizeMaterial
 );

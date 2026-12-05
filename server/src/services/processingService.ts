@@ -3,29 +3,25 @@ import { pathToFileURL } from 'url';
 import path from 'path';
 import mammoth from 'mammoth';
 import { prisma } from '../lib/prisma';
+import { env } from '../config/env';
 import { storageProvider } from './storage/localStorageProvider';
-import { embedDocuments } from '../lib/ai';
+import { embedDocuments, extractTextFromScannedPdf } from '../lib/ai';
 import { transcribeAudio } from '../lib/transcription';
+import { chatCache } from '../lib/chatCache';
+
+export interface PdfPageText {
+  page: number;
+  text: string;
+}
 
 /**
- * Extracts plain text from a PDF buffer using pdfjs-dist (legacy build).
- * This handles modern PDFs (XRef streams, compressed objects) exported from
- * Word, Chrome, LibreOffice, etc., unlike the deprecated pdf-parse@1.1.1
- * which uses an ancient pdf.js v1.10.100 that chokes on XRef streams.
- *
- * We load pdfjs-dist via dynamic import() because it is an ESM-only package
- * but this TypeScript project compiles to CommonJS.
+ * Extracts text page-by-page from a PDF buffer using pdfjs-dist (legacy build).
  */
-export async function extractPdfText(buffer: Buffer): Promise<string> {
-  // Dynamic import of ESM module from CJS context
+export async function extractPdfPages(buffer: Buffer): Promise<PdfPageText[]> {
   const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
-
-  // require.resolve finds the actual file path of the worker across monorepo layouts.
-  // pathToFileURL() converts it to a file:// URL, which pdfjs-dist requires on Windows.
   const workerPath = require.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs');
   pdfjsLib.GlobalWorkerOptions.workerSrc = pathToFileURL(workerPath).href;
 
-  // Resolve standard fonts directory to suppress "standardFontDataUrl" warnings
   const fontsPath = path.resolve(path.dirname(workerPath), '../../standard_fonts');
   const standardFontDataUrl = pathToFileURL(fontsPath).href + '/';
 
@@ -36,7 +32,7 @@ export async function extractPdfText(buffer: Buffer): Promise<string> {
   });
   const pdf = await loadingTask.promise;
 
-  const pageTexts: string[] = [];
+  const pages: PdfPageText[] = [];
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
     const textContent = await page.getTextContent();
@@ -61,19 +57,132 @@ export async function extractPdfText(buffer: Buffer): Promise<string> {
         lastY = y;
       }
     }
-    pageTexts.push(pageText);
+    const cleanPage = pageText.replace(/\x00/g, '').trim();
+    if (cleanPage) {
+      pages.push({ page: i, text: cleanPage });
+    }
     page.cleanup();
   }
 
   await pdf.cleanup();
-  return pageTexts.join('\n\n');
+  return pages;
+}
+
+export async function extractPdfText(buffer: Buffer): Promise<string> {
+  const pages = await extractPdfPages(buffer);
+  return pages.map((p) => p.text).join('\n\n');
+}
+
+function detectHeading(chunkText: string): string | undefined {
+  const lines = chunkText
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  for (const line of lines.slice(0, 3)) {
+    if (line.startsWith('#')) {
+      return line.replace(/^#+\s*/, '').slice(0, 90);
+    }
+    if (
+      line.length >= 4 &&
+      line.length <= 75 &&
+      !/[.!?]$/.test(line) &&
+      (/^(chapter|unit|module|section|part)\s+\d+/i.test(line) ||
+        /^\d+(\.\d+)*\s+[A-Z]/.test(line))
+    ) {
+      return line;
+    }
+  }
+  return undefined;
+}
+
+interface IndexedTextChunk {
+  content: string;
+  metadata: Record<string, unknown>;
+}
+
+async function splitWithMetadata(
+  cleanedText: string,
+  pages?: PdfPageText[]
+): Promise<IndexedTextChunk[]> {
+  const splitter = new RecursiveCharacterTextSplitter({
+    chunkSize: 1500,
+    chunkOverlap: 200,
+  });
+
+  if (pages && pages.length > 0) {
+    // Chunk per page when substantial, or preserve page offsets across stitched text
+    const spans: { page: number; start: number; end: number }[] = [];
+    let cursor = 0;
+    const joinedParts: string[] = [];
+
+    for (let i = 0; i < pages.length; i++) {
+      const p = pages[i]!;
+      const start = cursor;
+      joinedParts.push(p.text);
+      cursor += p.text.length;
+      spans.push({ page: p.page, start, end: cursor });
+      if (i < pages.length - 1) {
+        cursor += 2; // "\n\n"
+      }
+    }
+
+    const combined = joinedParts.join('\n\n');
+    const rawChunks = await splitter.splitText(combined);
+
+    let searchStart = 0;
+    return rawChunks.map((chunk) => {
+      const probe = chunk.slice(0, 60);
+      let pos = combined.indexOf(probe, Math.max(0, searchStart - 250));
+      if (pos === -1) pos = combined.indexOf(probe);
+      const startOffset = pos === -1 ? searchStart : pos;
+      const endOffset = startOffset + chunk.length;
+      searchStart = Math.max(searchStart, startOffset);
+
+      const overlappingPages = spans
+        .filter((s) => s.end >= startOffset && s.start <= endOffset)
+        .map((s) => s.page);
+
+      const meta: Record<string, unknown> = {};
+      if (overlappingPages.length > 0) {
+        meta.page = overlappingPages[0];
+        meta.pageStart = overlappingPages[0];
+        meta.pageEnd = overlappingPages[overlappingPages.length - 1];
+      }
+      const heading = detectHeading(chunk);
+      if (heading) meta.heading = heading;
+
+      return { content: chunk, metadata: meta };
+    });
+  }
+
+  const rawChunks = await splitter.splitText(cleanedText);
+  return rawChunks.map((chunk) => {
+    const heading = detectHeading(chunk);
+    return {
+      content: chunk,
+      metadata: heading ? { heading } : {},
+    };
+  });
+}
+
+function parseOcrPageMarkers(ocrText: string): PdfPageText[] | undefined {
+  const parts = ocrText.split(/---\s*Page\s+(\d+)\s*---/i);
+  if (parts.length < 3) return undefined;
+  const pages: PdfPageText[] = [];
+  for (let i = 1; i + 1 < parts.length; i += 2) {
+    const pageNum = Number(parts[i]);
+    const text = (parts[i + 1] || '').trim();
+    if (Number.isFinite(pageNum) && text) {
+      pages.push({ page: pageNum, text });
+    }
+  }
+  return pages.length > 0 ? pages : undefined;
 }
 
 export class ProcessingService {
   /**
-   * Processes an uploaded document: extracts text, chunks it, generates vector embeddings,
-   * stores chunks in DocumentChunk table, and updates Material status to READY or FAILED.
-   * Audio materials are skipped and remain in PENDING status.
+   * Extracts text (with OCR fallback for scanned PDFs), splits into chunks with page/heading
+   * metadata, computes embeddings, tracks coverage, and persists batches into Postgres.
    */
   public async processMaterial(materialId: string): Promise<void> {
     const material = await prisma.material.findUnique({
@@ -86,36 +195,47 @@ export class ProcessingService {
     }
 
     try {
-      // 1. Read file buffer from storage (with transcript fallback for TXT notes on ephemeral disks)
+      // 1. Read file buffer from storage (with transcript fallback when ephemeral storage resets)
       let buffer: Buffer;
       try {
         buffer = await storageProvider.read(material.storagePath);
       } catch (readErr) {
-        if (material.type === 'TXT' && material.transcript) {
+        if (material.transcript) {
           buffer = Buffer.from(material.transcript, 'utf-8');
         } else {
           throw readErr;
         }
       }
 
-      // 2. Extract text according to file type
+      // 2. Extract text according to material type
       let extractedText = '';
+      let pdfPages: PdfPageText[] | undefined;
 
       switch (material.type) {
         case 'AUDIO': {
           extractedText = await transcribeAudio(buffer, material.name, material.mimeType);
-          // Persist the transcript on the Material
-          await prisma.material.update({
-            where: { id: materialId },
-            data: { transcript: extractedText },
-          });
           break;
         }
         case 'PDF': {
-          // Use pdfjs-dist (modern, actively maintained) instead of pdf-parse@1.1.1
-          // which uses an ancient pdf.js v1.10.100 that chokes on XRef streams
-          // from PDFs exported by Word, Chrome, LibreOffice, etc.
-          extractedText = await extractPdfText(buffer);
+          pdfPages = await extractPdfPages(buffer);
+          extractedText = pdfPages.map((p) => p.text).join('\n\n');
+
+          // Fallback OCR via Gemini multimodal if PDF appears scanned/image-only
+          if (!extractedText.replace(/\x00/g, '').trim()) {
+            try {
+              const ocrText = await extractTextFromScannedPdf(buffer);
+              if (ocrText.trim()) {
+                extractedText = ocrText;
+                pdfPages = parseOcrPageMarkers(ocrText);
+              }
+            } catch (ocrErr: any) {
+              console.warn(
+                `[ProcessingService] Scanned PDF OCR fallback failed for ${materialId}: ${
+                  ocrErr?.message || ocrErr
+                }`
+              );
+            }
+          }
           break;
         }
         case 'DOCX': {
@@ -131,14 +251,13 @@ export class ProcessingService {
           throw new Error(`Unsupported material type for processing: ${material.type}`);
       }
 
-      // Clean text
       const cleanedText = extractedText.replace(/\x00/g, '').trim();
 
       if (!cleanedText) {
         const reason =
           material.type === 'AUDIO'
             ? 'Audio transcription yielded no audible speech'
-            : 'Text extraction yielded empty content (possibly a scanned/image-only PDF)';
+            : 'Text extraction yielded empty content (even after scanned-PDF OCR check)';
         console.error(
           `[ProcessingService] FAILED material ${materialId} ("${material.name}"): ${reason}`
         );
@@ -149,16 +268,10 @@ export class ProcessingService {
         return;
       }
 
-      // 3. Chunk text using LangChain RecursiveCharacterTextSplitter
-      const splitter = new RecursiveCharacterTextSplitter({
-        chunkSize: 1500,
-        chunkOverlap: 200,
-      });
+      // 3. Split text cleanly while preserving page & heading metadata
+      const chunksWithMeta = await splitWithMetadata(cleanedText, pdfPages);
 
-      const chunks = await splitter.splitText(cleanedText);
-
-      if (chunks.length === 0) {
-        console.warn(`[ProcessingService] Chunking produced 0 chunks for ${materialId}`);
+      if (chunksWithMeta.length === 0) {
         await prisma.material.update({
           where: { id: materialId },
           data: { status: 'FAILED', failureReason: 'No readable chunks extracted' },
@@ -166,61 +279,82 @@ export class ProcessingService {
         return;
       }
 
-      // 4. Generate embeddings via Google Gemini
-      const MAX_CHUNKS = 100;
-      const targetChunks = chunks.length > MAX_CHUNKS ? chunks.slice(0, MAX_CHUNKS) : chunks;
-      if (chunks.length > MAX_CHUNKS) {
+      // 4. Respect configured chunk cap (default 400 = ~600k chars) & record real coverage
+      const maxChunks = env.MAX_CHUNKS_PER_MATERIAL;
+      const targetChunks =
+        chunksWithMeta.length > maxChunks
+          ? chunksWithMeta.slice(0, maxChunks)
+          : chunksWithMeta;
+
+      if (chunksWithMeta.length > maxChunks) {
         console.log(
-          `[ProcessingService] Document generated ${chunks.length} chunks; capped to first ${MAX_CHUNKS} chunks for Gemini free-tier stability.`
+          `[ProcessingService] Document generated ${chunksWithMeta.length} chunks; indexed first ${maxChunks} (coverage tracked on Material).`
         );
       }
 
-      const embeddings = await embedDocuments(targetChunks);
+      const embeddings = await embedDocuments(targetChunks.map((c) => c.content));
 
-      // 5. Delete any existing chunks for this material (idempotency)
-      await prisma.documentChunk.deleteMany({
-        where: { materialId },
-      });
+      // 5 & 6. Atomically replace chunks using a single batched UNNEST insert
+      const chunkIds: string[] = [];
+      const chunkContents: string[] = [];
+      const chunkIndices: number[] = [];
+      const chunkMetaJson: string[] = [];
+      const chunkVectors: string[] = [];
+      const baseTs = Date.now();
 
-      // 6. Insert chunks with vector embeddings using raw SQL
       for (let i = 0; i < targetChunks.length; i++) {
-        const chunkContent = targetChunks[i];
+        const entry = targetChunks[i]!;
         const embedding = embeddings[i];
-        if (!chunkContent || !embedding || embedding.length === 0) {
+        if (!entry.content || !embedding || embedding.length === 0) {
           continue;
         }
-
-        const vectorString = `[${embedding.join(',')}]`;
-        const chunkId = `chk_${Date.now()}_${i}_${Math.random().toString(36).substring(2, 7)}`;
-
-        await prisma.$executeRawUnsafe(
-          `INSERT INTO "DocumentChunk" ("id", "materialId", "content", "chunkIndex", "embedding", "createdAt")
-           VALUES ($1, $2, $3, $4, $5::vector, NOW())`,
-          chunkId,
-          materialId,
-          chunkContent,
-          i,
-          vectorString
-        );
+        chunkIds.push(`chk_${baseTs}_${i}_${Math.random().toString(36).substring(2, 7)}`);
+        chunkContents.push(entry.content);
+        chunkIndices.push(i);
+        chunkMetaJson.push(JSON.stringify(entry.metadata));
+        chunkVectors.push(`[${embedding.join(',')}]`);
       }
 
-      // 7. Mark material as READY and clear any prior failureReason
+      await prisma.$transaction(async (tx) => {
+        await tx.documentChunk.deleteMany({
+          where: { materialId },
+        });
+
+        if (chunkIds.length > 0) {
+          await tx.$executeRaw`
+            INSERT INTO "DocumentChunk" ("id", "materialId", "content", "chunkIndex", "metadata", "embedding", "createdAt")
+            SELECT u.id, ${materialId}, u.content, u."chunkIndex", u.meta_json::jsonb, u.vec::vector, NOW()
+            FROM UNNEST(
+              ${chunkIds}::text[],
+              ${chunkContents}::text[],
+              ${chunkIndices}::int[],
+              ${chunkMetaJson}::text[],
+              ${chunkVectors}::text[]
+            ) AS u(id, content, "chunkIndex", meta_json, vec)
+          `;
+        }
+      });
+
+      // 7. Mark READY, save chunk coverage metrics & transcript fallback
       await prisma.material.update({
         where: { id: materialId },
-        data: { status: 'READY', failureReason: null },
+        data: {
+          status: 'READY',
+          failureReason: null,
+          totalChunks: chunksWithMeta.length,
+          indexedChunks: chunkIds.length,
+          ...(material.transcript ? {} : { transcript: cleanedText.slice(0, 250000) }),
+        },
       });
 
       console.log(
-        `[ProcessingService] Successfully processed material ${materialId} ("${material.name}"): ${targetChunks.length} chunks stored.`
+        `[ProcessingService] Processed material ${materialId} ("${material.name}"): ${chunkIds.length}/${chunksWithMeta.length} chunks indexed.`
       );
+      chatCache.clearCourse(material.courseId);
     } catch (error: any) {
       console.error(
         `[ProcessingService] FAILED material ${materialId} ("${material.name}"): ${error?.message || error}`
       );
-      if (error?.stack) {
-        console.error(`[ProcessingService] Stack:`, error.stack);
-      }
-
       await prisma.material
         .update({
           where: { id: materialId },
@@ -230,6 +364,7 @@ export class ProcessingService {
           },
         })
         .catch(() => {});
+      throw error;
     }
   }
 }

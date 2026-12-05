@@ -1,16 +1,19 @@
 import { Request, Response, NextFunction } from 'express';
 import fs from 'fs';
 import { materialService } from '../services/materialService';
-import { processingService } from '../services/processingService';
+import { jobQueue } from '../services/jobQueue';
+import { parseListQuery, sendListResponse } from '../lib/pagination';
 
 export class MaterialController {
   public async getMaterials(req: Request, res: Response, next: NextFunction) {
     try {
-      const materials = await materialService.getCourseMaterials(
+      const query = parseListQuery(req.query as Record<string, unknown>);
+      const { items, total } = await materialService.listCourseMaterials(
         req.params.courseId as string,
-        req.user!.id
+        req.user!.id,
+        query
       );
-      res.json(materials);
+      sendListResponse(res, query, items, total);
     } catch (error) {
       next(error);
     }
@@ -18,11 +21,16 @@ export class MaterialController {
 
   public async streamFile(req: Request, res: Response, next: NextFunction) {
     try {
-      const { fullPath, buffer, fileName, mimeType, size } =
+      const { signedUrl, fullPath, buffer, fileName, mimeType, size } =
         await materialService.getMaterialForDownload(
           req.params.materialId as string,
           req.user!.id
         );
+
+      if (signedUrl) {
+        res.redirect(302, signedUrl);
+        return;
+      }
 
       const encodedName = encodeURIComponent(fileName);
       res.setHeader('Content-Type', mimeType);
@@ -53,13 +61,7 @@ export class MaterialController {
         req.file
       );
 
-      // Fire-and-forget background document processing (text extraction, chunking, embedding)
-      processingService.processMaterial(material.id).catch((err) => {
-        console.error(
-          `[Upload] Background processing error for material ${material.id}:`,
-          err?.message || err
-        );
-      });
+      await jobQueue.enqueue('PROCESS_MATERIAL', material.id);
 
       res.status(201).json(material);
     } catch (error) {
@@ -75,12 +77,7 @@ export class MaterialController {
         req.body
       );
 
-      processingService.processMaterial(material.id).catch((err) => {
-        console.error(
-          `[TextMaterial] Background processing error for material ${material.id}:`,
-          err?.message || err
-        );
-      });
+      await jobQueue.enqueue('PROCESS_MATERIAL', material.id);
 
       res.status(201).json(material);
     } catch (error) {
@@ -103,6 +100,18 @@ export class MaterialController {
     }
   }
 
+  public async getReader(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await materialService.getMaterialReader(
+        req.params.materialId as string,
+        req.user!.id
+      );
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   public async deleteMaterial(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await materialService.deleteMaterial(
@@ -117,16 +126,15 @@ export class MaterialController {
 
   /**
    * POST /api/materials/:materialId/reprocess
-   * Re-runs background processing for a FAILED or PENDING material.
-   * Only the uploader or course owner may trigger this.
+   * Re-runs durable background processing for a FAILED or PENDING material.
    */
   public async reprocessMaterial(req: Request, res: Response, next: NextFunction) {
     try {
       const { materialId } = req.params as { materialId: string };
       const userId = req.user!.id;
 
-      // Verify material exists and user has permission
-      const material = await (await import('../lib/prisma')).prisma.material.findUnique({
+      const { prisma } = await import('../lib/prisma');
+      const material = await prisma.material.findUnique({
         where: { id: materialId },
         include: { course: { select: { ownerId: true } } },
       });
@@ -139,22 +147,15 @@ export class MaterialController {
         res.status(403).json({ error: 'Access denied: Only the uploader or course owner can reprocess' });
         return;
       }
-      // Reset to PENDING and clear previous failure reason so the UI shows processing state immediately
-      const { prisma } = await import('../lib/prisma');
+
       await prisma.material.update({
         where: { id: materialId },
         data: { status: 'PENDING', failureReason: null },
       });
 
-      // Fire-and-forget reprocessing
-      processingService.processMaterial(materialId).catch((err) => {
-        console.error(
-          `[Reprocess] Background processing error for material ${materialId}:`,
-          err?.message || err
-        );
-      });
+      await jobQueue.enqueue('PROCESS_MATERIAL', materialId);
 
-      res.json({ success: true, message: 'Reprocessing started', status: 'PENDING' });
+      res.json({ success: true, message: 'Reprocessing queued', status: 'PENDING' });
     } catch (error) {
       next(error);
     }

@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { assignmentService } from '../services/assignmentService';
+import { parseListQuery, sendListResponse } from '../lib/pagination';
 
 export class AssignmentController {
   public async evaluate(req: Request, res: Response, next: NextFunction) {
@@ -21,11 +22,13 @@ export class AssignmentController {
 
   public async list(req: Request, res: Response, next: NextFunction) {
     try {
-      const assignments = await assignmentService.listAssignments(
+      const query = parseListQuery(req.query as Record<string, unknown>);
+      const { items, total } = await assignmentService.listAssignmentsPage(
         req.params.id as string,
-        req.user!.id
+        req.user!.id,
+        query
       );
-      res.json(assignments);
+      sendListResponse(res, query, items, total);
     } catch (error) {
       next(error);
     }

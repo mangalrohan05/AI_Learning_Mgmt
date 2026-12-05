@@ -1,0 +1,194 @@
+export const openApiSpec = {
+  openapi: '3.1.0',
+  info: {
+    title: 'AI LMS REST API',
+    version: '1.4.0',
+    description:
+      'Full-stack AI Learning Management System API (Hybrid pgvector + FTS RAG, Step-by-Step Curriculum Teaching Engine, Quizzes, Study Plans, Assignment Grading, Durable Postgres Jobs).',
+  },
+  servers: [{ url: '/', description: 'Current server' }],
+  components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+      },
+    },
+  },
+  security: [{ bearerAuth: [] }],
+  paths: {
+    '/health': {
+      get: { summary: 'Health & Postgres status', security: [], responses: { '200': { description: 'OK' } } },
+    },
+    '/api/metrics/ai': {
+      get: { summary: 'AI latency & token usage snapshot', responses: { '200': { description: 'Metrics JSON' } } },
+    },
+    '/api/auth/me': {
+      get: { summary: 'Resolve & upsert authenticated Clerk user', responses: { '200': { description: 'User profile' } } },
+    },
+    '/api/courses': {
+      get: { summary: 'List owned & enrolled courses (?search=&page=&limit=&paginated=true)', responses: { '200': { description: 'Course list or paginated envelope' } } },
+      post: { summary: 'Create course (PUBLIC or PRIVATE visibility, uploadPolicy)', responses: { '201': { description: 'Created course' } } },
+    },
+    '/api/courses/explore': {
+      get: { summary: 'Browse public courses (?search=&page=&limit=&paginated=true)', responses: { '200': { description: 'Public course catalog' } } },
+    },
+    '/api/courses/join': {
+      post: { summary: 'Join course by invite code', responses: { '201': { description: 'Enrollment created' } } },
+    },
+    '/api/courses/{id}': {
+      get: { summary: 'Get course detail (member or owner)', responses: { '200': { description: 'Course detail' } } },
+      put: { summary: 'Update course title, description, visibility, or uploadPolicy (owner only)', responses: { '200': { description: 'Updated course' } } },
+      delete: { summary: 'Delete course (owner only)', responses: { '200': { description: 'Deleted' } } },
+    },
+    '/api/courses/{id}/members': {
+      get: { summary: 'List enrolled students (owner only)', responses: { '200': { description: 'Member roster' } } },
+    },
+    '/api/courses/{id}/members/{memberId}': {
+      delete: { summary: 'Remove enrolled student from course (owner only)', responses: { '200': { description: 'Removed' } } },
+    },
+    '/api/courses/{id}/invite-code': {
+      post: { summary: 'Regenerate course invite code (owner only)', responses: { '200': { description: 'New code' } } },
+    },
+    '/api/courses/{id}/enroll': {
+      post: { summary: 'Enroll in public course', responses: { '201': { description: 'Enrolled' } } },
+      delete: { summary: 'Leave enrolled course', responses: { '200': { description: 'Unenrolled' } } },
+    },
+    '/api/materials/{courseId}': {
+      get: { summary: 'List course materials', responses: { '200': { description: 'Material list' } } },
+    },
+    '/api/materials/{courseId}/upload': {
+      post: { summary: 'Upload PDF, DOCX, TXT, or Audio material (queued processing)', responses: { '201': { description: 'Material queued' } } },
+    },
+    '/api/materials/{courseId}/text': {
+      post: { summary: 'Save manual text note (queued processing)', responses: { '201': { description: 'Note queued' } } },
+    },
+    '/api/materials/{materialId}/reader': {
+      get: { summary: 'Read indexed chunks, page numbers, transcript & summary inside app', responses: { '200': { description: 'Material reader payload' } } },
+    },
+    '/api/materials/{materialId}/summary': {
+      post: { summary: 'Generate or retrieve Hierarchical Map-Reduce study summary', responses: { '200': { description: 'Markdown summary' } } },
+    },
+    '/api/materials/{materialId}/reprocess': {
+      post: { summary: 'Re-queue background processing', responses: { '200': { description: 'Reprocessing queued' } } },
+    },
+    '/api/materials/file/{materialId}': {
+      get: { summary: 'Download material or redirect to pre-signed object storage URL', responses: { '200': { description: 'File stream / 302 redirect' } } },
+    },
+    '/api/materials/{materialId}': {
+      delete: { summary: 'Delete material', responses: { '200': { description: 'Deleted' } } },
+    },
+    '/api/courses/{id}/chat': {
+      post: { summary: 'Unified Hybrid RAG Ask AI (Notes Only / Tutor Mode + persisted threads)', responses: { '200': { description: 'Answer & citations' } } },
+    },
+    '/api/courses/{id}/chat/threads': {
+      get: { summary: 'List user Ask AI conversation threads', responses: { '200': { description: 'Thread list' } } },
+    },
+    '/api/courses/{id}/chat/threads/{threadId}': {
+      get: { summary: 'Fetch thread messages', responses: { '200': { description: 'Thread detail' } } },
+      delete: { summary: 'Delete chat thread', responses: { '200': { description: 'Deleted' } } },
+    },
+    '/api/courses/{id}/curriculum/blueprint': {
+      post: { summary: 'Generate editable CurriculumTrack + LessonUnits from Topic/Syllabus/Materials', responses: { '201': { description: 'Curriculum blueprint' } } },
+    },
+    '/api/courses/{id}/curriculum': {
+      get: { summary: 'List curriculum tracks & student progress', responses: { '200': { description: 'Tracks array' } } },
+    },
+    '/api/courses/{id}/curriculum/{trackId}/units': {
+      patch: { summary: 'Reorder, rename, add, or remove curriculum parts', responses: { '200': { description: 'Updated track' } } },
+    },
+    '/api/courses/{id}/curriculum/{trackId}': {
+      delete: { summary: 'Delete curriculum track', responses: { '200': { description: 'Deleted' } } },
+    },
+    '/api/curriculum/units/{unitId}': {
+      get: { summary: 'Fetch lesson unit content, citations & microCheck', responses: { '200': { description: 'Lesson detail' } } },
+    },
+    '/api/curriculum/units/{unitId}/stream': {
+      post: { summary: 'Stream step-by-step teaching via SSE (text/event-stream)', responses: { '200': { description: 'SSE token stream' } } },
+    },
+    '/api/curriculum/units/{unitId}/deep-dive': {
+      post: { summary: 'Expand unit with deeper/simplify/example/custom branch', responses: { '201': { description: 'Deep dive entry' } } },
+    },
+    '/api/curriculum/units/{unitId}/complete': {
+      post: { summary: 'Submit quick check and advance curriculum state', responses: { '200': { description: 'Completion & nextUnitId' } } },
+    },
+    '/api/curriculum/units/{unitId}/doubt': {
+      post: { summary: 'Ask lesson-anchored doubt', responses: { '200': { description: 'Doubt answer' } } },
+    },
+    '/api/courses/{id}/quizzes/generate': {
+      post: { summary: 'Generate 1-25 MCQs (sync 201 or async durable worker 202)', responses: { '201': { description: 'Ready quiz' }, '202': { description: 'Queued' } } },
+    },
+    '/api/courses/{id}/quizzes': {
+      get: { summary: 'List course quizzes & durable statuses', responses: { '200': { description: 'Quiz list' } } },
+    },
+    '/api/quizzes/{id}': {
+      get: { summary: 'Fetch sanitized quiz for attempt', responses: { '200': { description: 'Quiz without answers' } } },
+      delete: { summary: 'Delete quiz (owner only)', responses: { '200': { description: 'Deleted' } } },
+    },
+    '/api/quizzes/{id}/attempt': {
+      post: { summary: 'Submit quiz attempt (-1 for skipped)', responses: { '201': { description: 'Graded attempt' } } },
+    },
+    '/api/quizzes/{id}/attempt/latest': {
+      get: { summary: 'Review latest quiz attempt breakdown', responses: { '200': { description: 'Review breakdown' } } },
+    },
+    '/api/courses/{id}/study-plan': {
+      post: { summary: 'Generate personalized weekly study plan', responses: { '201': { description: 'Study plan' } } },
+      get: { summary: 'Get active study plan', responses: { '200': { description: 'Study plan' } } },
+    },
+    '/api/courses/{id}/study-plan/task': {
+      patch: { summary: 'Toggle task checkbox persistence', responses: { '200': { description: 'Updated plan' } } },
+    },
+    '/api/courses/{id}/assignments': {
+      post: { summary: 'Grade text or document submission using Hybrid RAG course context', responses: { '201': { description: 'Rubric feedback' } } },
+      get: { summary: 'List past assignment submissions', responses: { '200': { description: 'Assignment list' } } },
+    },
+    '/api/courses/{id}/assignments/{assignmentId}': {
+      delete: { summary: 'Delete assignment submission', responses: { '200': { description: 'Deleted' } } },
+    },
+    '/api/progress': {
+      get: { summary: 'Dashboard counts, recent scores & per-course completion', responses: { '200': { description: 'Analytics' } } },
+    },
+    '/api/webhooks/clerk': {
+      post: { summary: 'Clerk Svix user lifecycle sync webhook', security: [], responses: { '200': { description: 'Synced' } } },
+    },
+  },
+} as const;
+
+export function renderDocsHtml(): string {
+  const rows = Object.entries(openApiSpec.paths)
+    .flatMap(([path, methods]) =>
+      Object.entries(methods as Record<string, { summary?: string }>).map(
+        ([method, info]) =>
+          `<tr><td><code>${method.toUpperCase()}</code></td><td><code>${path}</code></td><td>${
+            info.summary || ''
+          }</td></tr>`
+      )
+    )
+    .join('\n');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>${openApiSpec.info.title} — Reference</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #18181b; line-height: 1.5; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    p.desc { color: #52525b; font-size: 0.9rem; margin-bottom: 1.25rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th, td { border: 1px solid #e4e4e7; padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: #f4f4f5; }
+    code { background: #f4f4f5; padding: 0.1rem 0.3rem; border-radius: 4px; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <h1>${openApiSpec.info.title} (v${openApiSpec.info.version})</h1>
+  <p class="desc">${openApiSpec.info.description} Raw schema: <a href="/api/docs.json">/api/docs.json</a></p>
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Summary</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+</body>
+</html>`;
+}

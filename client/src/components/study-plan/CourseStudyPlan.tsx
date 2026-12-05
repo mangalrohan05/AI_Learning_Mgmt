@@ -13,10 +13,7 @@ import {
   CalendarCheck,
   Sparkles,
   Clock,
-  Target,
-  CheckCircle2,
   Loader2,
-  Calendar,
   Lightbulb,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -32,6 +29,7 @@ interface StudyPlanData {
       period: string;
       topic: string;
       tasks: string[];
+      completedTasks?: boolean[];
       estimatedHours: number;
     }[];
     tips: string[];
@@ -91,6 +89,37 @@ export function CourseStudyPlan({ courseId }: { courseId: string }) {
       toast.error(err.message || 'Failed to generate study plan');
     } finally {
       setGenerating(false);
+    }
+  }
+
+  async function handleToggleTask(scheduleIndex: number, taskIndex: number, completed: boolean) {
+    if (!studyPlan) return;
+    // Optimistic update
+    const prevPlan = studyPlan;
+    const nextSchedule = studyPlan.plan.weeklySchedule.map((item, sIdx) => {
+      if (sIdx !== scheduleIndex) return item;
+      const flags = item.tasks.map((_, tIdx) =>
+        tIdx === taskIndex ? completed : Boolean(item.completedTasks?.[tIdx])
+      );
+      return { ...item, completedTasks: flags };
+    });
+    setStudyPlan({
+      ...studyPlan,
+      plan: { ...studyPlan.plan, weeklySchedule: nextSchedule },
+    });
+
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('Not authenticated');
+      const updated = await api.toggleStudyPlanTask(token, courseId, {
+        scheduleIndex,
+        taskIndex,
+        completed,
+      });
+      setStudyPlan(updated);
+    } catch (err: any) {
+      setStudyPlan(prevPlan);
+      toast.error(err.message || 'Failed to update task');
     }
   }
 
@@ -219,9 +248,20 @@ export function CourseStudyPlan({ courseId }: { courseId: string }) {
 
           {/* Schedule Breakdown */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Weekly Schedule
-            </h4>
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Weekly Schedule
+              </h4>
+              <span className="text-xs text-muted-foreground">
+                {studyPlan.plan.weeklySchedule.reduce(
+                  (acc, s) =>
+                    acc + s.tasks.filter((_, tIdx) => Boolean(s.completedTasks?.[tIdx])).length,
+                  0
+                )}{' '}
+                /{' '}
+                {studyPlan.plan.weeklySchedule.reduce((acc, s) => acc + s.tasks.length, 0)} tasks completed
+              </span>
+            </div>
 
             {studyPlan.plan.weeklySchedule.map((item, idx) => (
               <Card key={idx} className="border-border bg-card/60 p-4 space-y-2">
@@ -239,12 +279,29 @@ export function CourseStudyPlan({ courseId }: { courseId: string }) {
                 </div>
 
                 <div className="space-y-1.5 pt-1">
-                  {item.tasks.map((task, taskIdx) => (
-                    <div key={taskIdx} className="flex items-start gap-2 text-xs">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 mt-0.5 shrink-0" />
-                      <span className="text-foreground/90">{task}</span>
-                    </div>
-                  ))}
+                  {item.tasks.map((task, taskIdx) => {
+                    const checked = Boolean(item.completedTasks?.[taskIdx]);
+                    return (
+                      <label
+                        key={taskIdx}
+                        className="flex items-start gap-2 text-xs cursor-pointer select-none"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => handleToggleTask(idx, taskIdx, e.target.checked)}
+                          className="mt-0.5"
+                        />
+                        <span
+                          className={
+                            checked ? 'line-through text-muted-foreground' : 'text-foreground/90'
+                          }
+                        >
+                          {task}
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
               </Card>
             ))}

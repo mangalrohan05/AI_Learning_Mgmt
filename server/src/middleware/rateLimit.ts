@@ -1,0 +1,35 @@
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import type { Request } from 'express';
+
+function getClientKey(req: Request, prefix: string): string {
+  if (req.user?.id) {
+    return `${prefix}:user:${req.user.id}`;
+  }
+  return `${prefix}:ip:${ipKeyGenerator(req.ip || '127.0.0.1')}`;
+}
+
+export const apiRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 300,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => getClientKey(req, 'api'),
+  handler: (_req, res) => {
+    res.status(429).json({
+      error: 'Too many requests. Please slow down and try again shortly.',
+    });
+  },
+});
+
+export const aiRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 25,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => getClientKey(req, 'ai'),
+  handler: (_req, res) => {
+    res.status(429).json({
+      error: 'Too many AI requests right now. Please wait a minute and try again.',
+    });
+  },
+});
