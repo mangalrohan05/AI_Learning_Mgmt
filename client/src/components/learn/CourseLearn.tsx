@@ -22,6 +22,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Markdown } from '@/components/ui/markdown';
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
   ArrowUp,
   BookOpen,
@@ -78,7 +79,8 @@ export function CourseLearn({
   const [syllabusInput, setSyllabusInput] = useState('');
   const [creatingBlueprint, setCreatingBlueprint] = useState(false);
 
-  // Outline Editing State
+  // Outline Editing & Collapse State
+  const [outlineOpen, setOutlineOpen] = useState(true);
   const [editingOutline, setEditingOutline] = useState(false);
   const [draftUnits, setDraftUnits] = useState<LessonUnitSummary[]>([]);
   const [newPartModule, setNewPartModule] = useState('');
@@ -678,6 +680,8 @@ export function CourseLearn({
   const completedParts = activeTrack.units.filter((u) => u.completed).length;
   const progressPct = totalParts > 0 ? Math.round((completedParts / totalParts) * 100) : 0;
   const activeIndex = activeTrack.units.findIndex((u) => u.id === activeUnitSummary?.id);
+  const prevUnit =
+    activeIndex > 0 ? activeTrack.units[activeIndex - 1]! : null;
   const nextUnit =
     activeIndex >= 0 && activeIndex < activeTrack.units.length - 1
       ? activeTrack.units[activeIndex + 1]!
@@ -742,28 +746,60 @@ export function CourseLearn({
         </div>
       </div>
 
-      {/* Main Two-Column Classroom Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left Outline */}
-        <Card className="lg:col-span-4 border-border p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="text-xs font-semibold">Curriculum Parts</p>
-              <p className="text-[11px] text-muted-foreground">
-                {completedParts} / {totalParts} completed ({progressPct}%)
-              </p>
+      {/* Full-Width Single-Column Classroom Layout (No empty side-column space) */}
+      <div className="space-y-4">
+        {/* Compact Collapsible Curriculum Parts Bar */}
+        <Card className="border-border p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3 flex-wrap">
+              <div>
+                <p className="text-xs font-semibold">Curriculum Parts</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {completedParts} / {totalParts} completed ({progressPct}%)
+                  {!outlineOpen && activeUnitSummary
+                    ? ` • Current: ${activeIndex + 1}. ${activeUnitSummary.title}`
+                    : ''}
+                </p>
+              </div>
             </div>
-            {canModifyTrack && !editingOutline && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 text-xs gap-1"
-                onClick={startEditingOutline}
-              >
-                <Edit2 className="h-3 w-3" />
-                Edit
-              </Button>
-            )}
+
+            <div className="flex items-center gap-1.5">
+              {canModifyTrack && !editingOutline && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs gap-1"
+                  onClick={() => {
+                    setOutlineOpen(true);
+                    startEditingOutline();
+                  }}
+                >
+                  <Edit2 className="h-3 w-3" />
+                  Edit
+                </Button>
+              )}
+              {!editingOutline && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 text-xs gap-1"
+                  onClick={() => setOutlineOpen((v) => !v)}
+                >
+                  {outlineOpen ? (
+                    <>
+                      <ChevronUp className="h-3.5 w-3.5" />
+                      Hide Parts
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="h-3.5 w-3.5" />
+                      Show Parts
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
           </div>
 
           <div className="h-1.5 w-full rounded bg-secondary overflow-hidden">
@@ -772,7 +808,7 @@ export function CourseLearn({
 
           {editingOutline ? (
             <div className="space-y-3 pt-1">
-              <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1">
                 {draftUnits.map((du, i) => (
                   <div key={`${du.id}-${i}`} className="rounded border border-border p-2 space-y-1.5">
                     <Input
@@ -835,12 +871,12 @@ export function CourseLearn({
                 ))}
               </div>
 
-              <div className="border-t border-border pt-2 space-y-1.5">
+              <div className="border-t border-border pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Input
                   placeholder="Module name"
                   value={newPartModule}
                   onChange={(e) => setNewPartModule(e.target.value)}
-                  className="h-7 text-[11px]"
+                  className="h-8 text-xs"
                 />
                 <div className="flex gap-1.5">
                   <Input
@@ -870,50 +906,44 @@ export function CourseLearn({
                 </Button>
               </div>
             </div>
-          ) : (
-            <div className="space-y-1">
+          ) : outlineOpen ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
               {activeTrack.units.map((u, idx) => {
                 const isSelected = u.id === activeUnitSummary?.id;
-                const prevMod = idx > 0 ? activeTrack.units[idx - 1]?.moduleTitle : null;
-                const showModuleHeading = u.moduleTitle !== prevMod;
 
                 return (
-                  <React.Fragment key={u.id}>
-                    {showModuleHeading && (
-                      <p className="text-[11px] font-semibold text-muted-foreground pt-2 first:pt-0 pb-0.5">
-                        {u.moduleTitle}
-                      </p>
+                  <button
+                    key={u.id}
+                    type="button"
+                    onClick={() => setSelectedUnitId(u.id)}
+                    className={`w-full text-left rounded-md px-2.5 py-2 text-xs flex items-start gap-2 border ${
+                      isSelected
+                        ? 'border-primary bg-primary/10 text-foreground font-medium'
+                        : 'border-border/60 hover:bg-muted/60 text-foreground/85'
+                    }`}
+                  >
+                    {u.completed ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                    ) : (
+                      <Circle className="h-3.5 w-3.5 text-muted-foreground shrink-0 mt-0.5" />
                     )}
-                    <button
-                      type="button"
-                      onClick={() => setSelectedUnitId(u.id)}
-                      className={`w-full text-left rounded-md px-2.5 py-2 text-xs flex items-start gap-2 border ${
-                        isSelected
-                          ? 'border-primary bg-primary/10 text-foreground font-medium'
-                          : 'border-transparent hover:bg-muted/60 text-foreground/85'
-                      }`}
-                    >
-                      {u.completed ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                      ) : (
-                        <Circle className="h-3.5 w-3.5 text-muted-foreground shrink-0 mt-0.5" />
-                      )}
-                      <span className="flex-1 leading-snug">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate leading-snug">
                         {idx + 1}. {u.title}
-                      </span>
-                      <span className="text-[10px] text-muted-foreground shrink-0">
-                        {u.estimatedMinutes}m
-                      </span>
-                    </button>
-                  </React.Fragment>
+                      </p>
+                      <p className="truncate text-[10px] text-muted-foreground">
+                        {u.moduleTitle} • {u.estimatedMinutes}m
+                      </p>
+                    </div>
+                  </button>
                 );
               })}
             </div>
-          )}
+          ) : null}
         </Card>
 
-        {/* Right Lesson Reader */}
-        <div className="lg:col-span-8 space-y-4">
+        {/* Full-Width Lesson Reader */}
+        <div className="space-y-4">
           {activeUnitSummary && (
             <>
               <Card className="border-border p-5 space-y-4">
@@ -1193,18 +1223,32 @@ export function CourseLearn({
                       )}
                     </div>
 
-                    {nextUnit && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setSelectedUnitId(nextUnit.id)}
-                        className="gap-1.5 text-xs"
-                      >
-                        <span>Next: {nextUnit.title}</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Button>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {prevUnit && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedUnitId(prevUnit.id)}
+                          className="gap-1.5 text-xs"
+                        >
+                          <ArrowLeft className="h-3.5 w-3.5" />
+                          <span>Previous: {prevUnit.title}</span>
+                        </Button>
+                      )}
+                      {nextUnit && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedUnitId(nextUnit.id)}
+                          className="gap-1.5 text-xs"
+                        >
+                          <span>Next: {nextUnit.title}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </Card>
               )}
