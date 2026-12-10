@@ -21,7 +21,8 @@ function ClerkWithTheme({ children }: { children: React.ReactNode }) {
       appearance={{
         theme: isDark ? dark : undefined,
         variables: {
-          colorPrimary: '#8b5cf6',
+          colorPrimary: isDark ? '#2cc98f' : '#16654e',
+          borderRadius: '0.625rem',
         },
       }}
     >

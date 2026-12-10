@@ -78,7 +78,7 @@ export default function ExploreCoursesPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
+    <div className="space-y-6 max-w-6xl mx-auto animate-fade-up">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -183,7 +183,7 @@ export default function ExploreCoursesPage() {
               return (
                 <Card
                   key={course.id}
-                  className="flex flex-col justify-between border-border hover:border-primary/40 transition-all hover:shadow-sm"
+                  className="flex flex-col justify-between border-border hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <CardHeader>
                     <div className="flex justify-between items-start gap-2">

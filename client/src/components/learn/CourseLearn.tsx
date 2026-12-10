@@ -803,7 +803,10 @@ export function CourseLearn({
           </div>
 
           <div className="h-1.5 w-full rounded bg-secondary overflow-hidden">
-            <div className="h-full bg-primary" style={{ width: `${progressPct}%` }} />
+            <div
+              className="h-full bg-primary transition-[width] duration-300 ease-out"
+              style={{ width: `${progressPct}%` }}
+            />
           </div>
 
           {editingOutline ? (

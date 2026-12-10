@@ -88,7 +88,7 @@ export default function DashboardOverviewPage() {
   }, [getToken]);
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
+    <div className="space-y-8 max-w-6xl mx-auto animate-fade-up">
       {/* Welcome Banner */}
       <div className="rounded-2xl border border-border bg-gradient-to-r from-card via-card/80 to-primary/10 p-6 md:p-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -256,7 +256,7 @@ export default function DashboardOverviewPage() {
                     />
                     <Bar
                       dataKey="score"
-                      fill="#6366f1"
+                      fill="hsl(var(--primary))"
                       radius={[6, 6, 0, 0]}
                     />
                   </BarChart>

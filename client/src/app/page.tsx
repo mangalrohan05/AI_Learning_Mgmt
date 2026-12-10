@@ -24,7 +24,7 @@ export default function LandingPage() {
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-background/80 px-6 backdrop-blur-md">
         <div className="flex items-center gap-2.5 font-bold text-lg">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/20 text-primary">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/20">
             <GraduationCap className="h-5 w-5" />
           </div>
           <span>AI LMS</span>
@@ -52,17 +52,15 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden py-20 md:py-28 px-4 text-center">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-80 w-96 rounded-full bg-primary/10 blur-[100px] pointer-events-none" />
-
-        <div className="relative max-w-3xl mx-auto space-y-6">
-          <p className="text-xs font-medium uppercase tracking-wider text-primary">
-            Course & Study Workspace
+      <section className="relative overflow-hidden atelier-aura py-20 md:py-28 px-4 text-center">
+        <div className="relative max-w-3xl mx-auto space-y-6 animate-fade-up">
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+            Course &amp; Study Workspace
           </p>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight">
             Study directly from your{' '}
-            <span className="bg-gradient-to-r from-primary via-purple-400 to-indigo-400 bg-clip-text text-transparent">
+            <span className="font-serif italic font-semibold bg-gradient-to-r from-primary via-emerald-600 to-amber-600 dark:via-emerald-300 dark:to-amber-300 bg-clip-text text-transparent">
               own course files
             </span>
           </h1>
@@ -122,7 +120,7 @@ export default function LandingPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <Card className="border-border hover:border-primary/50 transition-colors">
+          <Card className="border-border hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
             <CardHeader className="pb-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary mb-2">
                 <MessageSquare className="h-5 w-5" />
@@ -134,7 +132,7 @@ export default function LandingPage() {
             </CardHeader>
           </Card>
 
-          <Card className="border-border hover:border-primary/50 transition-colors">
+          <Card className="border-border hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
             <CardHeader className="pb-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary mb-2">
                 <BrainCircuit className="h-5 w-5" />
@@ -146,7 +144,7 @@ export default function LandingPage() {
             </CardHeader>
           </Card>
 
-          <Card className="border-border hover:border-primary/50 transition-colors">
+          <Card className="border-border hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
             <CardHeader className="pb-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary mb-2">
                 <FileText className="h-5 w-5" />
@@ -158,7 +156,7 @@ export default function LandingPage() {
             </CardHeader>
           </Card>
 
-          <Card className="border-border hover:border-primary/50 transition-colors">
+          <Card className="border-border hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
             <CardHeader className="pb-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary mb-2">
                 <CalendarCheck className="h-5 w-5" />
@@ -170,7 +168,7 @@ export default function LandingPage() {
             </CardHeader>
           </Card>
 
-          <Card className="border-border hover:border-primary/50 transition-colors">
+          <Card className="border-border hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
             <CardHeader className="pb-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary mb-2">
                 <Headphones className="h-5 w-5" />
@@ -182,7 +180,7 @@ export default function LandingPage() {
             </CardHeader>
           </Card>
 
-          <Card className="border-border hover:border-primary/50 transition-colors">
+          <Card className="border-border hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
             <CardHeader className="pb-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary mb-2">
                 <Award className="h-5 w-5" />

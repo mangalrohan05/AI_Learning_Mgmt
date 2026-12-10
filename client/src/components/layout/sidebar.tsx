@@ -22,13 +22,13 @@ export function Sidebar({ className }: { className?: string }) {
   return (
     <aside
       className={cn(
-        'flex flex-col border-r border-border bg-card/50 backdrop-blur-sm w-64 min-h-screen p-4',
+        'flex flex-col border-r border-border bg-card/85 backdrop-blur-sm w-64 min-h-screen p-4',
         className
       )}
     >
       {/* Brand Header */}
       <div className="flex items-center gap-3 px-3 py-4 mb-4 border-b border-border">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20 text-primary">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/20">
           <GraduationCap className="h-5 w-5" />
         </div>
         <div>
@@ -52,10 +52,10 @@ export function Sidebar({ className }: { className?: string }) {
               key={item.name}
               href={item.href}
               className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150',
                 isActive
                   ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground hover:translate-x-0.5'
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
