@@ -30,6 +30,9 @@ export const openApiSpec = {
     '/api/auth/me': {
       get: { summary: 'Resolve & upsert authenticated Clerk or guest user', responses: { '200': { description: 'User profile' } } },
     },
+    '/api/assistant/chat': {
+      post: { summary: 'Project-scoped AI LMS assistant chatbox (public rate-limited)', security: [], responses: { '200': { description: 'Assistant reply' } } },
+    },
     '/api/courses': {
       get: { summary: 'List owned & enrolled courses (?search=&page=&limit=&paginated=true)', responses: { '200': { description: 'Course list or paginated envelope' } } },
       post: { summary: 'Create course (PUBLIC or PRIVATE visibility, uploadPolicy)', responses: { '201': { description: 'Created course' } } },

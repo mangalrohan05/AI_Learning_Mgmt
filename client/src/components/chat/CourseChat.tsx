@@ -43,9 +43,10 @@ interface ChatMessage {
 interface CourseChatProps {
   courseId: string;
   materials: Material[];
+  compact?: boolean;
 }
 
-export function CourseChat({ courseId, materials }: CourseChatProps) {
+export function CourseChat({ courseId, materials, compact = false }: CourseChatProps) {
   const { getToken } = useAppAuth();
   const [selectedMaterialId, setSelectedMaterialId] = useState<string>('all');
   const [mode, setMode] = useState<ChatMode>('strict');
@@ -220,46 +221,52 @@ export function CourseChat({ courseId, materials }: CourseChatProps) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className={compact ? 'flex flex-col gap-2.5 h-full' : 'space-y-4'}>
       {/* Top Controls: Mode Toggle + Material Scope + Persisted Thread Switcher */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 rounded-xl border border-border bg-card/60">
-        <div className="flex flex-wrap items-center gap-3">
+      <div
+        className={
+          compact
+            ? 'flex flex-col gap-2 p-2.5 rounded-xl border border-border bg-muted/35'
+            : 'flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 rounded-xl border border-border bg-card/60'
+        }
+      >
+        <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg border border-border bg-background/80 p-0.5">
             <button
               type="button"
               onClick={() => setMode('strict')}
               disabled={loading}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${
+              className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
                 mode === 'strict'
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <BookOpen className="h-3.5 w-3.5" />
+              <BookOpen className="h-3 w-3" />
               Notes Only
             </button>
             <button
               type="button"
               onClick={() => setMode('tutor')}
               disabled={loading}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${
+              className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
                 mode === 'tutor'
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <GraduationCap className="h-3.5 w-3.5" />
-              Tutor Mode
+              <GraduationCap className="h-3 w-3" />
+              Tutor
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <Layers className="h-4 w-4 text-primary shrink-0" />
-            <span>Scope:</span>
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground flex-1 min-w-0">
+            <Layers className="h-3.5 w-3.5 text-primary shrink-0" />
             <select
               value={selectedMaterialId}
               onChange={(e) => setSelectedMaterialId(e.target.value)}
-              className="h-8 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground max-w-[200px]"
+              aria-label="Material scope"
+              className="h-7 rounded-md border border-border bg-background px-2 text-xs text-foreground w-full max-w-[180px]"
               disabled={!hasReadyMaterials || loading}
             >
               <option value="all">All materials ({readyMaterials.length})</option>
@@ -272,16 +279,16 @@ export function CourseChat({ courseId, materials }: CourseChatProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {threads.length > 0 && (
             <select
               value={activeThreadId || ''}
               onChange={(e) => selectThread(e.target.value)}
               disabled={loading || loadingThread}
               aria-label="Conversation history"
-              className="h-8 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground max-w-[210px]"
+              className="h-7 rounded-md border border-border bg-background px-2 text-xs text-foreground flex-1 min-w-0 max-w-[190px]"
             >
-              <option value="">New conversation</option>
+              <option value="">New chat</option>
               {threads.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.title} ({t.messageCount})
@@ -294,10 +301,10 @@ export function CourseChat({ courseId, materials }: CourseChatProps) {
             size="sm"
             onClick={startNewThread}
             disabled={loading}
-            className="h-8 gap-1 text-xs"
+            className="h-7 px-2 gap-1 text-xs"
           >
-            <Plus className="h-3.5 w-3.5" />
-            New Chat
+            <Plus className="h-3 w-3" />
+            New
           </Button>
           {(activeThreadId || messages.length > 0) && (
             <Button
@@ -306,7 +313,7 @@ export function CourseChat({ courseId, materials }: CourseChatProps) {
               onClick={handleDeleteCurrentThread}
               disabled={loading}
               aria-label="Delete conversation"
-              className="h-8 w-8 text-muted-foreground hover:text-destructive"
+              className="h-7 w-7 text-muted-foreground hover:text-destructive"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
@@ -316,13 +323,12 @@ export function CourseChat({ courseId, materials }: CourseChatProps) {
 
       {/* Guardrail Notice: No Ready Materials */}
       {!hasReadyMaterials && (
-        <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-4 text-sm">
-          <AlertCircle className="h-5 w-5 shrink-0 text-primary mt-0.5" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-border bg-muted/40 p-3 text-xs">
+          <AlertCircle className="h-4 w-4 shrink-0 text-primary mt-0.5" />
           <div>
             <p className="font-semibold">No processed materials yet</p>
-            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-              Upload a file or write notes in <strong>Materials</strong>, or use the{' '}
-              <strong>Learn</strong> tab to start from any topic or syllabus.
+            <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+              Add files or notes in <strong>Materials</strong>, or use <strong>Learn</strong> for syllabus/topic lessons.
             </p>
           </div>
         </div>
@@ -330,11 +336,17 @@ export function CourseChat({ courseId, materials }: CourseChatProps) {
 
       {/* Conversation Stream */}
       {loadingThread ? (
-        <div className="py-10 flex justify-center">
+        <div className="py-8 flex justify-center">
           <Loader2 className="h-5 w-5 animate-spin text-primary" />
         </div>
       ) : (
-        <div className="space-y-4">
+        <div
+          className={
+            compact
+              ? 'space-y-2.5 max-h-[260px] overflow-y-auto pr-1'
+              : 'space-y-4'
+          }
+        >
           {messages.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border p-8 text-center space-y-2">
               <MessageSquare className="h-6 w-6 text-primary mx-auto" />
@@ -453,8 +465,8 @@ export function CourseChat({ courseId, materials }: CourseChatProps) {
 
       {/* Question Input */}
       <Card className="border-border">
-        <CardContent className="p-4">
-          <form onSubmit={handleSendQuestion} className="space-y-2.5">
+        <CardContent className={compact ? 'p-2.5' : 'p-4'}>
+          <form onSubmit={handleSendQuestion} className="space-y-2">
             <div className="relative">
               <Textarea
                 placeholder={
@@ -473,18 +485,18 @@ export function CourseChat({ courseId, materials }: CourseChatProps) {
                   }
                 }}
                 disabled={!hasReadyMaterials || loading}
-                rows={3}
+                rows={compact ? 2 : 3}
                 maxLength={1000}
                 className="resize-none pr-16 text-sm"
               />
-              <div className="absolute right-3 bottom-2.5 text-[11px] text-muted-foreground">
+              <div className="absolute right-3 bottom-2 text-[11px] text-muted-foreground">
                 {question.length}/1000
               </div>
             </div>
 
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-muted-foreground">
-                Conversations save automatically so you can revisit them anytime.
+              <span className="text-[11px] text-muted-foreground">
+                {compact ? 'Saved to course history.' : 'Conversations save automatically so you can revisit them anytime.'}
               </span>
               <Button
                 type="submit"

@@ -347,6 +347,27 @@ async function main() {
       });
       assert.equal(badGuestMe.status, 401);
     });
+
+    await runCase('Project-scoped assistant validation & OpenAPI contract', async () => {
+      const emptyRes = await fetch(`${baseUrl}/api/assistant/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: '   ' }),
+      });
+      assert.equal(emptyRes.status, 400);
+
+      const tooLongRes = await fetch(`${baseUrl}/api/assistant/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: 'x'.repeat(601) }),
+      });
+      assert.equal(tooLongRes.status, 400);
+
+      const docsJson = (await (await fetch(`${baseUrl}/api/docs.json`)).json()) as {
+        paths: Record<string, unknown>;
+      };
+      assert.ok('/api/assistant/chat' in docsJson.paths);
+    });
   } finally {
     (prisma.user as any).findUnique = origUserFindUnique;
     (prisma.user as any).create = origUserCreate;

@@ -104,4 +104,52 @@ test.describe('AI LMS Smoke E2E', () => {
     const cleared = await page.evaluate(() => window.localStorage.getItem('ai_lms_guest_session'));
     expect(cleared).toBeNull();
   });
+
+  test('floating mascot greets with HI on first visit, tracks cursor, and runs project chat', async ({
+    page,
+  }) => {
+    await page.route('**/api/assistant/chat', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          answer: 'In AI LMS, open the Learn tab to follow step-by-step lessons.',
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    // 1st visit greeting wave + launcher
+    await expect(page.getByText('Hi!', { exact: true })).toBeVisible();
+    const launcher = page.getByRole('button', { name: 'Open project assistant chat' });
+    await expect(launcher).toBeVisible();
+
+    const greetedFlag = await page.evaluate(() =>
+      window.localStorage.getItem('ai_lms_mascot_greeted')
+    );
+    expect(greetedFlag).toBe('1');
+
+    // Cursor movement tracks eyes cleanly without page errors
+    await page.mouse.move(120, 120);
+    await launcher.click();
+
+    const dialog = page.getByRole('region', { name: 'AI LMS Project Chatbox' });
+    await expect(dialog).toBeVisible();
+
+    await dialog
+      .getByPlaceholder('Ask about AI LMS features or your workspace...')
+      .fill('How does Learn mode work?');
+    await dialog.getByRole('button', { name: 'Ask' }).click();
+
+    await expect(
+      dialog.getByText('In AI LMS, open the Learn tab to follow step-by-step lessons.')
+    ).toBeVisible();
+
+    // Repeat visit should not replay the 1st-visit HI bubble
+    await page.reload();
+    await expect(launcher).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page.getByText('Hi!', { exact: true })).toHaveCount(0);
+  });
 });

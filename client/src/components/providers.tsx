@@ -6,6 +6,8 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { dark } from '@clerk/themes';
 import { Toaster } from '@/components/ui/sonner';
 import { GuestAuthProvider } from '@/components/auth/guest-auth-provider';
+import { ActiveCourseProvider } from '@/components/chat/active-course-context';
+import { FloatingChatWidget } from '@/components/chat/floating-chat-widget';
 
 function ClerkWithTheme({ children }: { children: React.ReactNode }) {
   const { resolvedTheme } = useTheme();
@@ -42,8 +44,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
     >
       <ClerkWithTheme>
         <GuestAuthProvider>
-          {children}
-          <Toaster position="top-right" richColors />
+          <ActiveCourseProvider>
+            {children}
+            <FloatingChatWidget />
+            <Toaster position="top-right" richColors />
+          </ActiveCourseProvider>
         </GuestAuthProvider>
       </ClerkWithTheme>
     </NextThemesProvider>

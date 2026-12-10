@@ -329,6 +329,15 @@ export const api = {
 
   getMe: (token: string) => apiClient<UserProfile>('/api/auth/me', { token }),
 
+  askProjectAssistant: (data: {
+    question: string;
+    history?: { role: 'user' | 'assistant'; content: string }[];
+  }) =>
+    apiClient<{ answer: string }>('/api/assistant/chat', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
   // Courses
   getCourses: (token: string) => apiClient<Course[]>('/api/courses', { token }),
 

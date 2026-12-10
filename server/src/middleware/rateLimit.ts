@@ -46,3 +46,16 @@ export const guestSessionRateLimiter = rateLimit({
     });
   },
 });
+
+export const assistantRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 15,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => `assistant:${ipKeyGenerator(req.ip || '127.0.0.1')}`,
+  handler: (_req, res) => {
+    res.status(429).json({
+      error: 'Too many assistant questions right now. Please wait a minute and try again.',
+    });
+  },
+});

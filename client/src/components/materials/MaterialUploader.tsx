@@ -305,7 +305,7 @@ export function MaterialUploader({
 
               <div className="flex items-center justify-between gap-3 pt-1">
                 <p className="text-xs text-muted-foreground">
-                  Saved notes are indexed immediately for summaries, quizzes, Ask AI, and study plans.
+                  Saved notes are indexed immediately for summaries, quizzes, course chat, and study plans.
                 </p>
                 <Button
                   type="submit"

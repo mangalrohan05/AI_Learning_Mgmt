@@ -15,6 +15,7 @@ import materialRoutes from './routes/materials';
 import quizRoutes from './routes/quizzes';
 import progressRoutes from './routes/progress';
 import curriculumRoutes from './routes/curriculum';
+import assistantRoutes from './routes/assistant';
 import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
@@ -93,6 +94,7 @@ app.use('/api/materials', materialRoutes);
 app.use('/api/quizzes', quizRoutes);
 app.use('/api/progress', progressRoutes);
 app.use('/api/curriculum', curriculumRoutes);
+app.use('/api/assistant', assistantRoutes);
 
 // ── Observability Telemetry Snapshot (authenticated) ──────────
 app.get('/api/metrics/ai', requireAuth, (_req, res) => {

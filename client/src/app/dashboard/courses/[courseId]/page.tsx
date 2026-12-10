@@ -14,7 +14,7 @@ import {
 } from '@/lib/api';
 import { MaterialUploader } from '@/components/materials/MaterialUploader';
 import { MaterialList } from '@/components/materials/MaterialList';
-import { CourseChat } from '@/components/chat/CourseChat';
+import { useActiveCourse } from '@/components/chat/active-course-context';
 import { CourseQuizzes } from '@/components/quizzes/CourseQuizzes';
 import { CourseStudyPlan } from '@/components/study-plan/CourseStudyPlan';
 import { CourseAssignments } from '@/components/assignments/CourseAssignments';
@@ -41,7 +41,6 @@ import {
   FileText,
   Edit2,
   Trash2,
-  MessageSquare,
   HelpCircle,
   CalendarCheck,
   ShieldAlert,
@@ -62,6 +61,7 @@ export default function CourseDetailPage({
   const courseId = resolvedParams.courseId;
 
   const { getToken, user } = useAppAuth();
+  const { setActiveCourse } = useActiveCourse();
   const router = useRouter();
 
   const [course, setCourse] = useState<Course | null>(null);
@@ -84,7 +84,7 @@ export default function CourseDetailPage({
     const param = new URLSearchParams(window.location.search).get('tab');
     if (
       param &&
-      ['learn', 'materials', 'ask-ai', 'quizzes', 'study-plan', 'assignments'].includes(param)
+      ['learn', 'materials', 'quizzes', 'study-plan', 'assignments'].includes(param)
     ) {
       setActiveTab(param);
     }
@@ -144,6 +144,21 @@ export default function CourseDetailPage({
   useEffect(() => {
     loadCourseDetails();
   }, [courseId, getToken]);
+
+  // Publish active course + materials to global floating bottom-right chatbox
+  useEffect(() => {
+    if (course) {
+      setActiveCourse({
+        courseId: course.id,
+        courseTitle: course.title,
+        materials,
+      });
+    }
+  }, [course, materials, setActiveCourse]);
+
+  useEffect(() => {
+    return () => setActiveCourse(null);
+  }, [setActiveCourse]);
 
   // Pre-Phase 3 Fix 4: Poll materials every 4 seconds while any are PENDING (stops when none are PENDING or after 2 mins)
   useEffect(() => {
@@ -537,11 +552,6 @@ export default function CourseDetailPage({
             Materials ({materials.length})
           </TabsTrigger>
 
-          <TabsTrigger value="ask-ai" className="gap-2">
-            <MessageSquare className="h-4 w-4" />
-            Ask AI
-          </TabsTrigger>
-
           <TabsTrigger value="quizzes" className="gap-2">
             <HelpCircle className="h-4 w-4" />
             Quizzes
@@ -609,11 +619,6 @@ export default function CourseDetailPage({
               onMaterialDeleted={reloadMaterials}
             />
           </div>
-        </TabsContent>
-
-        {/* Tab 2: Ask AI (Unified Notes Q&A + Tutor Mode) */}
-        <TabsContent value="ask-ai" forceMount className="space-y-6 data-[state=inactive]:hidden">
-          <CourseChat courseId={courseId} materials={materials} />
         </TabsContent>
 
         {/* Tab 3: Quizzes */}
