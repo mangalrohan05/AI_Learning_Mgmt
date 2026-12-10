@@ -31,16 +31,33 @@ app.use(
 );
 
 // ── CORS ──────────────────────────────────────────────────────
-const allowedOrigins = env.CLIENT_URL.split(',')
+const configuredOrigins = env.CLIENT_URL.split(',')
   .map((u) => u.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+
+const STATIC_VERCEL_ORIGINS = new Set<string>([
+  'https://momome.vercel.app',
+  'https://ddooble.vercel.app',
+  'https://ai-learning-mgmt.vercel.app',
+  ...configuredOrigins,
+]);
+
+const PROJECT_VERCEL_PREVIEW_PATTERNS: RegExp[] = [
+  /^https:\/\/ai-learning-mgmt(?:-[a-z0-9-]+)?\.vercel\.app$/i,
+  /^https:\/\/[a-z0-9-]+-rohans-projects-3dc4d017\.vercel\.app$/i,
+];
+
+export function isOriginAllowed(origin: string): boolean {
+  const normalized = origin.trim().replace(/\/+$/, '');
+  if (STATIC_VERCEL_ORIGINS.has(normalized)) return true;
+  return PROJECT_VERCEL_PREVIEW_PATTERNS.some((re) => re.test(normalized));
+}
 
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
-      const normalized = origin.trim().replace(/\/+$/, '');
-      if (allowedOrigins.includes(normalized)) {
+      if (isOriginAllowed(origin)) {
         return callback(null, true);
       }
       return callback(null, false);

@@ -257,6 +257,7 @@ async function main() {
       assert.equal(invalidSig.status, 400);
 
       let upsertedArgs: any = null;
+      (prisma.course as any).findMany = async () => [];
       (prisma.user as any).upsert = async (args: any) => {
         upsertedArgs = args;
         return { id: 'db_ada', ...args.create };
@@ -463,18 +464,30 @@ async function main() {
       assert.ok((normalized.metadata?.mockExamsPlanned || 0) >= 2);
     });
 
-    await runCase('CORS preflight permits configured CLIENT_URL & rejects unknown origins cleanly', async () => {
-      const okPreflight = await fetch(`${baseUrl}/api/assistant/nudge`, {
+    await runCase('CORS preflight permits momome.vercel.app, preview domains & rejects unknown origins cleanly', async () => {
+      const momomePreflight = await fetch(`${baseUrl}/api/assistant/nudge`, {
         method: 'OPTIONS',
         headers: {
-          Origin: 'http://localhost:3000',
+          Origin: 'https://momome.vercel.app',
           'Access-Control-Request-Method': 'POST',
         },
       });
-      assert.ok(okPreflight.status === 204 || okPreflight.status === 200);
+      assert.ok(momomePreflight.status === 204 || momomePreflight.status === 200);
       assert.equal(
-        okPreflight.headers.get('access-control-allow-origin'),
-        'http://localhost:3000'
+        momomePreflight.headers.get('access-control-allow-origin'),
+        'https://momome.vercel.app'
+      );
+
+      const previewPreflight = await fetch(`${baseUrl}/api/assistant/nudge`, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'https://ai-learning-mgmt-git-main-rohans-projects-3dc4d017.vercel.app',
+          'Access-Control-Request-Method': 'GET',
+        },
+      });
+      assert.equal(
+        previewPreflight.headers.get('access-control-allow-origin'),
+        'https://ai-learning-mgmt-git-main-rohans-projects-3dc4d017.vercel.app'
       );
 
       const badPreflight = await fetch(`${baseUrl}/api/assistant/nudge`, {
