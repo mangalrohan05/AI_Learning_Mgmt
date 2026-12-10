@@ -462,6 +462,30 @@ async function main() {
       assert.equal(normalized.metadata?.horizonProfile, 'EXTENDED_MASTERY');
       assert.ok((normalized.metadata?.mockExamsPlanned || 0) >= 2);
     });
+
+    await runCase('CORS preflight permits momome.vercel.app & rejects unknown origins cleanly', async () => {
+      const okPreflight = await fetch(`${baseUrl}/api/assistant/nudge`, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'https://momome.vercel.app',
+          'Access-Control-Request-Method': 'POST',
+        },
+      });
+      assert.ok(okPreflight.status === 204 || okPreflight.status === 200);
+      assert.equal(
+        okPreflight.headers.get('access-control-allow-origin'),
+        'https://momome.vercel.app'
+      );
+
+      const badPreflight = await fetch(`${baseUrl}/api/assistant/nudge`, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'https://evil-untrusted-site.example.com',
+          'Access-Control-Request-Method': 'POST',
+        },
+      });
+      assert.equal(badPreflight.headers.get('access-control-allow-origin'), null);
+    });
   } finally {
     (prisma.user as any).findUnique = origUserFindUnique;
     (prisma.user as any).create = origUserCreate;
