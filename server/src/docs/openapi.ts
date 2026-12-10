@@ -33,6 +33,9 @@ export const openApiSpec = {
     '/api/assistant/chat': {
       post: { summary: 'Project-scoped AI LMS assistant chatbox (public rate-limited)', security: [], responses: { '200': { description: 'Assistant reply' } } },
     },
+    '/api/assistant/nudge': {
+      post: { summary: 'Generate spontaneous study-scoped companion comment (public rate-limited)', security: [], responses: { '200': { description: 'Study nudge text and mood' } } },
+    },
     '/api/courses': {
       get: { summary: 'List owned & enrolled courses (?search=&page=&limit=&paginated=true)', responses: { '200': { description: 'Course list or paginated envelope' } } },
       post: { summary: 'Create course (PUBLIC or PRIVATE visibility, uploadPolicy)', responses: { '201': { description: 'Created course' } } },

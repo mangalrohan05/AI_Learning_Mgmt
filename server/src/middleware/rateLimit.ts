@@ -59,3 +59,16 @@ export const assistantRateLimiter = rateLimit({
     });
   },
 });
+
+export const nudgeRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => `nudge:${ipKeyGenerator(req.ip || '127.0.0.1')}`,
+  handler: (_req, res) => {
+    res.status(429).json({
+      error: 'Companion nudge cooldown active.',
+    });
+  },
+});

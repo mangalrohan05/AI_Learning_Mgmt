@@ -363,10 +363,41 @@ async function main() {
       });
       assert.equal(tooLongRes.status, 400);
 
+      const badNudgeMood = await fetch(`${baseUrl}/api/assistant/nudge`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mood: 'unknown_mood' }),
+      });
+      assert.equal(badNudgeMood.status, 400);
+
+      const { nudgeModel } = await import('../src/lib/ai');
+      const origInvoke = nudgeModel.invoke.bind(nudgeModel);
+      (nudgeModel as any).invoke = async () => ({
+        content: '"Is today playday or studyday, Rohan?"',
+      });
+      try {
+        const nudgeRes = await fetch(`${baseUrl}/api/assistant/nudge`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userName: 'Rohan',
+            pageContext: 'dashboard',
+            mood: 'teasy',
+          }),
+        });
+        assert.equal(nudgeRes.status, 200);
+        const nudgeJson = (await nudgeRes.json()) as { comment: string; mood: string };
+        assert.equal(nudgeJson.comment, 'Is today playday or studyday, Rohan?');
+        assert.equal(nudgeJson.mood, 'teasy');
+      } finally {
+        (nudgeModel as any).invoke = origInvoke;
+      }
+
       const docsJson = (await (await fetch(`${baseUrl}/api/docs.json`)).json()) as {
         paths: Record<string, unknown>;
       };
       assert.ok('/api/assistant/chat' in docsJson.paths);
+      assert.ok('/api/assistant/nudge' in docsJson.paths);
     });
   } finally {
     (prisma.user as any).findUnique = origUserFindUnique;

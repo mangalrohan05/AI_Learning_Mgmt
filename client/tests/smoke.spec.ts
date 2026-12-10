@@ -105,9 +105,22 @@ test.describe('AI LMS Smoke E2E', () => {
     expect(cleared).toBeNull();
   });
 
-  test('floating mascot greets with HI on first visit, tracks cursor, and runs project chat', async ({
+  test('floating mascot greets with HI on first visit, tracks cursor, runs project chat, and toggles Study Mode', async ({
     page,
   }) => {
+    let nudgeCalls = 0;
+    await page.route('**/api/assistant/nudge', async (route) => {
+      nudgeCalls += 1;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          comment: 'Is today playday or studyday, Scholar?',
+          mood: 'teasy',
+        }),
+      });
+    });
+
     await page.route('**/api/assistant/chat', async (route) => {
       await route.fulfill({
         status: 200,
@@ -120,10 +133,11 @@ test.describe('AI LMS Smoke E2E', () => {
 
     await page.goto('/');
 
-    // 1st visit greeting wave + launcher
-    await expect(page.getByText('Hi!', { exact: true })).toBeVisible();
+    // 1st visit greeting wave + launcher personalized for guest/visitor ("Hi Scholar!")
+    await expect(page.getByText('Hi Scholar!', { exact: true })).toBeVisible();
     const launcher = page.getByRole('button', { name: 'Open project assistant chat' });
     await expect(launcher).toBeVisible();
+    await expect(launcher).toHaveAttribute('data-study-mode', 'off');
 
     const greetedFlag = await page.evaluate(() =>
       window.localStorage.getItem('ai_lms_mascot_greeted')
@@ -136,6 +150,7 @@ test.describe('AI LMS Smoke E2E', () => {
 
     const dialog = page.getByRole('region', { name: 'AI LMS Project Chatbox' });
     await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Hi Scholar!')).toBeVisible();
 
     await dialog
       .getByPlaceholder('Ask about using AI LMS or your courses...')
@@ -146,10 +161,27 @@ test.describe('AI LMS Smoke E2E', () => {
       dialog.getByText('In AI LMS, open the Learn tab to follow step-by-step lessons.')
     ).toBeVisible();
 
-    // Repeat visit should not replay the 1st-visit HI bubble
+    // Enable Study Mode disables random mascot animations & spontaneous nudges and persists
+    await dialog.getByRole('button', { name: 'Enable Study Mode' }).click();
+    await expect(
+      dialog.getByText(/Focus lock — random animations & nudges paused/i)
+    ).toBeVisible();
+    const savedStudyMode = await page.evaluate(() =>
+      window.localStorage.getItem('ai_lms_study_mode')
+    );
+    expect(savedStudyMode).toBe('1');
+
+    await dialog.getByRole('button', { name: 'Close chatbox' }).click();
+    await expect(launcher).toHaveAttribute('data-study-mode', 'on');
+    await expect(launcher).toHaveAttribute('data-mascot-anim', 'idle');
+
+    // Repeat visit keeps Study Mode active, prevents nudges, and does not replay 1st-visit wave
+    const nudgesBeforeReload = nudgeCalls;
     await page.reload();
     await expect(launcher).toBeVisible();
+    await expect(launcher).toHaveAttribute('data-study-mode', 'on');
     await page.waitForTimeout(500);
-    await expect(page.getByText('Hi!', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('Hi Scholar!', { exact: true })).toHaveCount(0);
+    expect(nudgeCalls).toBe(nudgesBeforeReload);
   });
 });

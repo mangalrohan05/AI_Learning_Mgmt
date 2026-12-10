@@ -338,6 +338,24 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
+  getAssistantNudge: (data: {
+    userName?: string;
+    courseTitle?: string;
+    pageContext?: 'landing' | 'dashboard' | 'courses' | 'explore' | 'course' | 'auth';
+    recentComments?: string[];
+    mood?:
+      | 'teasy'
+      | 'encouraging'
+      | 'playful_coach'
+      | 'curious'
+      | 'witty_focus'
+      | 'celebratory';
+  }) =>
+    apiClient<{ comment: string; mood: string }>('/api/assistant/nudge', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
   // Courses
   getCourses: (token: string) => apiClient<Course[]>('/api/courses', { token }),
 

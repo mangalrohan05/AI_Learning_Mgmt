@@ -24,6 +24,14 @@ export const longOutputModel = new ChatGoogleGenerativeAI({
   maxRetries: 1,
 });
 
+export const nudgeModel = new ChatGoogleGenerativeAI({
+  model: GEMINI_CHAT_MODEL,
+  apiKey: env.GEMINI_API_KEY,
+  temperature: 1.0,
+  maxOutputTokens: 100,
+  maxRetries: 0,
+});
+
 export const embeddingsModel = new GoogleGenerativeAIEmbeddings({
   model: GEMINI_EMBEDDING_MODEL,
   apiKey: env.GEMINI_API_KEY,
