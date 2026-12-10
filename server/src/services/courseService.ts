@@ -83,10 +83,14 @@ export class CourseService {
   }
 
   /**
-   * List PUBLIC courses the user neither owns nor is enrolled in (Explore),
-   * with optional server-side search and pagination.
+   * List PUBLIC courses for Explore (including courses the user owns or joined,
+   * with `isOwner` / `isEnrolled` flags, or restricted via `availableOnly`).
    */
-  public async listExploreCourses(userId: string, query?: ParsedListQuery) {
+  public async listExploreCourses(
+    userId: string,
+    query?: ParsedListQuery,
+    options?: { availableOnly?: boolean }
+  ) {
     const searchFilter: Prisma.CourseWhereInput | undefined = query?.search
       ? {
           OR: [
@@ -99,14 +103,15 @@ export class CourseService {
 
     const where: Prisma.CourseWhereInput = {
       AND: [
-        { ownerId: { not: userId } },
-        { enrollments: { none: { userId } } },
         { visibility: CourseVisibility.PUBLIC },
+        ...(options?.availableOnly
+          ? [{ ownerId: { not: userId } }, { enrollments: { none: { userId } } }]
+          : []),
         ...(searchFilter ? [searchFilter] : []),
       ],
     };
 
-    const [items, total] = await Promise.all([
+    const [courses, total] = await Promise.all([
       prisma.course.findMany({
         where,
         select: {
@@ -114,10 +119,15 @@ export class CourseService {
           title: true,
           description: true,
           visibility: true,
+          ownerId: true,
           owner: {
             select: {
               name: true,
             },
+          },
+          enrollments: {
+            where: { userId },
+            select: { id: true },
           },
         },
         orderBy: { createdAt: 'desc' },
@@ -126,11 +136,21 @@ export class CourseService {
       prisma.course.count({ where }),
     ]);
 
+    const items = courses.map((c) => ({
+      id: c.id,
+      title: c.title,
+      description: c.description,
+      visibility: c.visibility,
+      owner: c.owner,
+      isOwner: c.ownerId === userId,
+      isEnrolled: c.enrollments.length > 0,
+    }));
+
     return { items, total };
   }
 
-  public async getExploreCourses(userId: string) {
-    const { items } = await this.listExploreCourses(userId);
+  public async getExploreCourses(userId: string, options?: { availableOnly?: boolean }) {
+    const { items } = await this.listExploreCourses(userId, undefined, options);
     return items;
   }
 

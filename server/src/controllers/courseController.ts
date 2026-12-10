@@ -16,7 +16,12 @@ export class CourseController {
   public async getExploreCourses(req: Request, res: Response, next: NextFunction) {
     try {
       const query = parseListQuery(req.query as Record<string, unknown>);
-      const { items, total } = await courseService.listExploreCourses(req.user!.id, query);
+      const availableOnly = req.query.availableOnly === 'true';
+      const { items, total } = await courseService.listExploreCourses(
+        req.user!.id,
+        query,
+        { availableOnly }
+      );
       sendListResponse(res, query, items, total);
     } catch (error) {
       next(error);

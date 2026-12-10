@@ -67,8 +67,9 @@ export default function ExploreCoursesPage() {
       await api.enrollCourse(token, course.id);
       toast.success(`Enrolled in ${course.title}`);
 
-      setCourses((prev) => prev.filter((c) => c.id !== course.id));
-      setTotal((prev) => Math.max(0, prev - 1));
+      setCourses((prev) =>
+        prev.map((c) => (c.id === course.id ? { ...c, isEnrolled: true } : c))
+      );
     } catch (err: any) {
       toast.error(err.message || 'Failed to enroll');
     } finally {
@@ -165,9 +166,9 @@ export default function ExploreCoursesPage() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary mb-4">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <h3 className="text-base font-semibold">Nothing new to join</h3>
+            <h3 className="text-base font-semibold">No public courses yet</h3>
             <p className="text-sm text-muted-foreground max-w-sm mt-1 mb-6">
-              You already own or are enrolled in every available public course.
+              Create a public course or switch an existing course to Public to list it here.
             </p>
             <Button asChild>
               <Link href="/dashboard/courses">Go to My Courses</Link>
@@ -187,7 +188,11 @@ export default function ExploreCoursesPage() {
                   <CardHeader>
                     <div className="flex justify-between items-start gap-2">
                       <Badge variant="outline" className="text-xs">
-                        Public Course
+                        {course.isOwner
+                          ? 'Your Course'
+                          : course.isEnrolled
+                            ? 'Enrolled'
+                            : 'Public Course'}
                       </Badge>
                     </div>
                     <CardTitle className="text-lg line-clamp-1 mt-2">
@@ -206,20 +211,26 @@ export default function ExploreCoursesPage() {
                   </CardContent>
 
                   <CardFooter className="pt-2 border-t border-border/50">
-                    <Button
-                      className="w-full gap-2"
-                      disabled={isEnrolling}
-                      onClick={() => handleEnroll(course)}
-                    >
-                      {isEnrolling ? (
-                        <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          Enrolling...
-                        </>
-                      ) : (
-                        'Enroll in Course'
-                      )}
-                    </Button>
+                    {course.isOwner || course.isEnrolled ? (
+                      <Button variant="outline" className="w-full" asChild>
+                        <Link href={`/dashboard/courses/${course.id}`}>Open Course</Link>
+                      </Button>
+                    ) : (
+                      <Button
+                        className="w-full gap-2"
+                        disabled={isEnrolling}
+                        onClick={() => handleEnroll(course)}
+                      >
+                        {isEnrolling ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            Enrolling...
+                          </>
+                        ) : (
+                          'Enroll in Course'
+                        )}
+                      </Button>
+                    )}
                   </CardFooter>
                 </Card>
               );

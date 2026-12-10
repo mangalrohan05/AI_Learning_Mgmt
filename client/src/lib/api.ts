@@ -255,6 +255,8 @@ export interface ExploreCourse {
   title: string;
   description: string | null;
   visibility?: CourseVisibility;
+  isOwner?: boolean;
+  isEnrolled?: boolean;
   owner: {
     name: string;
   };

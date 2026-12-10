@@ -220,17 +220,28 @@ async function runTests() {
       assert(false, 'Storage delete does not throw on missing files', err.message);
     }
 
-    // ── TEST 12: Explore Courses (neither owned nor enrolled) ─────
+    // ── TEST 12: Explore Courses (all PUBLIC courses + availableOnly filter)
     try {
       const exploreForCharlie = await courseService.getExploreCourses(charlie.id);
       assert(
-        exploreForCharlie.length >= 2,
-        'Explore courses returns available un-enrolled courses for Charlie'
+        exploreForCharlie.length >= 2 &&
+          exploreForCharlie.some((c) => c.id === 'seed_course_ml_01' && !c.isOwner && !c.isEnrolled),
+        'Explore courses returns public courses for non-members'
       );
+
+      const exploreForAlice = await courseService.getExploreCourses(alice.id);
       const exploreForBob = await courseService.getExploreCourses(bob.id);
+      const exploreAvailableBob = await courseService.getExploreCourses(bob.id, {
+        availableOnly: true,
+      });
+
       assert(
-        exploreForBob.every(c => c.id !== 'seed_course_ml_01' && c.id !== 'seed_course_ds_01'),
-        'Explore courses filters out courses Bob is already enrolled in'
+        exploreForAlice.some((c) => c.id === 'seed_course_ml_01' && c.isOwner) &&
+          exploreForBob.some((c) => c.id === 'seed_course_ml_01' && c.isEnrolled && !c.isOwner) &&
+          exploreAvailableBob.every(
+            (c) => c.id !== 'seed_course_ml_01' && c.id !== 'seed_course_ds_01'
+          ),
+        'Explore includes public courses for owner/enrolled users with role flags and supports availableOnly'
       );
     } catch (err: any) {
       assert(false, 'Explore courses query failed', err.message);
