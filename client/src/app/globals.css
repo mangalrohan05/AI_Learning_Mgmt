@@ -2,68 +2,69 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Forest Atelier Design Tokens ────────────────────────────── */
+/* ── Forest Atelier Design Tokens (Zero Green Fog Dark + Crisp Ivory Light) ── */
 @layer base {
   :root {
-    --background: 40 33% 97%;
-    --foreground: 158 28% 12%;
+    --background: 40 24% 96.5%;
+    --foreground: 220 20% 12%;
 
-    --card: 42 40% 99%;
-    --card-foreground: 158 28% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 12%;
 
-    --popover: 42 40% 99%;
-    --popover-foreground: 158 28% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 12%;
 
-    --primary: 162 64% 24%;
-    --primary-foreground: 40 33% 98%;
+    --primary: 160 65% 27%;
+    --primary-foreground: 0 0% 99%;
 
-    --secondary: 40 22% 92%;
-    --secondary-foreground: 158 24% 16%;
+    --secondary: 38 16% 92%;
+    --secondary-foreground: 220 18% 16%;
 
-    --muted: 40 20% 93%;
-    --muted-foreground: 155 12% 40%;
+    --muted: 38 14% 92%;
+    --muted-foreground: 218 11% 42%;
 
-    --accent: 42 42% 91%;
-    --accent-foreground: 162 64% 20%;
+    --accent: 42 40% 91%;
+    --accent-foreground: 160 65% 22%;
 
     --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 40 18% 86%;
-    --input: 40 18% 85%;
-    --ring: 162 64% 24%;
+    --border: 36 14% 87%;
+    --input: 36 14% 85%;
+    --ring: 160 65% 27%;
 
     --radius: 0.625rem;
   }
 
   .dark {
-    --background: 156 28% 6%;
-    --foreground: 42 20% 94%;
+    /* Neutral deep obsidian-slate surfaces so NO green fog sits over the screen */
+    --background: 222 15% 7%;
+    --foreground: 40 15% 95%;
 
-    --card: 156 24% 9%;
-    --card-foreground: 42 20% 94%;
+    --card: 222 14% 10.5%;
+    --card-foreground: 40 15% 95%;
 
-    --popover: 156 24% 9%;
-    --popover-foreground: 42 20% 94%;
+    --popover: 222 14% 11%;
+    --popover-foreground: 40 15% 95%;
 
-    --primary: 158 64% 48%;
-    --primary-foreground: 158 45% 8%;
+    --primary: 158 68% 46%;
+    --primary-foreground: 222 25% 8%;
 
-    --secondary: 156 18% 14%;
-    --secondary-foreground: 42 20% 94%;
+    --secondary: 222 12% 15%;
+    --secondary-foreground: 40 15% 94%;
 
-    --muted: 156 18% 14%;
-    --muted-foreground: 152 14% 64%;
+    --muted: 222 12% 14.5%;
+    --muted-foreground: 218 11% 64%;
 
-    --accent: 156 20% 16%;
-    --accent-foreground: 158 64% 72%;
+    --accent: 222 13% 17%;
+    --accent-foreground: 158 68% 66%;
 
-    --destructive: 0 64% 48%;
+    --destructive: 0 68% 52%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 156 18% 17%;
-    --input: 156 18% 19%;
-    --ring: 158 64% 48%;
+    --border: 222 11% 19%;
+    --input: 222 11% 21%;
+    --ring: 158 68% 46%;
   }
 }
 
@@ -77,7 +78,7 @@
   }
 }
 
-/* ── Restrained Motion & Atmospheric Surfaces ────────────────── */
+/* ── Layered Backgrounds & Motion Utilities ──────────────────── */
 @keyframes atelier-fade-up {
   from {
     opacity: 0;
@@ -165,12 +166,28 @@
     animation: eye-bubble 2.4s ease-in-out infinite;
   }
 
-  .atelier-aura {
+  /* Crisp subtle dot canvas background (adapts smoothly to light & neutral dark modes) */
+  .bg-dot-pattern {
     background-image: radial-gradient(
-      ellipse 70% 45% at 50% 0%,
-      hsl(var(--primary) / 0.1),
-      transparent 70%
+      hsl(var(--foreground) / 0.085) 1px,
+      transparent 1px
     );
+    background-size: 22px 22px;
+  }
+
+  /* Fine architectural line grid background */
+  .bg-grid-pattern {
+    background-image:
+      linear-gradient(to right, hsl(var(--foreground) / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--foreground) / 0.04) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  /* Clean directional dual-tone sheen (subtle emerald + warm gold without fog) */
+  .atelier-aura {
+    background-image:
+      radial-gradient(ellipse 55% 40% at 15% 0%, hsl(var(--primary) / 0.08), transparent 65%),
+      radial-gradient(ellipse 45% 35% at 85% 5%, hsl(38 90% 50% / 0.06), transparent 65%);
   }
 }
 

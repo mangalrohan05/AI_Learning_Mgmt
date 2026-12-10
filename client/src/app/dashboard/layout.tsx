@@ -67,7 +67,7 @@ export default function DashboardLayout({
       {/* Main Content Area */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Header */}
-        <header className="flex h-16 items-center justify-between border-b border-border bg-card/40 px-6 backdrop-blur-sm">
+        <header className="flex h-16 items-center justify-between border-b border-border bg-card/85 px-6 backdrop-blur-md">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
@@ -126,8 +126,8 @@ export default function DashboardLayout({
         {/* Global Cold-Start Wake Notice */}
         <BackendWakeBanner />
 
-        {/* Page Content */}
-        <main className="flex-1 overflow-y-auto p-6 md:p-8">{children}</main>
+        {/* Page Content with Crisp Dot-Grid Surface */}
+        <main className="flex-1 overflow-y-auto p-6 md:p-8 bg-dot-pattern">{children}</main>
       </div>
     </div>
   );

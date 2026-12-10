@@ -1,10 +1,18 @@
 import { SignIn } from '@clerk/nextjs';
 import { Suspense } from 'react';
+import Link from 'next/link';
+import { GraduationCap } from 'lucide-react';
 import { GuestLoginButton } from '@/components/auth/guest-login-button';
 
 export default function SignInPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background bg-dot-pattern atelier-aura p-4">
+      <Link href="/" className="flex items-center gap-2 font-bold text-base">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+          <GraduationCap className="h-4 w-4" />
+        </span>
+        <span>AI LMS</span>
+      </Link>
       <Suspense fallback={<div className="text-muted-foreground text-sm">Loading sign in...</div>}>
         <SignIn />
       </Suspense>
@@ -19,7 +27,7 @@ export default function SignInPage() {
           size="default"
           label="Continue as Guest (stored in browser)"
           resumeLabel="Resume Guest Session"
-          className="w-full gap-2"
+          className="w-full gap-2 bg-card/90"
         />
       </div>
     </main>

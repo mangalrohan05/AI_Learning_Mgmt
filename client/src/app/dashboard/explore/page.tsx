@@ -183,8 +183,9 @@ export default function ExploreCoursesPage() {
               return (
                 <Card
                   key={course.id}
-                  className="flex flex-col justify-between border-border hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md"
+                  className="overflow-hidden flex flex-col justify-between border-border bg-card/95 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md"
                 >
+                  <div className="h-1 w-full bg-gradient-to-r from-primary/80 via-emerald-500/60 to-amber-500/60" />
                   <CardHeader>
                     <div className="flex justify-between items-start gap-2">
                       <Badge variant="outline" className="text-xs">

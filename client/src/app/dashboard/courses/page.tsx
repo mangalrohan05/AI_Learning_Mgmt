@@ -427,7 +427,14 @@ export default function CoursesPage() {
 
 function CourseCard({ course, isOwner }: { course: Course; isOwner: boolean }) {
   return (
-    <Card className="flex flex-col justify-between border-border hover:border-primary/50 transition-all hover:shadow-md">
+    <Card className="overflow-hidden flex flex-col justify-between border-border bg-card/95 hover:border-primary/50 hover:-translate-y-0.5 hover:shadow-md">
+      <div
+        className={`h-1 w-full ${
+          isOwner
+            ? 'bg-gradient-to-r from-primary to-emerald-400'
+            : 'bg-gradient-to-r from-amber-500/80 to-primary/70'
+        }`}
+      />
       <CardHeader>
         <div className="flex justify-between items-start gap-2">
           <div className="flex items-center gap-1.5 flex-wrap">

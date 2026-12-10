@@ -88,22 +88,26 @@ export default function DashboardOverviewPage() {
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto animate-fade-up">
-      {/* Welcome Banner */}
-      <div className="rounded-2xl border border-border bg-gradient-to-r from-card via-card/80 to-primary/10 p-6 md:p-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
+      {/* Welcome Banner with Textured Grid Background */}
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card/95 atelier-aura p-6 md:p-8 shadow-sm">
+        <div className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-60" />
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <Badge variant="outline" className="text-[10px] font-semibold uppercase tracking-wider">
+              Study Overview
+            </Badge>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
               Welcome back, {user?.firstName || 'there'}
             </h1>
             <p className="text-sm md:text-base text-muted-foreground">
-              Your courses, recent quiz scores, and progress at a glance.
+              Your courses, recent quiz scores, and learning momentum at a glance.
             </p>
           </div>
-          <div className="flex gap-3 shrink-0">
+          <div className="flex flex-wrap gap-3 shrink-0">
             <Button asChild>
               <Link href="/dashboard/courses">My Courses</Link>
             </Button>
-            <Button variant="outline" asChild>
+            <Button variant="outline" className="bg-background/80" asChild>
               <Link href="/dashboard/explore">Browse Courses</Link>
             </Button>
           </div>
@@ -112,48 +116,54 @@ export default function DashboardOverviewPage() {
 
       {/* Overview Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <Card>
+        <Card className="bg-card/95 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-xs font-medium">Courses</CardTitle>
-            <GraduationCap className="h-4 w-4 text-primary" />
+            <CardTitle className="text-xs font-medium text-muted-foreground">Courses</CardTitle>
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <GraduationCap className="h-4 w-4" />
+            </span>
           </CardHeader>
           <CardContent>
             {loading ? (
               <Skeleton className="h-8 w-12" />
             ) : (
-              <div className="text-2xl font-bold">{progress?.counts.courses ?? 0}</div>
+              <div className="text-2xl font-bold tabular-nums">{progress?.counts.courses ?? 0}</div>
             )}
-            <p className="text-[11px] text-muted-foreground mt-1">Owned & enrolled</p>
+            <p className="text-[11px] text-muted-foreground mt-1">Owned &amp; enrolled</p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-card/95 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-xs font-medium">Materials</CardTitle>
-            <FileText className="h-4 w-4 text-primary" />
+            <CardTitle className="text-xs font-medium text-muted-foreground">Materials</CardTitle>
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <FileText className="h-4 w-4" />
+            </span>
           </CardHeader>
           <CardContent>
             {loading ? (
               <Skeleton className="h-8 w-12" />
             ) : (
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tabular-nums">
                 {progress?.counts.materialsUploaded ?? 0}
               </div>
             )}
-            <p className="text-[11px] text-muted-foreground mt-1">Files & recordings</p>
+            <p className="text-[11px] text-muted-foreground mt-1">Files &amp; recordings</p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-card/95 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-xs font-medium">Quizzes Taken</CardTitle>
-            <HelpCircle className="h-4 w-4 text-primary" />
+            <CardTitle className="text-xs font-medium text-muted-foreground">Quizzes Taken</CardTitle>
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <HelpCircle className="h-4 w-4" />
+            </span>
           </CardHeader>
           <CardContent>
             {loading ? (
               <Skeleton className="h-8 w-12" />
             ) : (
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tabular-nums">
                 {progress?.counts.quizzesAttempted ?? 0}
               </div>
             )}
@@ -161,16 +171,18 @@ export default function DashboardOverviewPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-card/95 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-xs font-medium">Assignments</CardTitle>
-            <CheckCircle2 className="h-4 w-4 text-primary" />
+            <CardTitle className="text-xs font-medium text-muted-foreground">Assignments</CardTitle>
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <CheckCircle2 className="h-4 w-4" />
+            </span>
           </CardHeader>
           <CardContent>
             {loading ? (
               <Skeleton className="h-8 w-12" />
             ) : (
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tabular-nums">
                 {progress?.counts.assignmentsEvaluated ?? 0}
               </div>
             )}
@@ -178,16 +190,18 @@ export default function DashboardOverviewPage() {
           </CardContent>
         </Card>
 
-        <Card className="col-span-2 lg:col-span-1">
+        <Card className="col-span-2 lg:col-span-1 bg-card/95 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-xs font-medium">Average Score</CardTitle>
-            <Award className="h-4 w-4 text-primary" />
+            <CardTitle className="text-xs font-medium text-muted-foreground">Average Score</CardTitle>
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <Award className="h-4 w-4" />
+            </span>
           </CardHeader>
           <CardContent>
             {loading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tabular-nums">
                 {progress?.averageQuizScore ?? 0}%
               </div>
             )}
@@ -262,12 +276,19 @@ export default function DashboardOverviewPage() {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div className="h-64 flex flex-col items-center justify-center border border-dashed border-border rounded-xl text-center p-6">
-                <TrendingUp className="h-8 w-8 text-muted-foreground mb-2" />
-                <p className="text-sm font-semibold">No quiz attempts yet</p>
-                <p className="text-xs text-muted-foreground max-w-xs mt-1">
-                  Take a quiz in any course to see your scores here.
-                </p>
+              <div className="h-64 flex flex-col items-center justify-center border border-dashed border-border rounded-xl bg-grid-pattern text-center p-6 space-y-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <TrendingUp className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">No quiz attempts yet</p>
+                  <p className="text-xs text-muted-foreground max-w-xs mt-1">
+                    Open a course workspace and generate a practice quiz to track score trends.
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/dashboard/courses">Open Courses</Link>
+                </Button>
               </div>
             )}
           </div>
@@ -330,12 +351,19 @@ export default function DashboardOverviewPage() {
                 ))}
               </div>
             ) : (
-              <div className="h-64 flex flex-col items-center justify-center border border-dashed border-border rounded-xl text-center p-6">
-                <BookOpen className="h-8 w-8 text-muted-foreground mb-2" />
-                <p className="text-sm font-semibold">No courses yet</p>
-                <p className="text-xs text-muted-foreground max-w-xs mt-1">
-                  Create a course or join one from Explore to track your progress.
-                </p>
+              <div className="h-64 flex flex-col items-center justify-center border border-dashed border-border rounded-xl bg-grid-pattern text-center p-6 space-y-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                  <BookOpen className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">No courses yet</p>
+                  <p className="text-xs text-muted-foreground max-w-xs mt-1">
+                    Create a course or join public courses from Explore to track progress.
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/dashboard/explore">Explore Courses</Link>
+                </Button>
               </div>
             )}
           </div>

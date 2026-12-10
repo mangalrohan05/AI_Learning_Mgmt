@@ -426,8 +426,9 @@ export default function CourseDetailPage({
       </div>
 
       {/* Course Banner & Actions */}
-      <div className="rounded-2xl border border-border bg-gradient-to-r from-card via-card/80 to-primary/5 p-6 md:p-8">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card/95 atelier-aura p-6 md:p-8 shadow-sm">
+        <div className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-50" />
+        <div className="relative flex flex-col md:flex-row md:items-start justify-between gap-6">
           <div className="space-y-3 max-w-3xl">
             <div className="flex items-center gap-2 flex-wrap">
               <Badge variant={isOwner ? 'default' : 'secondary'}>
