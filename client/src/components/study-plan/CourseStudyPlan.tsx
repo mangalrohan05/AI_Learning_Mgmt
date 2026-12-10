@@ -14,6 +14,7 @@ import {
   resolveNodePhase,
   StudyPlanFlowchart,
 } from '@/components/study-plan/StudyPlanFlowchart';
+import { StudyPlanRoadway } from '@/components/study-plan/StudyPlanRoadway';
 import {
   CalendarCheck,
   CheckCircle2,
@@ -515,6 +516,12 @@ export function CourseStudyPlan({
 
       {studyPlan && !showForm && telemetry && (
         <div className="space-y-6">
+          {/* Diagrammatic Zigzag Study Roadway Add-on (Top Visual) */}
+          <StudyPlanRoadway
+            schedule={studyPlan.plan.weeklySchedule}
+            onToggleTask={handleToggleTask}
+          />
+
           {/* Strategy Summary & Live Progress Dashboard */}
           <Card className="relative overflow-hidden border-border bg-card/75 backdrop-blur-sm p-5 sm:p-6 space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">

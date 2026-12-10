@@ -356,6 +356,17 @@ test.describe('AI LMS Smoke E2E', () => {
 
     await expect(page.getByText('Extended Mastery')).toBeVisible();
     await expect(page.getByRole('button', { name: /2-Week Focused Sprint \(14d\)/i })).toBeVisible();
+
+    // Zigzag Study Roadway addon sits atop the page, shows walker on Stage 0, and pops enlarged details on hover
+    const roadway = page.getByLabel('Zigzag study roadway journey');
+    await expect(roadway).toBeVisible();
+    const walker = page.locator('[data-roadway-walker="true"]');
+    await expect(walker).toHaveAttribute('data-walker-stage', '0');
+
+    await page.locator('[data-roadway-stop="1"]').hover();
+    await expect(page.getByRole('dialog', { name: 'Milestone details: Week 2' })).toBeVisible();
+    await page.mouse.move(10, 10);
+
     const flowchart = page.getByLabel('Real-time study plan flowchart');
     await expect(flowchart).toBeVisible();
 
@@ -368,10 +379,11 @@ test.describe('AI LMS Smoke E2E', () => {
     await page.getByLabel('Summarize substitution pathways').first().click();
     await expect(node1).toHaveAttribute('data-flow-status', 'in_progress');
 
-    // Complete second task -> node_1 completes and node_2 activates as active_next
+    // Complete second task -> node_1 completes, node_2 activates, and roadway walker advances to Stage 1
     await page.getByLabel('Complete practice reactions').first().click();
     await expect(node1).toHaveAttribute('data-flow-status', 'completed');
     await expect(node2).toHaveAttribute('data-flow-status', 'active_next');
+    await expect(walker).toHaveAttribute('data-walker-stage', '1');
 
     // Switch span pill cleanly to 2-Week Sprint
     await page.getByRole('button', { name: /2-Week Focused Sprint \(14d\)/i }).click();
