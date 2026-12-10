@@ -2,18 +2,19 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { api, Course, Material } from '@/lib/api';
+import { api } from '@/lib/api';
 import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import { useActiveCourse } from '@/components/chat/active-course-context';
-import { CourseChat } from '@/components/chat/CourseChat';
 import { Markdown } from '@/components/ui/markdown';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
   ArrowUpRight,
   BookOpenCheck,
+  FileText,
   Flame,
   Loader2,
+  RotateCcw,
   Send,
   Sparkles,
   VolumeX,
@@ -47,7 +48,7 @@ const ANIM_CLASS_MAP: Record<MascotAnimation, string> = {
 
 const PROJECT_STARTERS = [
   'How do step-by-step lessons work?',
-  'What files and audio formats can I upload?',
+  'How does the Study Planner schedule revision and mocks?',
   'What does Study Mode do in this chat?',
 ];
 
@@ -55,6 +56,7 @@ interface HelperMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  sources?: { materialName: string; snippet: string }[];
 }
 
 interface CompanionBubble {
@@ -160,17 +162,11 @@ export function FloatingChatWidget() {
   const lastAnimRef = useRef<MascotAnimation | null>(null);
   const recentCommentsRef = useRef<string[]>([]);
 
-  // Project-scoped helper chat state
+  // Unified application-wide chat state
   const [helperMessages, setHelperMessages] = useState<HelperMessage[]>([]);
   const [helperInput, setHelperInput] = useState('');
   const [helperLoading, setHelperLoading] = useState(false);
   const helperEndRef = useRef<HTMLDivElement | null>(null);
-
-  // Optional course picker when opening the widget outside a course page
-  const [userCourses, setUserCourses] = useState<Course[]>([]);
-  const [pickedCourseId, setPickedCourseId] = useState<string>('');
-  const [pickedMaterials, setPickedMaterials] = useState<Material[]>([]);
-  const [loadingPickedCourse, setLoadingPickedCourse] = useState(false);
 
   const greetingName = useMemo(() => {
     const rawFirst =
@@ -231,7 +227,6 @@ export function FloatingChatWidget() {
     }
   }, [isLoaded]);
 
-  // Trigger a single kinetic mascot beat safely
   const triggerMascotBurst = useCallback(
     (forced?: { anim: MascotAnimation; eye: EyeExpression }) => {
       if (studyMode || reducedMotion) return;
@@ -245,7 +240,6 @@ export function FloatingChatWidget() {
     [studyMode, reducedMotion]
   );
 
-  // Reset active animation cleanly after its CSS duration completes
   useEffect(() => {
     if (!activeAnim) return;
     const t = window.setTimeout(() => {
@@ -255,7 +249,6 @@ export function FloatingChatWidget() {
     return () => window.clearTimeout(t);
   }, [activeAnim]);
 
-  // Toggle Study Mode (disables random animations & random AI comments immediately)
   const toggleStudyMode = useCallback(() => {
     setStudyMode((prev) => {
       const next = !prev;
@@ -306,16 +299,6 @@ export function FloatingChatWidget() {
     };
   }, [studyModeHydrated, studyMode, pageVisible, reducedMotion, triggerMascotBurst]);
 
-  const effectiveCourseId = activeCourse?.courseId || (pickedCourseId || null);
-  const effectiveMaterials = activeCourse
-    ? activeCourse.materials
-    : pickedCourseId
-      ? pickedMaterials
-      : [];
-  const effectiveCourseTitle = activeCourse
-    ? activeCourse.courseTitle
-    : userCourses.find((c) => c.id === pickedCourseId)?.title || 'Course';
-
   // 2. Automated AI Random Comments at Random Times (disabled in Study Mode)
   useEffect(() => {
     if (
@@ -347,7 +330,7 @@ export function FloatingChatWidget() {
         try {
           const res = await api.getAssistantNudge({
             userName: greetingName,
-            courseTitle: effectiveCourseId ? effectiveCourseTitle : undefined,
+            courseTitle: activeCourse?.courseTitle,
             pageContext: getPageContext(pathname, Boolean(activeCourse)),
             recentComments: recentCommentsRef.current,
           });
@@ -371,7 +354,6 @@ export function FloatingChatWidget() {
 
           scheduleNextNudge();
         } catch {
-          // Silently back off when offline, cold-starting, or rate-limited
           scheduleNextNudge(35000 + Math.random() * 15000);
         }
       }, delayMs);
@@ -391,8 +373,6 @@ export function FloatingChatWidget() {
     pageVisible,
     showGreeting,
     greetingName,
-    effectiveCourseId,
-    effectiveCourseTitle,
     pathname,
     activeCourse,
     triggerMascotBurst,
@@ -438,60 +418,11 @@ export function FloatingChatWidget() {
     };
   }, []);
 
-  // Dismiss floating greeting bubble once user opens the chat panel
   useEffect(() => {
     if (open && showGreeting) {
       setShowGreeting(false);
     }
   }, [open, showGreeting]);
-
-  // Clear temporary dashboard course picker when entering a course page
-  useEffect(() => {
-    if (activeCourse) {
-      setPickedCourseId('');
-      setPickedMaterials([]);
-    }
-  }, [activeCourse]);
-
-  // Fetch user's course list when opened outside a course while authenticated
-  useEffect(() => {
-    if (!open || activeCourse || !isAuthenticated) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const token = await getToken();
-        if (!token) return;
-        const list = await api.getCourses(token);
-        if (!cancelled) setUserCourses(list);
-      } catch {
-        // Non-fatal; project guide remains active
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [open, activeCourse, isAuthenticated, getToken]);
-
-  async function handlePickCourse(nextCourseId: string) {
-    setPickedCourseId(nextCourseId);
-    if (!nextCourseId) {
-      setPickedMaterials([]);
-      return;
-    }
-    setLoadingPickedCourse(true);
-    try {
-      const token = await getToken();
-      if (!token) return;
-      const mats = await api.getMaterials(token, nextCourseId);
-      setPickedMaterials(mats);
-    } catch {
-      toast.error('Could not load materials for that course');
-      setPickedCourseId('');
-      setPickedMaterials([]);
-    } finally {
-      setLoadingPickedCourse(false);
-    }
-  }
 
   useEffect(() => {
     if (helperMessages.length > 0) {
@@ -522,16 +453,24 @@ export function FloatingChatWidget() {
     setHelperLoading(true);
 
     try {
-      const res = await api.askProjectAssistant({
-        question: trimmed,
-        history: historyPayload.length > 0 ? historyPayload : undefined,
-      });
+      const token = isAuthenticated ? await getToken().catch(() => null) : null;
+      const res = await api.askProjectAssistant(
+        {
+          question: trimmed,
+          courseId: activeCourse?.courseId,
+          courseTitle: activeCourse?.courseTitle,
+          pageContext: getPageContext(pathname, Boolean(activeCourse)),
+          history: historyPayload.length > 0 ? historyPayload : undefined,
+        },
+        token
+      );
       setHelperMessages((prev) => [
         ...prev,
         {
           id: `h_a_${Date.now()}`,
           role: 'assistant',
           content: res.answer,
+          sources: res.sources,
         },
       ]);
     } catch (err: unknown) {
@@ -552,7 +491,7 @@ export function FloatingChatWidget() {
 
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 pointer-events-none">
-      {/* Dashing Floating Chatbox Panel */}
+      {/* Unified Single-Scope Dashing Chatbox Panel (No Dropdowns) */}
       {open && (
         <section
           aria-label="AI LMS Project Chatbox"
@@ -563,7 +502,6 @@ export function FloatingChatWidget() {
 
           {/* Dashing Layered Header */}
           <div className="relative flex items-center justify-between gap-2 px-4 py-3.5 bg-gradient-to-br from-[#0e3528] via-[#102922] to-[#111822] text-white overflow-hidden">
-            {/* Subtle Header Ambient Glow */}
             <div
               className="pointer-events-none absolute -top-10 -right-6 h-28 w-28 rounded-full bg-emerald-400/20 blur-2xl"
               aria-hidden="true"
@@ -592,14 +530,14 @@ export function FloatingChatWidget() {
 
               <div className="min-w-0">
                 <p className="text-[13px] font-bold tracking-tight leading-tight truncate text-white">
-                  {effectiveCourseId ? effectiveCourseTitle : 'Study Companion'}
+                  AI LMS Companion
                 </p>
                 <p className="text-[11px] text-emerald-100/80 truncate mt-0.5">
                   {studyMode
                     ? `Study Mode • Focus locked for ${greetingName}`
-                    : effectiveCourseId
-                      ? `Course notes & Q&A • ${greetingName}`
-                      : `Hi ${greetingName} • Coursework guide`}
+                    : activeCourse
+                      ? `${activeCourse.courseTitle} & Workspace Help`
+                      : `Hi ${greetingName} • Everything in AI LMS`}
                 </p>
               </div>
             </div>
@@ -642,8 +580,8 @@ export function FloatingChatWidget() {
             </div>
           </div>
 
-          {/* Slim Mode / Whisper & Course Picker Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-border/70 bg-muted/40 text-[11px]">
+          {/* Slim Mode / Whisper Strip */}
+          <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-border/70 bg-muted/40 text-[11px]">
             <div className="flex items-center gap-1.5 min-w-0 flex-1">
               {studyMode ? (
                 <>
@@ -663,160 +601,158 @@ export function FloatingChatWidget() {
                 <>
                   <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                   <span className="text-muted-foreground truncate">
-                    Playful companion active
+                    Unified assistant ready across courses &amp; tools
                   </span>
                 </>
               )}
             </div>
 
-            {!activeCourse && isAuthenticated && userCourses.length > 0 && (
-              <select
-                value={pickedCourseId}
-                onChange={(e) => handlePickCourse(e.target.value)}
-                aria-label="Switch assistant course scope"
-                className="h-6 max-w-[140px] rounded-full border border-border bg-background/80 px-2.5 text-[11px] font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            {helperMessages.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setHelperMessages([])}
+                title="Clear chat messages"
+                className="inline-flex items-center gap-1 text-[10.5px] text-muted-foreground hover:text-foreground shrink-0"
               >
-                <option value="">Workspace Guide</option>
-                {userCourses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
+                <RotateCcw className="h-3 w-3" />
+                Clear
+              </button>
             )}
           </div>
 
           {/* Chat Body */}
           <div className="p-3.5 flex-1 overflow-y-auto bg-gradient-to-b from-transparent to-muted/15">
-            {loadingPickedCourse ? (
-              <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-muted-foreground">
-                <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                <span>Loading course materials...</span>
-              </div>
-            ) : effectiveCourseId ? (
-              <CourseChat
-                courseId={effectiveCourseId}
-                materials={effectiveMaterials}
-                compact
-              />
-            ) : (
-              <div className="flex flex-col gap-3">
-                <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
-                  {helperMessages.length === 0 ? (
-                    <div className="relative rounded-2xl border border-border/80 bg-background/70 p-4 space-y-3.5 text-xs shadow-sm overflow-hidden">
-                      <div
-                        className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500/60 via-teal-400/60 to-amber-400/60"
-                        aria-hidden="true"
-                      />
-                      <div className="flex items-start gap-2.5 pt-0.5">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                          <Sparkles className="h-4 w-4" />
-                        </div>
-                        <div className="space-y-1">
-                          <p className="font-semibold text-foreground text-sm leading-snug">
-                            Hi {greetingName}!
-                          </p>
-                          <p className="text-muted-foreground leading-relaxed">
-                            Ask me anything about <strong>AI LMS</strong> — courses,
-                            step-by-step lessons, uploads, quizzes, or toggling{' '}
-                            <strong>Study Mode</strong>. Open any course to search directly inside
-                            your notes.
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        {PROJECT_STARTERS.map((q) => (
-                          <button
-                            key={q}
-                            type="button"
-                            onClick={() => sendProjectQuestion(q)}
-                            className="group flex items-center justify-between gap-2 text-left rounded-xl border border-border/80 bg-card/80 px-3 py-2 text-[11px] font-medium text-foreground hover:border-primary/50 hover:bg-primary/5 transition-all"
-                          >
-                            <span>{q}</span>
-                            <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    helperMessages.map((m) => (
-                      <div
-                        key={m.id}
-                        className={`rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
-                          m.role === 'user'
-                            ? 'bg-gradient-to-br from-emerald-700 to-teal-800 dark:from-emerald-500 dark:to-teal-600 text-white dark:text-slate-950 font-medium ml-8 shadow-sm rounded-br-sm'
-                            : 'bg-background/90 border border-border/80 text-foreground mr-4 shadow-sm rounded-bl-sm'
-                        }`}
-                      >
-                        {m.role === 'assistant' ? (
-                          <Markdown content={m.content} className="text-xs" />
-                        ) : (
-                          <p className="whitespace-pre-wrap">{m.content}</p>
-                        )}
-                      </div>
-                    ))
-                  )}
-                  {helperLoading && (
-                    <div className="inline-flex items-center gap-1.5 rounded-2xl border border-border/70 bg-background/80 px-3.5 py-2.5 text-xs text-muted-foreground shadow-sm">
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary animate-typing-dot" />
-                      <span
-                        className="h-1.5 w-1.5 rounded-full bg-primary animate-typing-dot"
-                        style={{ animationDelay: '160ms' }}
-                      />
-                      <span
-                        className="h-1.5 w-1.5 rounded-full bg-primary animate-typing-dot"
-                        style={{ animationDelay: '320ms' }}
-                      />
-                    </div>
-                  )}
-                  <div ref={helperEndRef} />
-                </div>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    sendProjectQuestion();
-                  }}
-                  className="pt-2 border-t border-border/70"
-                >
-                  <div className="rounded-2xl border border-border bg-background/90 p-2 shadow-sm focus-within:ring-2 focus-within:ring-primary/30 transition-shadow">
-                    <Textarea
-                      value={helperInput}
-                      onChange={(e) => setHelperInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                          e.preventDefault();
-                          sendProjectQuestion();
-                        }
-                      }}
-                      placeholder="Ask about using AI LMS or your courses..."
-                      rows={2}
-                      maxLength={600}
-                      disabled={helperLoading}
-                      className="min-h-[46px] resize-none border-0 bg-transparent p-1.5 text-xs shadow-none focus-visible:ring-0"
+            <div className="flex flex-col gap-3">
+              <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                {helperMessages.length === 0 ? (
+                  <div className="relative rounded-2xl border border-border/80 bg-background/70 p-4 space-y-3.5 text-xs shadow-sm overflow-hidden">
+                    <div
+                      className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500/60 via-teal-400/60 to-amber-400/60"
+                      aria-hidden="true"
                     />
-                    <div className="flex items-center justify-between gap-2 pt-1.5 px-1">
-                      <span className="text-[10px] text-muted-foreground">
-                        {helperInput.length}/600 · Enter to ask
-                      </span>
-                      <Button
-                        type="submit"
-                        size="sm"
-                        disabled={helperLoading || !helperInput.trim()}
-                        className="h-7 rounded-xl px-3.5 gap-1.5 text-xs shadow-sm"
-                      >
-                        {helperLoading ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                        ) : (
-                          <Send className="h-3 w-3" />
-                        )}
-                        Ask
-                      </Button>
+                    <div className="flex items-start gap-2.5 pt-0.5">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                        <Sparkles className="h-4 w-4" />
+                      </div>
+                      <div className="space-y-1">
+                        <p className="font-semibold text-foreground text-sm leading-snug">
+                          Hi {greetingName}!
+                        </p>
+                        <p className="text-muted-foreground leading-relaxed">
+                          Ask me any question within <strong>AI LMS</strong> — courses, step-by-step
+                          lessons, study plans &amp; flowcharts, uploads, quizzes, or study doubts
+                          inside your current class.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      {PROJECT_STARTERS.map((q) => (
+                        <button
+                          key={q}
+                          type="button"
+                          onClick={() => sendProjectQuestion(q)}
+                          className="group flex items-center justify-between gap-2 text-left rounded-xl border border-border/80 bg-card/80 px-3 py-2 text-[11px] font-medium text-foreground hover:border-primary/50 hover:bg-primary/5 transition-all"
+                        >
+                          <span>{q}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+                        </button>
+                      ))}
                     </div>
                   </div>
-                </form>
+                ) : (
+                  helperMessages.map((m) => (
+                    <div
+                      key={m.id}
+                      className={`rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed space-y-2 ${
+                        m.role === 'user'
+                          ? 'bg-gradient-to-br from-emerald-700 to-teal-800 dark:from-emerald-500 dark:to-teal-600 text-white dark:text-slate-950 font-medium ml-8 shadow-sm rounded-br-sm'
+                          : 'bg-background/90 border border-border/80 text-foreground mr-4 shadow-sm rounded-bl-sm'
+                      }`}
+                    >
+                      {m.role === 'assistant' ? (
+                        <>
+                          <Markdown content={m.content} className="text-xs" />
+                          {m.sources && m.sources.length > 0 && (
+                            <div className="pt-1.5 border-t border-border/60 flex flex-wrap gap-1">
+                              {m.sources.map((src, i) => (
+                                <span
+                                  key={i}
+                                  title={src.snippet}
+                                  className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                                >
+                                  <FileText className="h-2.5 w-2.5 text-primary shrink-0" />
+                                  {src.materialName}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <p className="whitespace-pre-wrap">{m.content}</p>
+                      )}
+                    </div>
+                  ))
+                )}
+                {helperLoading && (
+                  <div className="inline-flex items-center gap-1.5 rounded-2xl border border-border/70 bg-background/80 px-3.5 py-2.5 text-xs text-muted-foreground shadow-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-primary animate-typing-dot" />
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-primary animate-typing-dot"
+                      style={{ animationDelay: '160ms' }}
+                    />
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-primary animate-typing-dot"
+                      style={{ animationDelay: '320ms' }}
+                    />
+                  </div>
+                )}
+                <div ref={helperEndRef} />
               </div>
-            )}
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sendProjectQuestion();
+                }}
+                className="pt-2 border-t border-border/70"
+              >
+                <div className="rounded-2xl border border-border bg-background/90 p-2 shadow-sm focus-within:ring-2 focus-within:ring-primary/30 transition-shadow">
+                  <Textarea
+                    value={helperInput}
+                    onChange={(e) => setHelperInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        sendProjectQuestion();
+                      }
+                    }}
+                    placeholder="Ask about using AI LMS or your courses..."
+                    rows={2}
+                    maxLength={600}
+                    disabled={helperLoading}
+                    className="min-h-[46px] resize-none border-0 bg-transparent p-1.5 text-xs shadow-none focus-visible:ring-0"
+                  />
+                  <div className="flex items-center justify-between gap-2 pt-1.5 px-1">
+                    <span className="text-[10px] text-muted-foreground">
+                      {helperInput.length}/600 · Enter to ask
+                    </span>
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={helperLoading || !helperInput.trim()}
+                      className="h-7 rounded-xl px-3.5 gap-1.5 text-xs shadow-sm"
+                    >
+                      {helperLoading ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Send className="h-3 w-3" />
+                      )}
+                      Ask
+                    </Button>
+                  </div>
+                </div>
+              </form>
+            </div>
           </div>
         </section>
       )}
@@ -825,7 +761,6 @@ export function FloatingChatWidget() {
       <div className="pointer-events-auto relative flex items-center gap-3">
         {visibleSpeechBubble && (
           <div className="animate-greet-pop relative flex items-stretch max-w-[270px] rounded-2xl border border-emerald-500/30 bg-card/95 backdrop-blur-xl shadow-[0_14px_34px_-10px_rgba(16,185,129,0.28)] dark:shadow-[0_14px_34px_-8px_rgba(0,0,0,0.75)] overflow-hidden">
-            {/* Accent Stripe */}
             <div className="w-1 shrink-0 bg-gradient-to-b from-emerald-400 via-teal-500 to-amber-400" />
 
             {showGreeting ? (
@@ -889,7 +824,6 @@ export function FloatingChatWidget() {
           </div>
         )}
 
-        {/* Dashing Mascot Orb */}
         <button
           ref={launcherRef}
           type="button"
@@ -900,7 +834,6 @@ export function FloatingChatWidget() {
           data-mascot-anim={activeAnim || 'idle'}
           className={`group relative flex h-[60px] w-[60px] items-center justify-center rounded-full shadow-2xl transition-transform duration-200 hover:scale-105 active:scale-95 ${orbMotionClass}`}
         >
-          {/* Outer Rotating Conic Halo Ring */}
           <span
             className={`absolute -inset-[3px] rounded-full pointer-events-none ${
               studyMode
@@ -918,7 +851,6 @@ export function FloatingChatWidget() {
             aria-hidden="true"
           />
 
-          {/* Soft Ambient Glow Aura */}
           <span
             className={`absolute -inset-2 rounded-full blur-md pointer-events-none transition-opacity ${
               studyMode
@@ -928,9 +860,7 @@ export function FloatingChatWidget() {
             aria-hidden="true"
           />
 
-          {/* Main Sphere Shell with Glass Specular Reflection */}
           <span className="relative z-10 flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 via-emerald-800 to-slate-950 dark:from-emerald-400 dark:via-teal-600 dark:to-emerald-950 text-white shadow-inner ring-1 ring-white/25 overflow-hidden">
-            {/* Top-left glossy highlight */}
             <span
               className="pointer-events-none absolute top-1 left-2 h-4 w-7 -rotate-12 rounded-full bg-white/25 blur-[1px]"
               aria-hidden="true"
@@ -948,7 +878,6 @@ export function FloatingChatWidget() {
             )}
           </span>
 
-          {/* Corner Badge: Study Mode Focus Indicator vs Playful Live Spark */}
           <span
             className={`absolute -top-0.5 -right-0.5 z-20 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-background shadow-md ${
               studyMode

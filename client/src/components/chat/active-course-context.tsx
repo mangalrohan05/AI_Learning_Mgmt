@@ -1,12 +1,10 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import type { Material } from '@/lib/api';
 
 export interface ActiveCourseInfo {
   courseId: string;
   courseTitle: string;
-  materials: Material[];
 }
 
 interface ActiveCourseContextValue {

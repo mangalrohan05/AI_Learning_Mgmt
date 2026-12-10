@@ -3,20 +3,24 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { GraduationCap } from 'lucide-react';
 import { GuestLoginButton } from '@/components/auth/guest-login-button';
+import { AtelierBackdrop } from '@/components/layout/atelier-backdrop';
 
 export default function SignInPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background bg-dot-pattern atelier-aura p-4">
-      <Link href="/" className="flex items-center gap-2 font-bold text-base">
+    <main className="relative flex min-h-screen flex-col items-center justify-center gap-5 bg-background bg-dot-pattern atelier-aura p-4 overflow-hidden">
+      <AtelierBackdrop variant="auth" />
+      <Link href="/" className="relative z-10 flex items-center gap-2 font-bold text-base">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
           <GraduationCap className="h-4 w-4" />
         </span>
         <span>AI LMS</span>
       </Link>
-      <Suspense fallback={<div className="text-muted-foreground text-sm">Loading sign in...</div>}>
-        <SignIn />
-      </Suspense>
-      <div className="w-full max-w-[400px] space-y-2 text-center">
+      <div className="relative z-10">
+        <Suspense fallback={<div className="text-muted-foreground text-sm">Loading sign in...</div>}>
+          <SignIn />
+        </Suspense>
+      </div>
+      <div className="relative z-10 w-full max-w-[400px] space-y-2 text-center">
         <div className="relative flex items-center justify-center text-xs text-muted-foreground">
           <span className="h-px flex-1 bg-border" />
           <span className="px-3">or explore immediately</span>

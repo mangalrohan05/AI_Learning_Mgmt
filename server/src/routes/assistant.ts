@@ -2,9 +2,12 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { AIMessage, HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { validate } from '../middleware/validate';
+import { optionalAuth } from '../middleware/auth';
 import { assistantRateLimiter, nudgeRateLimiter } from '../middleware/rateLimit';
 import { chatModel, handleAiError, nudgeModel, trackedModelInvoke } from '../lib/ai';
 import { aiTelemetry, extractUsageMeta } from '../lib/telemetry';
+import { prisma } from '../lib/prisma';
+import { formatMaterialSourceName, retrieveCourseChunks } from '../lib/rag';
 
 const assistantChatSchema = z.object({
   question: z
@@ -12,6 +15,9 @@ const assistantChatSchema = z.object({
     .trim()
     .min(1, 'Question is required')
     .max(600, 'Question cannot exceed 600 characters'),
+  courseId: z.string().trim().max(64).optional(),
+  courseTitle: z.string().trim().max(120).optional(),
+  pageContext: z.string().trim().max(40).optional(),
   history: z
     .array(
       z.object({
@@ -59,18 +65,20 @@ const assistantNudgeSchema = z.object({
   mood: z.enum(NUDGE_MOODS).optional(),
 });
 
-const PROJECT_SCOPE_SYSTEM_PROMPT = `You are the built-in Assistant for the AI Learning Management System (AI LMS) project.
-STRICT SCOPE RULE:
-- You are strictly limited to answering questions about THIS AI LMS platform, how its features work, navigation/workflows, and how students or course owners study using it.
-- Accurate capabilities of AI LMS you may explain:
-  1. Access & Accounts: Clerk sign-in/sign-up plus 7-day Guest Login persisted in browser localStorage (started via "Continue as Guest").
-  2. Courses & Explore: Create PUBLIC or PRIVATE courses, share/join with 8-character invite codes, browse & enroll from Explore Courses, manage member rosters, and configure OWNER_ONLY vs COLLABORATIVE upload policies.
-  3. Step-by-Step Learn Classroom: Create editable teaching tracks from a Syllabus, Topic, Materials, or Hybrid input (Beginner to Exam Prep), stream structured lessons in steps over SSE, expand with Go Deeper / Simplify / Example branches, answer Micro-Checks, and ask inline unit doubts.
-  4. Materials & Reader: Upload PDF (with scanned-page reading fallback), DOCX, TXT (up to 50 MB), lecture audio (MP3/WAV/M4A/etc. up to 25 MB), or Write Note directly; generate layered summaries; open full searchable text in the Material Reader modal.
-  5. Floating Course & Project Chatbox: Open anywhere for platform help or switch into any course (Notes Only with clickable Reader citations or Tutor Mode), with a toggleable Study Mode in the header that pauses playful mascot animations and spontaneous study nudges for zero-distraction sessions.
-  6. Quizzes, Study Plans & Assignments: Async 1-25 MCQ quizzes, interactive weekly study plans with persistent checkboxes, and feedback-graded assignments (/10 score + strengths/suggestions).
-- OFF-TOPIC REFUSAL: If the user asks about anything outside this AI LMS project (e.g., general trivia, news, weather, entertainment, coding unrelated problems, personal advice, politics), politely refuse in 1-2 short sentences and remind them that you are limited to AI LMS project help—or invite them to open a course workspace to chat about their course materials.
-- Keep answers concise, clear, accurate, and friendly.`;
+const PROJECT_SCOPE_SYSTEM_PROMPT = `You are the single unified Assistant for the AI Learning Management System (AI LMS) study workspace.
+SCOPE RULE:
+- Answer any question in scope of the AI LMS platform, how its features and workflows work, how students study in it, AND study/coursework doubts related to the courses and materials a student is working on inside AI LMS.
+- Accurate capabilities of AI LMS you can explain thoroughly:
+  1. Accounts & Guest Mode: Clerk sign-in/sign-up plus 7-day Guest Login saved in the browser (started via "Continue as Guest").
+  2. Courses & Explore: Create Public or Private courses, share or join with 8-character invite codes, browse and enroll from Explore Courses, manage member rosters, and set owner-only or collaborative upload permissions.
+  3. Step-by-Step Learn Classroom: Create editable teaching tracks from a Syllabus, Topic, Materials, or Hybrid input (Beginner to Exam Prep), read structured lessons step by step, expand with Go Deeper / Simplify / Example branches, answer Micro-Checks, and ask unit doubts.
+  4. Materials & Reader: Upload PDF (with scanned-page reading support), DOCX, TXT (up to 50 MB), lecture audio (MP3/WAV/M4A up to 25 MB), or write notes directly; generate layered summaries; inspect full searchable text inside the Material Reader.
+  5. Adaptive Study Planner & Live Flowchart: Enter weekly hours, deadline/exam date, and focus emphasis (Auto-Balanced, Extra Spaced Revision, Mock Exams & Speed); automatically allocates Core Mastery, Practice Drills, Spaced Revision cycles, Timed Mock Exams, and Exam Taper tracked on an interactive real-time animated flowchart.
+  6. Practice Quizzes & Assignment Feedback: 1–25 MCQ quizzes with explanations and weak-area tracking, plus written/file assignment grading out of 10 with rubric strengths and suggestions.
+  7. Study Companion & Study Mode: Toggle Study Mode in this chatbox header anytime to pause playful mascot animations and spontaneous study nudges for zero-distraction study sessions.
+- COURSE CONTEXT USAGE: When relevant excerpts from the student's active course materials are provided below, ground explanations in those materials clearly and mention source file names/pages naturally.
+- OFF-TOPIC BOUNDARY: Only decline queries completely unrelated to AI LMS or studying/coursework (such as sports scores, movies, weather forecasts, politics, or celebrity gossip). For those, politely note in 1–2 sentences that you stay focused on AI LMS and study help.
+- Keep responses concise, accurate, friendly, and directly helpful.`;
 
 const COMPACT_NUDGE_SYSTEM_PROMPT = `You are the lively study companion inside the AI LMS student workspace.
 Write ONE spontaneous, original micro-comment to pop up in a tiny floating speech bubble next to your mascot orb.
@@ -87,13 +95,48 @@ const router = Router();
 router.post(
   '/chat',
   assistantRateLimiter,
+  optionalAuth,
   validate(assistantChatSchema),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { question, history } = req.body as z.infer<typeof assistantChatSchema>;
+      const { question, courseId, courseTitle, pageContext, history } =
+        req.body as z.infer<typeof assistantChatSchema>;
+
+      let contextBlock = `Current workspace view: ${pageContext || 'workspace'}${
+        courseTitle ? ` (Course: ${courseTitle})` : ''
+      }.`;
+      const sources: { materialName: string; snippet: string }[] = [];
+
+      // Automatically enrich with active course materials when signed in inside a course
+      if (courseId && req.user?.id) {
+        const course = await prisma.course.findUnique({
+          where: { id: courseId },
+          include: { enrollments: { where: { userId: req.user.id } } },
+        });
+        const hasAccess =
+          course && (course.ownerId === req.user.id || course.enrollments.length > 0);
+        if (hasAccess) {
+          const chunks = await retrieveCourseChunks({
+            courseId,
+            queryText: question,
+            limit: 4,
+          }).catch(() => []);
+          if (chunks.length > 0) {
+            const excerpts = chunks.map((c) => {
+              const label = formatMaterialSourceName(c.materialName, c.metadata);
+              sources.push({
+                materialName: label,
+                snippet: c.content.slice(0, 180),
+              });
+              return `[${label}]: ${c.content.slice(0, 500)}`;
+            });
+            contextBlock += `\n\nRelevant Excerpts from "${course.title}" Materials:\n${excerpts.join('\n\n')}`;
+          }
+        }
+      }
 
       const messages = [
-        new SystemMessage(PROJECT_SCOPE_SYSTEM_PROMPT),
+        new SystemMessage(`${PROJECT_SCOPE_SYSTEM_PROMPT}\n\n${contextBlock}`),
         ...(history || []).map((h) =>
           h.role === 'assistant' ? new AIMessage(h.content) : new HumanMessage(h.content)
         ),
@@ -114,7 +157,10 @@ router.post(
             ? response.content.map((c: any) => (typeof c?.text === 'string' ? c.text : '')).join('')
             : '';
 
-      res.json({ answer: answer.trim() });
+      res.json({
+        answer: answer.trim(),
+        ...(sources.length > 0 ? { sources } : {}),
+      });
     } catch (error) {
       next(error);
     }

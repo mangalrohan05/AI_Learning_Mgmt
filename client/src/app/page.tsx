@@ -8,6 +8,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/ca
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { GuestLoginButton } from '@/components/auth/guest-login-button';
+import { AtelierBackdrop } from '@/components/layout/atelier-backdrop';
 import {
   GraduationCap,
   MessageSquare,
@@ -61,9 +62,10 @@ export default function LandingPage() {
         </nav>
       </header>
 
-      {/* Hero Section with Atmospheric Sheen & Live Classroom Preview */}
+      {/* Hero Section with Atmospheric Sheen, Architectural Artwork & Live Classroom Preview */}
       <section className="relative overflow-hidden atelier-aura pt-16 pb-20 md:pt-24 md:pb-24 px-4">
-        <div className="relative max-w-5xl mx-auto space-y-12">
+        <AtelierBackdrop variant="hero" />
+        <div className="relative z-10 max-w-5xl mx-auto space-y-12">
           <div className="max-w-3xl mx-auto text-center space-y-6 animate-fade-up">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-sm">
               <BookOpen className="h-3.5 w-3.5 text-primary" />
@@ -235,7 +237,8 @@ export default function LandingPage() {
       </section>
 
       {/* Feature Showcase Grid */}
-      <section className="py-16 px-4 max-w-6xl mx-auto space-y-10 border-t border-border/60 w-full">
+      <section className="relative overflow-hidden py-16 px-4 w-full border-t border-border/60 bg-grid-pattern">
+        <div className="relative z-10 max-w-6xl mx-auto space-y-10">
         <div className="text-center space-y-2">
           <h2 className="text-3xl font-bold tracking-tight">Everything for your coursework</h2>
           <p className="text-muted-foreground max-w-xl mx-auto text-sm">
@@ -289,9 +292,9 @@ export default function LandingPage() {
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-2">
                 <CalendarCheck className="h-5 w-5" />
               </div>
-              <CardTitle className="text-base">Study Schedule</CardTitle>
+              <CardTitle className="text-base">Study Flowchart &amp; Planner</CardTitle>
               <CardDescription className="text-xs leading-relaxed">
-                Turn weekly study hours, exam dates, and tricky quiz topics into a clear checklist schedule.
+                Turn weekly study hours, exam dates, and weak quiz areas into a live animated flowchart with spaced revision and mock tests.
               </CardDescription>
             </CardHeader>
           </Card>
@@ -321,6 +324,7 @@ export default function LandingPage() {
               </CardDescription>
             </CardHeader>
           </Card>
+        </div>
         </div>
       </section>
 

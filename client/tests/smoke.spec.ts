@@ -90,13 +90,20 @@ test.describe('AI LMS Smoke E2E', () => {
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByText(/Browsing as a guest/i)).toBeVisible();
 
+    // Collapsible desktop side panel toggles & persists in localStorage
+    const sidebar = page.locator('aside[data-collapsed]').first();
+    await expect(sidebar).toHaveAttribute('data-collapsed', 'false');
+    await page.getByRole('button', { name: 'Collapse side panel' }).click();
+    await expect(sidebar).toHaveAttribute('data-collapsed', 'true');
+
     const saved = await page.evaluate(() => window.localStorage.getItem('ai_lms_guest_session'));
     expect(saved).toContain('guest.mockpayload.mocksig');
 
-    // Persists across full page reload via localStorage
+    // Persists guest session and collapsed sidebar state across full reload
     await page.reload();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByText(/Browsing as a guest/i)).toBeVisible();
+    await expect(sidebar).toHaveAttribute('data-collapsed', 'true');
 
     // Exiting guest clears localStorage cleanly
     await page.getByRole('button', { name: /Exit/i }).click();
@@ -151,6 +158,7 @@ test.describe('AI LMS Smoke E2E', () => {
     const dialog = page.getByRole('region', { name: 'AI LMS Project Chatbox' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Hi Scholar!')).toBeVisible();
+    await expect(dialog.locator('select')).toHaveCount(0);
 
     await dialog
       .getByPlaceholder('Ask about using AI LMS or your courses...')

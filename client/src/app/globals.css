@@ -366,27 +366,49 @@
     animation: milestone-complete-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  /* Crisp subtle dot canvas background (adapts smoothly to light & neutral dark modes) */
+  /* Clearly visible dot stationery paper in light mode & crisp slate dots in dark mode */
   .bg-dot-pattern {
     background-image: radial-gradient(
-      hsl(var(--foreground) / 0.085) 1px,
-      transparent 1px
+      hsl(162 32% 32% / 0.21) 1.25px,
+      transparent 1.25px
     );
-    background-size: 22px 22px;
+    background-size: 24px 24px;
   }
 
-  /* Fine architectural line grid background */
+  .dark .bg-dot-pattern {
+    background-image: radial-gradient(
+      hsl(158 30% 74% / 0.11) 1.15px,
+      transparent 1.15px
+    );
+    background-size: 24px 24px;
+  }
+
+  /* Crisp architectural line grid background */
   .bg-grid-pattern {
     background-image:
-      linear-gradient(to right, hsl(var(--foreground) / 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--foreground) / 0.04) 1px, transparent 1px);
+      linear-gradient(to right, hsl(162 32% 34% / 0.085) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(162 32% 34% / 0.085) 1px, transparent 1px);
     background-size: 36px 36px;
   }
 
-  /* Clean directional dual-tone sheen (subtle emerald + warm gold without fog) */
+  .dark .bg-grid-pattern {
+    background-image:
+      linear-gradient(to right, hsl(var(--foreground) / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--foreground) / 0.05) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  /* Rich dual-tone watercolor surface wash visible cleanly in light mode without fog in dark mode */
   .atelier-aura {
     background-image:
-      radial-gradient(ellipse 55% 40% at 15% 0%, hsl(var(--primary) / 0.08), transparent 65%),
+      radial-gradient(ellipse 65% 48% at 12% 4%, hsl(160 65% 42% / 0.15), transparent 65%),
+      radial-gradient(ellipse 55% 42% at 88% 8%, hsl(38 92% 52% / 0.14), transparent 62%),
+      radial-gradient(ellipse 60% 40% at 50% 95%, hsl(172 60% 45% / 0.09), transparent 70%);
+  }
+
+  .dark .atelier-aura {
+    background-image:
+      radial-gradient(ellipse 55% 40% at 15% 0%, hsl(var(--primary) / 0.09), transparent 65%),
       radial-gradient(ellipse 45% 35% at 85% 5%, hsl(38 90% 50% / 0.06), transparent 65%);
   }
 }

@@ -145,16 +145,15 @@ export default function CourseDetailPage({
     loadCourseDetails();
   }, [courseId, getToken]);
 
-  // Publish active course + materials to global floating bottom-right chatbox
+  // Publish active course context to common floating assistant
   useEffect(() => {
     if (course) {
       setActiveCourse({
         courseId: course.id,
         courseTitle: course.title,
-        materials,
       });
     }
-  }, [course, materials, setActiveCourse]);
+  }, [course, setActiveCourse]);
 
   useEffect(() => {
     return () => setActiveCourse(null);

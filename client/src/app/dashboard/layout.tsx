@@ -5,12 +5,15 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/layout/sidebar';
 import { useEffect, useState } from 'react';
-import { LogOut, Menu, X } from 'lucide-react';
+import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { BackendWakeBanner } from '@/components/layout/backend-wake-banner';
+import { AtelierBackdrop } from '@/components/layout/atelier-backdrop';
 import { useAppAuth } from '@/components/auth/guest-auth-provider';
+
+const SIDEBAR_STORAGE_KEY = 'ai_lms_sidebar_collapsed';
 
 export default function DashboardLayout({
   children,
@@ -20,6 +23,31 @@ export default function DashboardLayout({
   const router = useRouter();
   const { isLoaded, isSignedIn, isGuest, exitGuestMode } = useAppAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  // Hydrate desktop sidebar collapsed state
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      if (window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1') {
+        setSidebarCollapsed(true);
+      }
+    } catch {
+      // ignore storage failure
+    }
+  }, []);
+
+  function toggleSidebarCollapse() {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // ignore storage failure
+      }
+      return next;
+    });
+  }
 
   // Enforce either Clerk sign-in or valid localStorage Guest session
   useEffect(() => {
@@ -36,9 +64,12 @@ export default function DashboardLayout({
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      {/* Desktop Sidebar */}
+      {/* Desktop Sidebar (collapsible) */}
       <div className="hidden md:flex">
-        <Sidebar />
+        <Sidebar
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={toggleSidebarCollapse}
+        />
       </div>
 
       {/* Mobile Drawer */}
@@ -77,6 +108,20 @@ export default function DashboardLayout({
               onClick={() => setMobileMenuOpen(true)}
             >
               <Menu className="h-5 w-5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="hidden md:inline-flex h-8 w-8 text-muted-foreground hover:text-foreground"
+              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              onClick={toggleSidebarCollapse}
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
             </Button>
             <span className="font-medium text-sm text-muted-foreground hidden sm:inline-block">
               Workspace
@@ -125,8 +170,11 @@ export default function DashboardLayout({
         {/* Global Cold-Start Wake Notice */}
         <BackendWakeBanner />
 
-        {/* Page Content with Crisp Dot-Grid Surface */}
-        <main className="flex-1 overflow-y-auto p-6 md:p-8 bg-dot-pattern">{children}</main>
+        {/* Page Content with Layered Backdrop Illustration & Dot Stationery Surface */}
+        <main className="relative flex-1 overflow-y-auto p-6 md:p-8 bg-dot-pattern atelier-aura">
+          <AtelierBackdrop variant="workspace" className="opacity-95" />
+          <div className="relative z-10">{children}</div>
+        </main>
       </div>
     </div>
   );

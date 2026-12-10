@@ -189,31 +189,6 @@ export interface MicroCheckQuestion {
   explanation?: string;
 }
 
-export interface ChatThreadSummary {
-  id: string;
-  courseId: string;
-  materialId: string | null;
-  title: string;
-  mode: 'strict' | 'tutor';
-  messageCount: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ChatThreadMessage {
-  id: string;
-  question: string;
-  answer: string;
-  mode: 'strict' | 'tutor';
-  sources: { materialId?: string; materialName: string; snippet: string }[];
-  cached?: boolean;
-  createdAt: string;
-}
-
-export interface ChatThreadDetail extends ChatThreadSummary {
-  messages: ChatThreadMessage[];
-}
-
 export type QuizStatus = 'GENERATING' | 'READY' | 'FAILED';
 
 export interface MicroCheckState {
@@ -371,12 +346,22 @@ export const api = {
 
   getMe: (token: string) => apiClient<UserProfile>('/api/auth/me', { token }),
 
-  askProjectAssistant: (data: {
-    question: string;
-    history?: { role: 'user' | 'assistant'; content: string }[];
-  }) =>
-    apiClient<{ answer: string }>('/api/assistant/chat', {
+  askProjectAssistant: (
+    data: {
+      question: string;
+      courseId?: string;
+      courseTitle?: string;
+      pageContext?: string;
+      history?: { role: 'user' | 'assistant'; content: string }[];
+    },
+    token?: string | null
+  ) =>
+    apiClient<{
+      answer: string;
+      sources?: { materialName: string; snippet: string }[];
+    }>('/api/assistant/chat', {
       method: 'POST',
+      token: token || undefined,
       body: JSON.stringify(data),
     }),
 
@@ -568,47 +553,6 @@ export const api = {
     link.remove();
     window.URL.revokeObjectURL(blobUrl);
   },
-
-  // AI & Ask AI (unified RAG notes mode + guided tutor mode + persisted threads)
-  chatCourse: (
-    token: string,
-    courseId: string,
-    data: {
-      question: string;
-      materialId?: string;
-      threadId?: string;
-      persist?: boolean;
-      mode?: 'strict' | 'tutor';
-      history?: { role: 'user' | 'assistant'; content: string }[];
-    }
-  ) =>
-    apiClient<{
-      threadId?: string;
-      answer: string;
-      sources: { materialId?: string; materialName: string; snippet: string }[];
-      cached?: boolean;
-    }>(`/api/courses/${courseId}/chat`, {
-      method: 'POST',
-      token,
-      body: JSON.stringify(data),
-    }),
-
-  getChatThreads: (token: string, courseId: string) =>
-    apiClient<ChatThreadSummary[]>(`/api/courses/${courseId}/chat/threads`, { token }),
-
-  getChatThread: (token: string, courseId: string, threadId: string) =>
-    apiClient<ChatThreadDetail>(`/api/courses/${courseId}/chat/threads/${threadId}`, {
-      token,
-    }),
-
-  deleteChatThread: (token: string, courseId: string, threadId: string) =>
-    apiClient<{ success: boolean; message: string }>(
-      `/api/courses/${courseId}/chat/threads/${threadId}`,
-      {
-        method: 'DELETE',
-        token,
-      }
-    ),
 
   summarizeMaterial: (token: string, materialId: string, force = false) =>
     apiClient<{ summary: string; cached: boolean }>(

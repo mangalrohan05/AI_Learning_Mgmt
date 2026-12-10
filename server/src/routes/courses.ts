@@ -10,7 +10,6 @@ import {
 } from '../config/constants';
 import { courseController } from '../controllers/courseController';
 import { chatController } from '../controllers/chatController';
-import { tutorController } from '../controllers/tutorController';
 import { quizController } from '../controllers/quizController';
 import { studyPlanController } from '../controllers/studyPlanController';
 import { assignmentController } from '../controllers/assignmentController';
@@ -77,25 +76,6 @@ const chatBodySchema = z.object({
 const chatThreadParamSchema = z.object({
   id: z.string().min(1, 'Course ID is required'),
   threadId: z.string().min(1, 'Thread ID is required'),
-});
-
-const tutorBodySchema = z.object({
-  question: z
-    .string()
-    .trim()
-    .min(1, 'Question is required')
-    .max(
-      MAX_CHAT_QUESTION_LENGTH,
-      `Question cannot exceed ${MAX_CHAT_QUESTION_LENGTH} characters`
-    ),
-  history: z
-    .array(
-      z.object({
-        role: z.enum(['user', 'assistant']),
-        content: z.string().max(MAX_CHAT_HISTORY_CONTENT_LENGTH),
-      })
-    )
-    .optional(),
 });
 
 const generateQuizSchema = z.object({
@@ -233,15 +213,6 @@ router.delete(
   '/:id/chat/threads/:threadId',
   validate(chatThreadParamSchema, 'params'),
   chatController.deleteThread
-);
-
-// POST /api/courses/:id/tutor - Patient AI tutor explanation with step-by-step guidance
-router.post(
-  '/:id/tutor',
-  aiRateLimiter,
-  validate(courseIdParamSchema, 'params'),
-  validate(tutorBodySchema),
-  tutorController.tutor
 );
 
 // POST /api/courses/:id/quizzes/generate - Generate MCQ quiz from course materials
