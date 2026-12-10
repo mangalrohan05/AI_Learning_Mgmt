@@ -110,6 +110,7 @@ const studyPlanSchema = z.object({
   hoursPerWeek: z.number().min(1).max(60).default(5),
   examDate: z.string().optional(),
   goal: z.string().max(300).optional(),
+  pacePreference: z.enum(['adaptive', 'revision_heavy', 'exam_focused']).optional(),
 });
 
 const toggleStudyTaskSchema = z.object({

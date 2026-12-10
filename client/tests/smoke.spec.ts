@@ -184,4 +184,165 @@ test.describe('AI LMS Smoke E2E', () => {
     await expect(page.getByText('Hi Scholar!', { exact: true })).toHaveCount(0);
     expect(nudgeCalls).toBe(nudgesBeforeReload);
   });
+
+  test('study planner renders real-time animated flowchart and updates node states live on task checks', async ({
+    page,
+  }) => {
+    const initialPlan = {
+      id: 'plan_e2e_1',
+      courseId: 'course_e2e_1',
+      studentId: 'guest_db_1',
+      updatedAt: '2026-12-11T00:00:00.000Z',
+      plan: {
+        title: '90-Day Organic Chemistry Mastery Roadmap',
+        overview: 'Progressive learning, spaced retrieval, and timed mocks.',
+        metadata: {
+          horizonProfile: 'EXTENDED_MASTERY',
+          pacePreference: 'adaptive',
+          daysRemaining: 90,
+          totalAvailableHours: 77,
+          coreWorkloadHours: 10,
+          mockExamsPlanned: 2,
+          revisionCyclesPlanned: 2,
+          strategyRationale:
+            'Your 90-day window builds spaced-repetition cycles and timed mock exams instead of stretching topics thin.',
+          phaseHourBudget: {
+            learn: 28,
+            practice: 12,
+            revision: 20,
+            mock_exam: 12,
+            final_review: 5,
+          },
+        },
+        weeklySchedule: [
+          {
+            id: 'stage_1',
+            period: 'Weeks 1–2',
+            phase: 'learn',
+            milestoneTag: 'Foundation',
+            topic: 'Core Mechanisms & Stereochemistry',
+            focusSummary: 'Build mental models before timed practice.',
+            tasks: ['Summarize substitution pathways', 'Complete practice reactions'],
+            completedTasks: [false, false],
+            estimatedHours: 14,
+            dependsOn: [],
+          },
+          {
+            id: 'stage_2',
+            period: 'Weeks 3–4',
+            phase: 'revision',
+            milestoneTag: 'Spaced Cycle #1',
+            topic: 'Active Recall & Mixed Retrieval',
+            focusSummary: '7-day spaced retrieval review without notes.',
+            tasks: ['Write synthesis map from memory'],
+            completedTasks: [false],
+            estimatedHours: 8,
+            dependsOn: ['stage_1'],
+          },
+        ],
+        tips: ['Practice retrieval before re-reading notes.'],
+      },
+    };
+
+    const currentPlan = JSON.parse(JSON.stringify(initialPlan));
+
+    await page.context().addCookies([
+      {
+        name: 'ai_lms_guest',
+        value: '1',
+        url: 'http://127.0.0.1:3100',
+      },
+    ]);
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'ai_lms_guest_session',
+        JSON.stringify({
+          token: 'guest.mockpayload.mocksig',
+          expiresAt: '2030-01-01T00:00:00.000Z',
+          user: {
+            id: 'guest_db_1',
+            clerkId: 'guest_e2e_1',
+            email: 'guest_e2e_1@guest.local',
+            name: 'Guest Learner',
+            role: 'STUDENT',
+            isGuest: true,
+            createdAt: '2026-12-11T00:00:00.000Z',
+          },
+        })
+      );
+      window.localStorage.setItem('ai_lms_study_mode', '1');
+    });
+
+    await page.route('**/api/auth/me', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: 'guest_db_1', name: 'Guest Learner', isGuest: true }),
+      });
+    });
+
+    await page.route('**/api/courses/course_e2e_1', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          id: 'course_e2e_1',
+          title: 'Organic Chemistry I',
+          description: 'Mechanisms and synthesis',
+          visibility: 'PRIVATE',
+          uploadPolicy: 'OWNER_ONLY',
+          ownerId: 'guest_db_1',
+          owner: { id: 'guest_db_1', name: 'Guest Learner' },
+        }),
+      });
+    });
+
+    await page.route('**/api/materials/course_e2e_1', async (route) => {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    });
+
+    await page.route('**/api/courses/course_e2e_1/study-plan', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(currentPlan),
+      });
+    });
+
+    await page.route('**/api/courses/course_e2e_1/study-plan/task', async (route) => {
+      const body = route.request().postDataJSON() as {
+        scheduleIndex: number;
+        taskIndex: number;
+        completed: boolean;
+      };
+      currentPlan.plan.weeklySchedule[body.scheduleIndex].completedTasks[body.taskIndex] =
+        body.completed;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(currentPlan),
+      });
+    });
+
+    await page.goto('/dashboard/courses/course_e2e_1?tab=study-plan');
+
+    await expect(page.getByText('Extended Mastery')).toBeVisible();
+    const flowchart = page.getByLabel('Real-time study plan flowchart');
+    await expect(flowchart).toBeVisible();
+
+    const node1 = page.locator('[data-flow-node="stage_1"]');
+    const node2 = page.locator('[data-flow-node="stage_2"]');
+    await expect(node1).toHaveAttribute('data-flow-status', 'active_next');
+    await expect(node2).toHaveAttribute('data-flow-status', 'upcoming');
+
+    // Complete first task -> node_1 transitions live to in_progress
+    await page.getByLabel('Summarize substitution pathways').first().click();
+    await expect(node1).toHaveAttribute('data-flow-status', 'in_progress');
+
+    // Complete second task -> node_1 completes and node_2 activates as active_next
+    await page.getByLabel('Complete practice reactions').first().click();
+    await expect(node1).toHaveAttribute('data-flow-status', 'completed');
+    await expect(node2).toHaveAttribute('data-flow-status', 'active_next');
+  });
 });

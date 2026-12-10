@@ -563,10 +563,17 @@ export const StudyPlanSchema = z.object({
   overview: z.string(),
   weeklySchedule: z.array(
     z.object({
+      id: z.string().optional(),
       period: z.string(),
+      phase: z
+        .enum(['learn', 'practice', 'revision', 'mock_exam', 'final_review'])
+        .optional(),
       topic: z.string(),
+      focusSummary: z.string().optional(),
+      milestoneTag: z.string().optional(),
       tasks: z.array(z.string()),
       estimatedHours: z.number(),
+      dependsOn: z.array(z.string()).optional(),
     })
   ),
   tips: z.array(z.string()),
@@ -574,38 +581,70 @@ export const StudyPlanSchema = z.object({
 export type StudyPlanData = z.infer<typeof StudyPlanSchema>;
 
 /**
- * Builds a structured day-by-day or week-by-week study plan
+ * Builds a structured multi-phase study plan calibrated to course workload, exam timeline,
+ * spaced repetition intervals, and mock-test milestones.
  */
 export async function generateStudyPlan(
   materialTopics: string[],
   weakTopics: string[],
-  options: { hoursPerWeek: number; examDate?: string; goal?: string }
+  options: {
+    hoursPerWeek: number;
+    examDate?: string;
+    goal?: string;
+    blueprint?: import('./studyPlanner').AlgorithmicStudyBlueprint;
+    pendingLessonTitles?: string[];
+    assignmentGaps?: string[];
+    averageQuizScore?: number | null;
+  }
 ): Promise<StudyPlanData> {
-  const systemPrompt = `You are an academic advisor building a practical weekly study plan for a student.
-Output format: JSON object with:
-- "title": string (e.g. "4-Week Machine Learning Study Plan")
-- "overview": string (short, practical summary of the plan)
-- "weeklySchedule": array of objects:
-    - "period": string (e.g. "Week 1: Fundamentals", "Day 1-3")
-    - "topic": string (focus area)
-    - "tasks": array of strings (concrete study tasks like reviewing notes or taking practice quizzes)
-    - "estimatedHours": number (matching the student's weekly hours)
-- "tips": array of strings (practical study tips)`;
+  const blueprintText = options.blueprint
+    ? [
+        `Algorithmic Horizon Profile: ${options.blueprint.horizonProfile} (${options.blueprint.strategyRationale})`,
+        `Total Days Remaining: ${options.blueprint.daysRemaining} (~${options.blueprint.totalAvailableHours}h available vs ~${options.blueprint.coreWorkloadHours}h core coursework)`,
+        `Pace Mode: ${options.blueprint.pacePreference}`,
+        `Planned Stages Blueprint (FOLLOW THIS STAGE COUNT, PHASES, AND HOUR ALLOCATION CLOSELY):`,
+        ...options.blueprint.slots.map(
+          (slot, i) =>
+            `${i + 1}. id="${slot.id}" | period="${slot.period}" | phase="${slot.phase}" | tag="${slot.milestoneTag || slot.phase}" | targetHours=${slot.targetHours} | goal: ${slot.suggestedFocus} | dependsOn=[${slot.dependsOn.join(', ')}]`
+        ),
+      ].join('\n')
+    : 'Build a balanced multi-stage schedule covering learning, spaced revision, practice drills, and mock assessment.';
+
+  const systemPrompt = `You are an expert learning-science strategist creating a structured, realistic, multi-stage study plan for a student.
+Output format: JSON object strictly matching:
+- "title": string (clear course-specific plan title)
+- "overview": string (concise, high-signal explanation of how core study, spaced revision, weak-topic remediation, and timed mock exams fit together over their exact timeline)
+- "weeklySchedule": array matching every stage in the Planned Stages Blueprint in order:
+    - "id": string (keep the blueprint id, e.g. "stage_1")
+    - "period": string (time window, e.g. "Weeks 1–2", "Days 3–4")
+    - "phase": one of "learn" | "practice" | "revision" | "mock_exam" | "final_review"
+    - "topic": string (specific, motivating stage title grounded in the course topics)
+    - "focusSummary": string (short 1-sentence reason why this milestone sits here in the learning flow)
+    - "milestoneTag": string (short 1-3 word label like "Spaced Cycle #1" or "Mock Test #1")
+    - "tasks": array of 3 to 5 concrete, actionable study tasks tailored to the student's actual materials/weak areas (include specific active-recall methods, practice quiz drills, mock exam timing, or error-log review where appropriate—never vague filler)
+    - "estimatedHours": number (aligned to targetHours)
+    - "dependsOn": array of stage ids from blueprint
+- "tips": array of 3 to 5 actionable study and exam-execution strategies specific to this timeline profile.`;
 
   const userPrompt = `Student Study Parameters:
-- Target Hours per Week: ${options.hoursPerWeek || 5} hours
-- Exam Date / Deadline: ${options.examDate || 'Self-paced'}
-- Personal Learning Goal: ${options.goal || 'Master course materials and prepare for assessments'}
-- Course Material Focus Areas: ${materialTopics.join(', ') || 'Core syllabus'}
-- Identified Weak Topics (from previous quizzes): ${weakTopics.length > 0 ? weakTopics.join(', ') : 'None identified yet'}
+- Target Hours per Week: ${options.hoursPerWeek || 6} hours
+- Exam Date / Deadline: ${options.examDate || 'Self-paced mastery track'}
+- Personal Learning Goal: ${options.goal || 'Master course concepts thoroughly and excel in assessments'}
+- Course Materials: ${materialTopics.join(' | ') || 'General course syllabus'}
+- Uncompleted Curriculum Lessons: ${options.pendingLessonTitles && options.pendingLessonTitles.length > 0 ? options.pendingLessonTitles.slice(0, 12).join(', ') : 'None tracked yet'}
+- Recent Average Quiz Score: ${typeof options.averageQuizScore === 'number' ? `${Math.round(options.averageQuizScore)}%` : 'No quiz attempts yet'}
+- Identified Weak Areas (from Quizzes & Micro-Checks): ${weakTopics.length > 0 ? weakTopics.join(', ') : 'None identified yet'}
+- Assignment Feedback Gaps: ${options.assignmentGaps && options.assignmentGaps.length > 0 ? options.assignmentGaps.join('; ') : 'None logged yet'}
 
-Generate JSON study plan:`;
+${blueprintText}
+
+Generate the complete JSON study plan:`;
 
   return await invokeStructuredJson(
     systemPrompt,
     userPrompt,
     StudyPlanSchema,
-    chatModel,
+    longOutputModel,
     'StudyPlan'
   );
 }

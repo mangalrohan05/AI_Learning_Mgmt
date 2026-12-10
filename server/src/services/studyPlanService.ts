@@ -1,32 +1,85 @@
 import { prisma } from '../lib/prisma';
 import { AppError } from '../middleware/errorHandler';
 import { generateStudyPlan, QuizQuestion } from '../lib/ai';
+import {
+  buildAlgorithmicBlueprint,
+  normalizeGeneratedStudyPlan,
+  PacePreference,
+  PlanningContextMetrics,
+} from '../lib/studyPlanner';
 
 export interface CreateStudyPlanInput {
   hoursPerWeek: number;
   examDate?: string;
   goal?: string;
+  pacePreference?: PacePreference;
 }
 
 export class StudyPlanService {
   /**
-   * Generates or replaces a personalized study plan for a student in a course
+   * Generates or replaces a personalized, algorithmically calibrated study plan
+   * integrating course materials, curriculum progress, quiz gaps, and spaced repetition.
    */
   public async createOrReplaceStudyPlan(
     courseId: string,
     userId: string,
     input: CreateStudyPlanInput
   ) {
-    // 1. Verify course and membership
-    const course = await prisma.course.findUnique({
-      where: { id: courseId },
-      include: {
-        enrollments: { where: { userId } },
-        materials: {
-          select: { id: true, name: true, summary: true, status: true },
+    // 1. Verify course, membership, materials, and curriculum tracks in parallel
+    const [course, tracks, attempts, assignments] = await Promise.all([
+      prisma.course.findUnique({
+        where: { id: courseId },
+        include: {
+          enrollments: { where: { userId } },
+          materials: {
+            select: {
+              id: true,
+              name: true,
+              summary: true,
+              status: true,
+              totalChunks: true,
+            },
+          },
         },
-      },
-    });
+      }),
+      prisma.curriculumTrack.findMany({
+        where: { courseId },
+        include: {
+          units: {
+            orderBy: { orderIndex: 'asc' },
+            include: {
+              progress: {
+                where: { studentId: userId },
+                select: { completed: true, weakConcepts: true },
+              },
+            },
+          },
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 2,
+      }),
+      prisma.quizAttempt.findMany({
+        where: {
+          studentId: userId,
+          quiz: { courseId },
+        },
+        include: {
+          quiz: { select: { questions: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+      }),
+      prisma.assignment.findMany({
+        where: {
+          courseId,
+          studentId: userId,
+          score: { not: null },
+        },
+        select: { title: true, score: true, aiFeedback: true },
+        orderBy: { createdAt: 'desc' },
+        take: 3,
+      }),
+    ]);
 
     if (!course) {
       throw new AppError(404, 'Course not found');
@@ -41,61 +94,109 @@ export class StudyPlanService {
       );
     }
 
-    // 2. Collect material topics from summaries and names
-    const materialTopics = course.materials
-      .filter((m) => m.status === 'READY')
-      .map((m) => {
-        const cleanName = m.name.replace(/\.[^/.]+$/, '');
-        return m.summary ? `${cleanName}: ${m.summary.slice(0, 100)}...` : cleanName;
-      });
-
-    // 3. Collect weak topics from user's past quiz attempts in this course
-    const attempts = await prisma.quizAttempt.findMany({
-      where: {
-        studentId: userId,
-        quiz: { courseId },
-      },
-      include: {
-        quiz: { select: { questions: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 5,
+    // 2. Collect material topics with summary & size metadata
+    const readyMaterials = course.materials.filter((m) => m.status === 'READY');
+    const materialMetrics = readyMaterials.map((m) => {
+      const cleanName = m.name.replace(/\.[^/.]+$/, '');
+      return {
+        name: cleanName,
+        summarySnippet: m.summary ? m.summary.slice(0, 180) : undefined,
+        chunksCount: m.totalChunks || undefined,
+      };
     });
+    const materialTopicStrings = materialMetrics.map((m) =>
+      m.summarySnippet ? `${m.name}: ${m.summarySnippet}...` : m.name
+    );
 
+    // 3. Collect curriculum lesson units & micro-check weak concepts
+    const lessonUnits = tracks.flatMap((t) =>
+      t.units.map((u) => {
+        const prog = u.progress[0];
+        return {
+          title: u.title,
+          moduleTitle: u.moduleTitle,
+          estimatedMinutes: u.estimatedMinutes || 20,
+          completed: Boolean(prog?.completed),
+          weakConcepts: Array.isArray(prog?.weakConcepts)
+            ? (prog.weakConcepts as string[])
+            : [],
+        };
+      })
+    );
+    const pendingLessonTitles = lessonUnits
+      .filter((u) => !u.completed)
+      .map((u) => `${u.moduleTitle}: ${u.title}`);
+
+    // 4. Collect weak topics from quiz attempts + lesson micro-checks
     const weakTopics: string[] = [];
+    let quizScoreSum = 0;
+    let quizScoreCount = 0;
     for (const att of attempts) {
+      if (typeof att.score === 'number') {
+        quizScoreSum += att.score;
+        quizScoreCount += 1;
+      }
       const questions = (att.quiz.questions as unknown as QuizQuestion[]) || [];
       const answers = (att.answers as number[]) || [];
       questions.forEach((q, i) => {
         if (answers[i] !== undefined && answers[i] !== q.correctAnswer) {
-          weakTopics.push(q.question);
+          weakTopics.push(q.question.slice(0, 110));
         }
       });
     }
+    for (const u of lessonUnits) {
+      for (const wc of u.weakConcepts) {
+        if (wc) weakTopics.push(String(wc));
+      }
+    }
+    const dedupedWeakTopics = Array.from(new Set(weakTopics)).slice(0, 8);
+    const averageQuizScore =
+      quizScoreCount > 0 ? quizScoreSum / quizScoreCount : null;
 
-    // Limit hoursPerWeek bounds
-    const hoursPerWeek = Math.min(Math.max(input.hoursPerWeek || 5, 1), 60);
+    // 5. Collect assignment gaps where score < 8/10
+    const assignmentGaps = assignments
+      .filter((a) => typeof a.score === 'number' && a.score < 8)
+      .map((a) => `${a.title} (${a.score}/10)`);
 
-    // 4. Generate structured plan via Google Gemini and initialize interactive task checkboxes
+    const hoursPerWeek = Math.min(Math.max(input.hoursPerWeek || 6, 1), 60);
+    const examDate = input.examDate?.trim() || undefined;
+    const pacePreference: PacePreference = input.pacePreference || 'adaptive';
+
+    // 6. Compute algorithmic horizon blueprint (learn / practice / spaced revision / mock exams)
+    const planningCtx: PlanningContextMetrics = {
+      courseTitle: course.title,
+      materialTopics: materialMetrics,
+      lessonUnits,
+      weakTopics: dedupedWeakTopics,
+      assignmentGaps,
+      averageQuizScore,
+    };
+
+    const blueprint = buildAlgorithmicBlueprint(planningCtx, {
+      hoursPerWeek,
+      examDate,
+      pacePreference,
+    });
+
+    // 7. Generate rich structured schedule via Gemini guided by the algorithmic blueprint
     const generatedPlan = await generateStudyPlan(
-      materialTopics,
-      weakTopics.slice(0, 5),
+      materialTopicStrings,
+      dedupedWeakTopics,
       {
         hoursPerWeek,
-        examDate: input.examDate?.trim() || undefined,
+        examDate,
         goal: input.goal?.trim() || undefined,
+        blueprint,
+        pendingLessonTitles,
+        assignmentGaps,
+        averageQuizScore,
       }
     );
 
-    const planData = {
-      ...generatedPlan,
-      weeklySchedule: generatedPlan.weeklySchedule.map((item) => ({
-        ...item,
-        completedTasks: item.tasks.map(() => false),
-      })),
-    };
+    // 8. Normalize stages, initialize interactive checkboxes, phase metadata & DAG links
+    const planData = normalizeGeneratedStudyPlan(generatedPlan, blueprint);
 
-    // 5. Store / Upsert as StudyPlan (one per user per course)
+    // 9. Store / Upsert as StudyPlan (one per user per course)
     const studyPlan = await prisma.studyPlan.upsert({
       where: {
         studentId_courseId: {

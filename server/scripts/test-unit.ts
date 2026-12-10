@@ -23,6 +23,10 @@ async function main() {
   const { aiTelemetry, extractUsageMeta } = await import('../src/lib/telemetry');
   const { openApiSpec, renderDocsHtml } = await import('../src/docs/openapi');
   const { signGuestToken, verifyGuestToken } = await import('../src/lib/guestAuth');
+  const {
+    buildAlgorithmicBlueprint,
+    normalizeGeneratedStudyPlan,
+  } = await import('../src/lib/studyPlanner');
   const { prisma } = await import('../src/lib/prisma');
   const { app } = await import('../src/app');
 
@@ -398,6 +402,65 @@ async function main() {
       };
       assert.ok('/api/assistant/chat' in docsJson.paths);
       assert.ok('/api/assistant/nudge' in docsJson.paths);
+    });
+
+    await runCase('Algorithmic study planner handles extended surplus vs tight sprint horizons', () => {
+      const sparseCourseCtx = {
+        courseTitle: 'Organic Chemistry I',
+        materialTopics: [
+          { name: 'SN1 vs SN2 Reactions', chunksCount: 8 },
+          { name: 'Stereochemistry Basics', chunksCount: 6 },
+        ],
+        lessonUnits: [],
+        weakTopics: ['E2 anti-periplanar geometry'],
+        assignmentGaps: [],
+        averageQuizScore: 68,
+      };
+
+      const now = Date.UTC(2026, 0, 1, 0, 0, 0);
+      // 70 days ahead at 8 hrs/week = 80 available hrs vs ~4.5h core workload -> EXTENDED_MASTERY
+      const extended = buildAlgorithmicBlueprint(sparseCourseCtx, {
+        hoursPerWeek: 8,
+        examDate: '2026-03-12',
+        pacePreference: 'adaptive',
+        nowMs: now,
+      });
+      assert.equal(extended.horizonProfile, 'EXTENDED_MASTERY');
+      assert.ok(extended.revisionCyclesPlanned >= 2);
+      assert.ok(extended.mockExamsPlanned >= 2);
+      assert.ok(extended.slots.length >= 8);
+
+      // Tight 5-day deadline -> SPRINT
+      const sprint = buildAlgorithmicBlueprint(sparseCourseCtx, {
+        hoursPerWeek: 6,
+        examDate: '2026-01-06',
+        nowMs: now,
+      });
+      assert.equal(sprint.horizonProfile, 'SPRINT');
+      assert.ok(sprint.mockExamsPlanned >= 1);
+
+      const normalized = normalizeGeneratedStudyPlan(
+        {
+          title: 'Organic Chemistry Mastery Roadmap',
+          overview: 'Structured plan with spaced cycles and timed mocks.',
+          weeklySchedule: extended.slots.map((slot, i) => ({
+            id: slot.id,
+            period: slot.period,
+            phase: slot.phase,
+            topic: `Stage ${i + 1}`,
+            tasks: ['Task A', 'Task B'],
+            estimatedHours: slot.targetHours,
+            dependsOn: slot.dependsOn,
+          })),
+          tips: ['Practice retrieval before re-reading.'],
+        },
+        extended
+      );
+
+      assert.equal(normalized.weeklySchedule.length, extended.slots.length);
+      assert.deepEqual(normalized.weeklySchedule[0]?.completedTasks, [false, false]);
+      assert.equal(normalized.metadata?.horizonProfile, 'EXTENDED_MASTERY');
+      assert.ok((normalized.metadata?.mockExamsPlanned || 0) >= 2);
     });
   } finally {
     (prisma.user as any).findUnique = origUserFindUnique;

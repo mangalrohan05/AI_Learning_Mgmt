@@ -93,6 +93,48 @@ export type CourseUploadPolicy = 'OWNER_ONLY' | 'COLLABORATIVE';
 export type CurriculumSourceType = 'SYLLABUS' | 'TOPIC' | 'MATERIALS' | 'HYBRID';
 export type TeachingLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXAM_PREP';
 export type DeepDiveMode = 'deeper' | 'simplify' | 'example' | 'custom';
+export type StudyPhase = 'learn' | 'practice' | 'revision' | 'mock_exam' | 'final_review';
+export type HorizonProfile = 'SPRINT' | 'BALANCED' | 'EXTENDED_MASTERY';
+export type PacePreference = 'adaptive' | 'revision_heavy' | 'exam_focused';
+
+export interface StudyPlanScheduleItem {
+  id?: string;
+  period: string;
+  phase?: StudyPhase;
+  topic: string;
+  focusSummary?: string;
+  milestoneTag?: string;
+  tasks: string[];
+  completedTasks?: boolean[];
+  estimatedHours: number;
+  dependsOn?: string[];
+}
+
+export interface StudyPlanMetadata {
+  horizonProfile: HorizonProfile;
+  pacePreference: PacePreference;
+  daysRemaining: number;
+  totalAvailableHours: number;
+  coreWorkloadHours: number;
+  mockExamsPlanned: number;
+  revisionCyclesPlanned: number;
+  strategyRationale: string;
+  phaseHourBudget: Record<StudyPhase, number>;
+}
+
+export interface StudyPlanData {
+  id: string;
+  courseId: string;
+  studentId: string;
+  plan: {
+    title: string;
+    overview: string;
+    weeklySchedule: StudyPlanScheduleItem[];
+    tips: string[];
+    metadata?: StudyPlanMetadata;
+  };
+  updatedAt: string;
+}
 
 export interface LessonUnitSummary {
   id: string;
@@ -698,74 +740,28 @@ export const api = {
   createStudyPlan: (
     token: string,
     courseId: string,
-    data: { hoursPerWeek: number; examDate?: string; goal?: string }
+    data: {
+      hoursPerWeek: number;
+      examDate?: string;
+      goal?: string;
+      pacePreference?: PacePreference;
+    }
   ) =>
-    apiClient<{
-      id: string;
-      courseId: string;
-      studentId: string;
-      plan: {
-        title: string;
-        overview: string;
-        weeklySchedule: {
-          period: string;
-          topic: string;
-          tasks: string[];
-          completedTasks?: boolean[];
-          estimatedHours: number;
-        }[];
-        tips: string[];
-      };
-      updatedAt: string;
-    }>(`/api/courses/${courseId}/study-plan`, {
+    apiClient<StudyPlanData>(`/api/courses/${courseId}/study-plan`, {
       method: 'POST',
       token,
       body: JSON.stringify(data),
     }),
 
   getStudyPlan: (token: string, courseId: string) =>
-    apiClient<{
-      id: string;
-      courseId: string;
-      studentId: string;
-      plan: {
-        title: string;
-        overview: string;
-        weeklySchedule: {
-          period: string;
-          topic: string;
-          tasks: string[];
-          completedTasks?: boolean[];
-          estimatedHours: number;
-        }[];
-        tips: string[];
-      };
-      updatedAt: string;
-    } | null>(`/api/courses/${courseId}/study-plan`, { token }),
+    apiClient<StudyPlanData | null>(`/api/courses/${courseId}/study-plan`, { token }),
 
   toggleStudyPlanTask: (
     token: string,
     courseId: string,
     data: { scheduleIndex: number; taskIndex: number; completed: boolean }
   ) =>
-    apiClient<{
-      id: string;
-      courseId: string;
-      studentId: string;
-      plan: {
-        title: string;
-        overview: string;
-        weeklySchedule: {
-          period: string;
-          topic: string;
-          tasks: string[];
-          completedTasks?: boolean[];
-          estimatedHours: number;
-        }[];
-        tips: string[];
-      };
-      updatedAt: string;
-    }>(`/api/courses/${courseId}/study-plan/task`, {
+    apiClient<StudyPlanData>(`/api/courses/${courseId}/study-plan/task`, {
       method: 'PATCH',
       token,
       body: JSON.stringify(data),
