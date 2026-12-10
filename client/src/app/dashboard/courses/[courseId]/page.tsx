@@ -79,6 +79,7 @@ export default function CourseDetailPage({
   const [editSaving, setEditSaving] = useState(false);
   const [regeneratingCode, setRegeneratingCode] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('materials');
+  const [studyPlanVersion, setStudyPlanVersion] = useState(0);
 
   useEffect(() => {
     const param = new URLSearchParams(window.location.search).get('tab');
@@ -632,12 +633,18 @@ export default function CourseDetailPage({
 
         {/* Tab 4: Study Plan */}
         <TabsContent value="study-plan" className="space-y-6">
-          <CourseStudyPlan courseId={courseId} />
+          <CourseStudyPlan courseId={courseId} refreshTrigger={studyPlanVersion} />
         </TabsContent>
 
         {/* Tab 5: Assignments */}
         <TabsContent value="assignments" className="space-y-6">
-          <CourseAssignments courseId={courseId} />
+          <CourseAssignments
+            courseId={courseId}
+            onStudyReplanned={() => {
+              setStudyPlanVersion((v) => v + 1);
+              setActiveTab('study-plan');
+            }}
+          />
         </TabsContent>
       </Tabs>
 

@@ -42,14 +42,14 @@ export class AuthController {
       try {
         const starterCourses = await prisma.course.findMany({
           where: {
-            id: { in: ['seed_course_ml_01', 'seed_course_ds_01'] },
+            id: { startsWith: 'seed_course_' },
             visibility: 'PUBLIC',
           },
           select: { id: true },
         });
         if (starterCourses.length > 0) {
           await prisma.enrollment.createMany({
-            data: starterCourses.map((c) => ({ userId: user.id, courseId: c.id })),
+            data: starterCourses.slice(0, 5).map((c) => ({ userId: user.id, courseId: c.id })),
             skipDuplicates: true,
           });
         }

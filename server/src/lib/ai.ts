@@ -594,6 +594,7 @@ export async function generateStudyPlan(
     blueprint?: import('./studyPlanner').AlgorithmicStudyBlueprint;
     pendingLessonTitles?: string[];
     assignmentGaps?: string[];
+    goodTopics?: string[];
     averageQuizScore?: number | null;
   }
 ): Promise<StudyPlanData> {
@@ -633,7 +634,8 @@ Output format: JSON object strictly matching:
 - Course Materials: ${materialTopics.join(' | ') || 'General course syllabus'}
 - Uncompleted Curriculum Lessons: ${options.pendingLessonTitles && options.pendingLessonTitles.length > 0 ? options.pendingLessonTitles.slice(0, 12).join(', ') : 'None tracked yet'}
 - Recent Average Quiz Score: ${typeof options.averageQuizScore === 'number' ? `${Math.round(options.averageQuizScore)}%` : 'No quiz attempts yet'}
-- Identified Weak Areas (from Quizzes & Micro-Checks): ${weakTopics.length > 0 ? weakTopics.join(', ') : 'None identified yet'}
+- Identified Weak Areas (from Quizzes, Micro-Checks & Assignment Evaluation): ${weakTopics.length > 0 ? weakTopics.join(', ') : 'None identified yet'}
+- Confirmed Strengths (keep light review only, avoid over-allocating time): ${options.goodTopics && options.goodTopics.length > 0 ? options.goodTopics.join(', ') : 'None flagged yet'}
 - Assignment Feedback Gaps: ${options.assignmentGaps && options.assignmentGaps.length > 0 ? options.assignmentGaps.join('; ') : 'None logged yet'}
 
 ${blueprintText}
@@ -649,45 +651,124 @@ Generate the complete JSON study plan:`;
   );
 }
 
+export const GeneratedAssignmentSchema = z.object({
+  title: z.string(),
+  prompt: z.string(),
+  rubric: z.object({
+    difficulty: z.enum(['easy', 'medium', 'hard']),
+    assignmentType: z.string(),
+    estimatedMinutes: z.number(),
+    focusTopics: z.array(z.string()),
+    criteria: z.array(z.string()),
+    sampleLengthHint: z.string(),
+  }),
+});
+export type GeneratedAssignmentTask = z.infer<typeof GeneratedAssignmentSchema>;
+
+/**
+ * Generates an applied multi-part assignment prompt & grading rubric strictly from course content
+ */
+export async function generateAssignmentTask(options: {
+  courseTitle: string;
+  courseDescription?: string;
+  courseContext: string;
+  topic?: string;
+  difficulty?: 'easy' | 'medium' | 'hard';
+  assignmentType?: 'analytical' | 'problem_solving' | 'case_study' | 'short_answer';
+  weakTopics?: string[];
+}): Promise<GeneratedAssignmentTask> {
+  const difficulty = options.difficulty || 'medium';
+  const assignmentType = options.assignmentType || 'analytical';
+
+  const systemPrompt = `You are a university instructor designing an authentic graded course assignment.
+Generate a structured, non-trivial assignment task strictly grounded in the course materials below so the student cannot pass with superficial definitions alone.
+Output JSON strictly matching:
+- "title": string (concise, academic title)
+- "prompt": string (well-structured Markdown with clear context + 3 specific numbered tasks/questions requiring reasoning, application, derivations, comparisons, or worked examples)
+- "rubric":
+    - "difficulty": "${difficulty}"
+    - "assignmentType": "${assignmentType}"
+    - "estimatedMinutes": number (20 to 60)
+    - "focusTopics": array of 2-4 concise topic tags covered by the assignment
+    - "criteria": array of 3-5 specific grading rubric criteria (each mentioning what full-credit work must show)
+    - "sampleLengthHint": string (e.g. "250–400 words with worked reasoning for parts 1–3")`;
+
+  const userPrompt = `Course: ${options.courseTitle}
+${options.courseDescription ? `Description: ${options.courseDescription}` : ''}
+Requested Difficulty: ${difficulty}
+Assignment Format: ${assignmentType}
+Requested Topic Focus: ${options.topic || 'Core high-yield concepts from course materials'}
+Student Weak Areas to Probe: ${options.weakTopics && options.weakTopics.length > 0 ? options.weakTopics.join(', ') : 'None prioritized'}
+
+Course Materials & Context:
+${options.courseContext.slice(0, 8000)}
+
+Generate JSON assignment task:`;
+
+  return await invokeStructuredJson(
+    systemPrompt,
+    userPrompt,
+    GeneratedAssignmentSchema,
+    longOutputModel,
+    'GenerateAssignment'
+  );
+}
+
+export const RubricScoreItemSchema = z.object({
+  criterion: z.string(),
+  earned: z.number().min(0),
+  max: z.number().positive(),
+  comment: z.string(),
+});
+
 export const AssignmentFeedbackSchema = z.object({
   score: z.number().min(0).max(10),
+  verdict: z.enum([
+    'Needs Major Revision',
+    'Developing',
+    'Solid Pass',
+    'Strong Mastery',
+  ]),
   summary: z.string(),
   strengths: z.array(z.string()),
   weaknesses: z.array(z.string()),
   suggestions: z.array(z.string()),
+  goodTopics: z.array(z.string()),
+  weakTopics: z.array(z.string()),
+  rubricBreakdown: z.array(RubricScoreItemSchema),
 });
 export type AssignmentFeedback = z.infer<typeof AssignmentFeedbackSchema>;
 
 /**
- * Evaluates an assignment submission and produces rubric-based feedback and score out of 10
+ * Evaluates an assignment submission using strict academic standards ("hard score" out of 10),
+ * surfacing strengths, specific lacking areas, rubric breakdown, and topic tags for study replanning.
  */
 export async function evaluateAssignmentText(
   submissionText: string,
-  courseContext: string
+  courseContext: string,
+  assignmentPrompt?: string | null,
+  rubricCriteria?: string[]
 ): Promise<AssignmentFeedback> {
-  const systemPrompt = `You are a professor grading a student assignment.
-Review the work fairly against college standards and the course context. Write naturally and specifically, without generic filler.
-Provide:
-- "score": number from 0 to 10 (decimals like 8.5 allowed)
-- "summary": string (clear, concise overall feedback)
-- "strengths": array of 2-4 strings (what worked well)
-- "weaknesses": array of 1-3 strings (what was missing or unclear)
-- "suggestions": array of 2-4 strings (specific ways to improve the work)
-Output format: JSON object matching this schema strictly.`;
+  const systemPrompt = `You are a strict, rigorous university grader evaluating a student's assignment submission.
+GRADING DISCIPLINE (HARD-SCORE STANDARD):
+- Grade strictly against the assignment prompt requirements, grading criteria, and course material accuracy. Do NOT award generous sympathy points.
+- Score scale out of 10:
+  - 0.0 to 3.0 ("Needs Major Revision"): off-topic, factually wrong, trivial one-liner, or skips most prompt parts.
+  - 3.5 to 5.5 ("Developing"): captures partial intuition but lacks technical precision, misses sub-questions, or contains conceptual errors.
+  - 6.0 to 8.0 ("Solid Pass"): accurate and answers the prompt coherently, though some edge cases, depth, or examples could be stronger.
+  - 8.5 to 10.0 ("Strong Mastery"): strictly earned ONLY when all prompt parts are addressed accurately, deeply, and with concrete reasoning/evidence.
+- Clearly separate what the student demonstrated WELL vs where they are specifically LACKING.
+- Provide concise topic tags in "goodTopics" (1-4 concepts shown well) and "weakTopics" (1-4 concepts lacking or missed — crucial so the student can replan their study schedule around these gaps).
+- Provide a granular "rubricBreakdown" (3-4 criteria summing up cleanly to 10 max points total, showing earned vs max marks).
+Output format: JSON strictly matching this schema.`;
 
-  const userPrompt = `Course Context:
-${courseContext.slice(0, 6000) || 'General college-level coursework'}
-
-Student Assignment Submission:
-${submissionText.slice(0, 15000)}
-
-Generate JSON evaluation:`;
+  const userPrompt = `${assignmentPrompt ? `ASSIGNMENT PROMPT GIVEN TO STUDENT:\n${assignmentPrompt.slice(0, 3500)}\n\n` : ''}${rubricCriteria && rubricCriteria.length > 0 ? `RUBRIC CRITERIA:\n- ${rubricCriteria.join('\n- ')}\n\n` : ''}COURSE REFERENCE CONTEXT:\n${courseContext.slice(0, 6000) || 'General college-level coursework'}\n\nSTUDENT SUBMISSION:\n${submissionText.slice(0, 15000)}\n\nGenerate strict JSON evaluation:`;
 
   return await invokeStructuredJson(
     systemPrompt,
     userPrompt,
     AssignmentFeedbackSchema,
-    chatModel,
-    'AssignmentFeedback'
+    longOutputModel,
+    'EvaluateAssignmentStrict'
   );
 }

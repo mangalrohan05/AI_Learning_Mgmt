@@ -105,8 +105,15 @@ export function buildAlgorithmicBlueprint(
   options: {
     hoursPerWeek: number;
     examDate?: string;
+    spanDays?: number;
     pacePreference?: PacePreference;
     nowMs?: number;
+    evaluationContext?: {
+      assignmentTitle: string;
+      score: number;
+      weakTopics: string[];
+      goodTopics: string[];
+    };
   }
 ): AlgorithmicStudyBlueprint {
   const hoursPerWeek = clamp(Number(options.hoursPerWeek) || 6, 1, 60);
@@ -117,7 +124,10 @@ export function buildAlgorithmicBlueprint(
   let daysRemaining = 28;
   let hasExplicitDeadline = false;
 
-  if (options.examDate) {
+  if (typeof options.spanDays === 'number' && Number.isFinite(options.spanDays) && options.spanDays >= 2) {
+    daysRemaining = clamp(Math.round(options.spanDays), 2, 365);
+    hasExplicitDeadline = true;
+  } else if (options.examDate) {
     const parsed = new Date(`${options.examDate.trim()}T23:59:59Z`).getTime();
     if (Number.isFinite(parsed)) {
       hasExplicitDeadline = true;
@@ -182,8 +192,9 @@ export function buildAlgorithmicBlueprint(
   const mockExamsPlanned = slots.filter((s) => s.phase === 'mock_exam').length;
   const revisionCyclesPlanned = slots.filter((s) => s.phase === 'revision').length;
 
-  const strategyRationale =
-    horizonProfile === 'EXTENDED_MASTERY'
+  const strategyRationale = options.evaluationContext
+    ? `Recalibrated ${Math.round(daysRemaining)}-day remediation plan after "${options.evaluationContext.assignmentTitle}" (${options.evaluationContext.score}/10): shifts focus heavily toward weak gaps (${options.evaluationContext.weakTopics.slice(0, 3).join(', ') || 'targeted errors'}) while condensing strengths (${options.evaluationContext.goodTopics.slice(0, 2).join(', ') || 'mastered topics'}).`
+    : horizonProfile === 'EXTENDED_MASTERY'
       ? `Your ${Math.round(daysRemaining)}-day window (~${totalAvailableHours}h) exceeds core study (~${coreWorkloadHours}h) by ${slackRatio}x, so the plan builds ${revisionCyclesPlanned} spaced-repetition cycles and ${mockExamsPlanned} timed mock exams instead of stretching topics thin.`
       : horizonProfile === 'SPRINT'
         ? `Tight ${Math.round(daysRemaining)}-day sprint (~${totalAvailableHours}h for ~${coreWorkloadHours}h core): prioritizes high-yield concepts first, weak-area triage, and a rapid timed mock simulation.`

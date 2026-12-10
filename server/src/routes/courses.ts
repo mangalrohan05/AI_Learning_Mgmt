@@ -50,6 +50,11 @@ const assignmentParamSchema = z.object({
   assignmentId: z.string().min(1, 'Assignment ID is required'),
 });
 
+const studyPlanParamSchema = z.object({
+  id: z.string().min(1, 'Course ID is required'),
+  planId: z.string().min(1, 'Plan ID is required'),
+});
+
 const chatBodySchema = z.object({
   question: z
     .string()
@@ -87,16 +92,35 @@ const generateQuizSchema = z.object({
 });
 
 const studyPlanSchema = z.object({
-  hoursPerWeek: z.number().min(1).max(60).default(5),
+  hoursPerWeek: z.number().min(1).max(60).default(6),
   examDate: z.string().optional(),
-  goal: z.string().max(300).optional(),
+  spanDays: z.number().int().min(2).max(365).optional(),
+  spanKey: z.string().trim().max(40).optional(),
+  label: z.string().trim().max(80).optional(),
+  goal: z.string().max(400).optional(),
+  pacePreference: z.enum(['adaptive', 'revision_heavy', 'exam_focused']).optional(),
+});
+
+const replanFromEvalSchema = z.object({
+  assignmentId: z.string().min(1, 'Assignment ID is required'),
+  targetDays: z.number().int().min(5).max(90).optional(),
+  hoursPerWeek: z.number().min(1).max(60).optional(),
   pacePreference: z.enum(['adaptive', 'revision_heavy', 'exam_focused']).optional(),
 });
 
 const toggleStudyTaskSchema = z.object({
+  planId: z.string().optional(),
   scheduleIndex: z.number().int().min(0),
   taskIndex: z.number().int().min(0),
   completed: z.boolean(),
+});
+
+const generateAssignmentSchema = z.object({
+  topic: z.string().trim().max(160).optional(),
+  difficulty: z.enum(['easy', 'medium', 'hard']).optional(),
+  assignmentType: z
+    .enum(['analytical', 'problem_solving', 'case_study', 'short_answer'])
+    .optional(),
 });
 
 const curriculumTrackParamSchema = z.object({
@@ -240,7 +264,23 @@ router.post(
   studyPlanController.createOrReplace
 );
 
-// GET /api/courses/:id/study-plan - Retrieve current study plan
+// POST /api/courses/:id/study-plan/replan - Replan schedule directly from assignment evaluation gaps
+router.post(
+  '/:id/study-plan/replan',
+  aiRateLimiter,
+  validate(courseIdParamSchema, 'params'),
+  validate(replanFromEvalSchema),
+  studyPlanController.replanFromEvaluation
+);
+
+// GET /api/courses/:id/study-plans - List all multi-time-span plans for user in course
+router.get(
+  '/:id/study-plans',
+  validate(courseIdParamSchema, 'params'),
+  studyPlanController.listPlans
+);
+
+// GET /api/courses/:id/study-plan - Retrieve latest active study plan
 router.get(
   '/:id/study-plan',
   validate(courseIdParamSchema, 'params'),
@@ -255,7 +295,32 @@ router.patch(
   studyPlanController.toggleTask
 );
 
-// POST /api/courses/:id/assignments - Evaluate assignment (text or file upload)
+// DELETE /api/courses/:id/study-plan/:planId - Remove a saved study plan span
+router.delete(
+  '/:id/study-plan/:planId',
+  validate(studyPlanParamSchema, 'params'),
+  studyPlanController.deletePlan
+);
+
+// POST /api/courses/:id/assignments/generate - Auto-generate course assignment prompt & rubric
+router.post(
+  '/:id/assignments/generate',
+  aiRateLimiter,
+  validate(courseIdParamSchema, 'params'),
+  validate(generateAssignmentSchema),
+  assignmentController.generate
+);
+
+// POST /api/courses/:id/assignments/:assignmentId/submit - Submit response against generated assignment & hard-grade
+router.post(
+  '/:id/assignments/:assignmentId/submit',
+  aiRateLimiter,
+  validate(assignmentParamSchema, 'params'),
+  upload.single('file'),
+  assignmentController.submitAssigned
+);
+
+// POST /api/courses/:id/assignments - Direct evaluation fallback (text or file upload)
 router.post(
   '/:id/assignments',
   aiRateLimiter,

@@ -193,58 +193,60 @@ test.describe('AI LMS Smoke E2E', () => {
     expect(nudgeCalls).toBe(nudgesBeforeReload);
   });
 
-  test('study planner renders real-time animated flowchart and updates node states live on task checks', async ({
+  test('study planner renders multi-span animated flowchart and updates node states live on task checks', async ({
     page,
   }) => {
-    const initialPlan = {
-      id: 'plan_e2e_1',
+    const planMonth = {
+      id: 'plan_e2e_month',
       courseId: 'course_e2e_1',
       studentId: 'guest_db_1',
+      spanKey: '1_month',
+      label: '1-Month Mastery Plan',
       updatedAt: '2026-12-11T00:00:00.000Z',
       plan: {
-        title: '90-Day Organic Chemistry Mastery Roadmap',
+        title: '1-Month Organic Chemistry Mastery Roadmap',
         overview: 'Progressive learning, spaced retrieval, and timed mocks.',
         metadata: {
           horizonProfile: 'EXTENDED_MASTERY',
           pacePreference: 'adaptive',
-          daysRemaining: 90,
-          totalAvailableHours: 77,
+          daysRemaining: 30,
+          totalAvailableHours: 26,
           coreWorkloadHours: 10,
           mockExamsPlanned: 2,
           revisionCyclesPlanned: 2,
           strategyRationale:
-            'Your 90-day window builds spaced-repetition cycles and timed mock exams instead of stretching topics thin.',
+            'Your 30-day window builds spaced-repetition cycles and timed mock exams instead of stretching topics thin.',
           phaseHourBudget: {
-            learn: 28,
-            practice: 12,
-            revision: 20,
-            mock_exam: 12,
-            final_review: 5,
+            learn: 10,
+            practice: 5,
+            revision: 6,
+            mock_exam: 3,
+            final_review: 2,
           },
         },
         weeklySchedule: [
           {
             id: 'stage_1',
-            period: 'Weeks 1–2',
+            period: 'Week 1',
             phase: 'learn',
             milestoneTag: 'Foundation',
             topic: 'Core Mechanisms & Stereochemistry',
             focusSummary: 'Build mental models before timed practice.',
             tasks: ['Summarize substitution pathways', 'Complete practice reactions'],
             completedTasks: [false, false],
-            estimatedHours: 14,
+            estimatedHours: 8,
             dependsOn: [],
           },
           {
             id: 'stage_2',
-            period: 'Weeks 3–4',
+            period: 'Week 2',
             phase: 'revision',
             milestoneTag: 'Spaced Cycle #1',
             topic: 'Active Recall & Mixed Retrieval',
             focusSummary: '7-day spaced retrieval review without notes.',
             tasks: ['Write synthesis map from memory'],
             completedTasks: [false],
-            estimatedHours: 8,
+            estimatedHours: 5,
             dependsOn: ['stage_1'],
           },
         ],
@@ -252,7 +254,22 @@ test.describe('AI LMS Smoke E2E', () => {
       },
     };
 
-    const currentPlan = JSON.parse(JSON.stringify(initialPlan));
+    const planTwoWeek = {
+      ...planMonth,
+      id: 'plan_e2e_2wk',
+      spanKey: '2_week',
+      label: '2-Week Focused Sprint',
+      plan: {
+        ...planMonth.plan,
+        title: '2-Week Exam Sprint Roadmap',
+        metadata: { ...planMonth.plan.metadata, horizonProfile: 'BALANCED', daysRemaining: 14 },
+      },
+    };
+
+    const allPlans = [
+      JSON.parse(JSON.stringify(planMonth)),
+      JSON.parse(JSON.stringify(planTwoWeek)),
+    ];
 
     await page.context().addCookies([
       {
@@ -310,32 +327,35 @@ test.describe('AI LMS Smoke E2E', () => {
       await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
     });
 
-    await page.route('**/api/courses/course_e2e_1/study-plan', async (route) => {
+    await page.route('**/api/courses/course_e2e_1/study-plans', async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(currentPlan),
+        body: JSON.stringify(allPlans),
       });
     });
 
     await page.route('**/api/courses/course_e2e_1/study-plan/task', async (route) => {
       const body = route.request().postDataJSON() as {
+        planId?: string;
         scheduleIndex: number;
         taskIndex: number;
         completed: boolean;
       };
-      currentPlan.plan.weeklySchedule[body.scheduleIndex].completedTasks[body.taskIndex] =
+      const target = allPlans.find((p) => p.id === body.planId) || allPlans[0];
+      target.plan.weeklySchedule[body.scheduleIndex].completedTasks[body.taskIndex] =
         body.completed;
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(currentPlan),
+        body: JSON.stringify(target),
       });
     });
 
     await page.goto('/dashboard/courses/course_e2e_1?tab=study-plan');
 
     await expect(page.getByText('Extended Mastery')).toBeVisible();
+    await expect(page.getByRole('button', { name: /2-Week Focused Sprint \(14d\)/i })).toBeVisible();
     const flowchart = page.getByLabel('Real-time study plan flowchart');
     await expect(flowchart).toBeVisible();
 
@@ -352,5 +372,188 @@ test.describe('AI LMS Smoke E2E', () => {
     await page.getByLabel('Complete practice reactions').first().click();
     await expect(node1).toHaveAttribute('data-flow-status', 'completed');
     await expect(node2).toHaveAttribute('data-flow-status', 'active_next');
+
+    // Switch span pill cleanly to 2-Week Sprint
+    await page.getByRole('button', { name: /2-Week Focused Sprint \(14d\)/i }).click();
+    await expect(page.getByText('2-Week Exam Sprint Roadmap')).toBeVisible();
+  });
+
+  test('assignments auto-load, evaluate strictly with lacking areas, and trigger study replan', async ({
+    page,
+  }) => {
+    const assignRow = {
+      id: 'assign_e2e_1',
+      courseId: 'course_e2e_1',
+      studentId: 'guest_db_1',
+      title: 'Substitution vs Elimination Case Analysis',
+      prompt: 'Compare SN2 inversion vs E2 anti-periplanar geometry with examples.',
+      rubric: {
+        difficulty: 'medium',
+        assignmentType: 'analytical',
+        estimatedMinutes: 30,
+        focusTopics: ['SN2 kinetics', 'E2 anti-periplanar'],
+        criteria: ['States SN2 backside attack', 'Explains trans-diaxial E2 geometry'],
+      },
+      status: 'ASSIGNED',
+      content: '',
+      score: null as number | null,
+      feedback: null as any,
+      createdAt: '2026-12-11T00:00:00.000Z',
+    };
+
+    const replannedPlan = {
+      id: 'plan_e2e_replan',
+      courseId: 'course_e2e_1',
+      studentId: 'guest_db_1',
+      spanKey: 'evaluation_replan',
+      label: 'Replan (14d): Substitution vs Elimination',
+      updatedAt: '2026-12-11T00:00:00.000Z',
+      plan: {
+        title: 'Remediation Plan — Substitution vs Elimination',
+        overview: 'Focused on repairing E2 trans-diaxial stereochemistry gaps.',
+        metadata: {
+          horizonProfile: 'SPRINT',
+          pacePreference: 'revision_heavy',
+          daysRemaining: 14,
+          totalAvailableHours: 14,
+          coreWorkloadHours: 8,
+          mockExamsPlanned: 1,
+          revisionCyclesPlanned: 1,
+          strategyRationale: 'Recalibrated after 5.5/10 strict evaluation.',
+          phaseHourBudget: { learn: 4, practice: 4, revision: 4, mock_exam: 1, final_review: 1 },
+        },
+        weeklySchedule: [
+          {
+            id: 'stage_1',
+            period: 'Days 1–5',
+            phase: 'practice',
+            milestoneTag: 'Gap Repair',
+            topic: 'Drill Trans-Diaxial E2 Conformers',
+            tasks: ['Solve 6 cyclohexane chair elimination drills'],
+            completedTasks: [false],
+            estimatedHours: 5,
+            dependsOn: [],
+          },
+        ],
+        tips: ['Always draw lowest-energy chair before picking E2 products.'],
+      },
+    };
+
+    const plansList = [replannedPlan];
+
+    await page.context().addCookies([
+      { name: 'ai_lms_guest', value: '1', url: 'http://127.0.0.1:3100' },
+    ]);
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'ai_lms_guest_session',
+        JSON.stringify({
+          token: 'guest.mockpayload.mocksig',
+          expiresAt: '2030-01-01T00:00:00.000Z',
+          user: {
+            id: 'guest_db_1',
+            clerkId: 'guest_e2e_1',
+            email: 'guest_e2e_1@guest.local',
+            name: 'Guest Learner',
+            role: 'STUDENT',
+            isGuest: true,
+            createdAt: '2026-12-11T00:00:00.000Z',
+          },
+        })
+      );
+      window.localStorage.setItem('ai_lms_study_mode', '1');
+    });
+
+    await page.route('**/api/auth/me', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: 'guest_db_1', name: 'Guest Learner', isGuest: true }),
+      });
+    });
+
+    await page.route('**/api/courses/course_e2e_1', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          id: 'course_e2e_1',
+          title: 'Organic Chemistry I',
+          visibility: 'PUBLIC',
+          uploadPolicy: 'OWNER_ONLY',
+          ownerId: 'guest_db_1',
+        }),
+      });
+    });
+
+    await page.route('**/api/materials/course_e2e_1', async (route) => {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    });
+
+    await page.route('**/api/courses/course_e2e_1/assignments', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([assignRow]),
+      });
+    });
+
+    await page.route('**/api/courses/course_e2e_1/assignments/assign_e2e_1/submit', async (route) => {
+      assignRow.status = 'GRADED';
+      assignRow.score = 5.5;
+      assignRow.feedback = {
+        score: 5.5,
+        verdict: 'Developing',
+        summary: 'Good grasp of SN2 backside attack, but E2 axial geometry explanation missed key details.',
+        strengths: ['Clearly identified 180-degree SN2 inversion'],
+        weaknesses: ['Omitted trans-diaxial chair flip requirement for cyclohexane E2'],
+        suggestions: ['Practice drawing chair conformers before identifying anti-H atoms'],
+        goodTopics: ['SN2 kinetics'],
+        weakTopics: ['E2 anti-periplanar geometry'],
+        rubricBreakdown: [
+          { criterion: 'SN2 Mechanism', earned: 4, max: 5, comment: 'Accurate kinematics' },
+          { criterion: 'E2 Geometry', earned: 1.5, max: 5, comment: 'Missed trans-diaxial alignment' },
+        ],
+      };
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(assignRow),
+      });
+    });
+
+    await page.route('**/api/courses/course_e2e_1/study-plans', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(plansList),
+      });
+    });
+
+    await page.route('**/api/courses/course_e2e_1/study-plan/replan', async (route) => {
+      await route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify(replannedPlan),
+      });
+    });
+
+    await page.goto('/dashboard/courses/course_e2e_1?tab=assignments');
+
+    await expect(page.getByText('Substitution vs Elimination Case Analysis').first()).toBeVisible();
+    await expect(page.getByText('Ready to Complete')).toBeVisible();
+
+    await page
+      .getByPlaceholder(/Answer each task above thoroughly/i)
+      .fill('SN2 proceeds via 180-degree backside attack while E2 removes a beta proton.');
+    await page.getByRole('button', { name: 'Submit for Strict Grading' }).click();
+
+    await expect(page.getByText('What You Did Well')).toBeVisible();
+    await expect(page.getByText('Where You Are Lacking')).toBeVisible();
+    await expect(page.getByText('Developing')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Replan (2 Weeks)' }).click();
+    await expect(page.getByText('Remediation Plan — Substitution vs Elimination')).toBeVisible();
   });
 });

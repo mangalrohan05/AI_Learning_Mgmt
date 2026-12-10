@@ -126,6 +126,8 @@ export interface StudyPlanData {
   id: string;
   courseId: string;
   studentId: string;
+  spanKey?: string;
+  label?: string;
   plan: {
     title: string;
     overview: string;
@@ -133,7 +135,49 @@ export interface StudyPlanData {
     tips: string[];
     metadata?: StudyPlanMetadata;
   };
+  createdAt?: string;
   updatedAt: string;
+}
+
+export interface AssignmentRubric {
+  difficulty?: string;
+  assignmentType?: string;
+  estimatedMinutes?: number;
+  focusTopics?: string[];
+  criteria?: string[];
+  sampleLengthHint?: string;
+}
+
+export interface AssignmentFeedbackData {
+  score: number;
+  verdict?: string;
+  summary: string;
+  strengths: string[];
+  weaknesses: string[];
+  suggestions: string[];
+  goodTopics?: string[];
+  weakTopics?: string[];
+  rubricBreakdown?: {
+    criterion: string;
+    earned: number;
+    max: number;
+    comment: string;
+  }[];
+}
+
+export interface CourseAssignmentItem {
+  id: string;
+  courseId: string;
+  studentId: string;
+  title: string;
+  prompt?: string | null;
+  rubric?: AssignmentRubric | null;
+  status?: 'ASSIGNED' | 'GRADED' | string;
+  content?: string;
+  score: number | null;
+  feedback: AssignmentFeedbackData | null;
+  submittedAt?: string | null;
+  createdAt: string;
 }
 
 export interface LessonUnitSummary {
@@ -680,13 +724,16 @@ export const api = {
       token,
     }),
 
-  // ── Phase 3: Study Planner ──────────────────────────────────
+  // ── Phase 3: Study Planner (Multi-Span + Replan) ────────────
   createStudyPlan: (
     token: string,
     courseId: string,
     data: {
       hoursPerWeek: number;
       examDate?: string;
+      spanDays?: number;
+      spanKey?: string;
+      label?: string;
       goal?: string;
       pacePreference?: PacePreference;
     }
@@ -697,13 +744,32 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
+  replanStudyFromEvaluation: (
+    token: string,
+    courseId: string,
+    data: {
+      assignmentId: string;
+      targetDays?: number;
+      hoursPerWeek?: number;
+      pacePreference?: PacePreference;
+    }
+  ) =>
+    apiClient<StudyPlanData>(`/api/courses/${courseId}/study-plan/replan`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  getStudyPlans: (token: string, courseId: string) =>
+    apiClient<StudyPlanData[]>(`/api/courses/${courseId}/study-plans`, { token }),
+
   getStudyPlan: (token: string, courseId: string) =>
     apiClient<StudyPlanData | null>(`/api/courses/${courseId}/study-plan`, { token }),
 
   toggleStudyPlanTask: (
     token: string,
     courseId: string,
-    data: { scheduleIndex: number; taskIndex: number; completed: boolean }
+    data: { planId?: string; scheduleIndex: number; taskIndex: number; completed: boolean }
   ) =>
     apiClient<StudyPlanData>(`/api/courses/${courseId}/study-plan/task`, {
       method: 'PATCH',
@@ -711,16 +777,68 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
-  // ── Phase 3: Assignment Evaluation ──────────────────────────
+  deleteStudyPlan: (token: string, courseId: string, planId: string) =>
+    apiClient<{ success: boolean; message: string }>(
+      `/api/courses/${courseId}/study-plan/${planId}`,
+      {
+        method: 'DELETE',
+        token,
+      }
+    ),
+
+  // ── Phase 3: Auto-Generated Assignments & Strict Evaluation ─
+  generateAssignment: (
+    token: string,
+    courseId: string,
+    data: {
+      topic?: string;
+      difficulty?: 'easy' | 'medium' | 'hard';
+      assignmentType?: 'analytical' | 'problem_solving' | 'case_study' | 'short_answer';
+    } = {}
+  ) =>
+    apiClient<CourseAssignmentItem>(`/api/courses/${courseId}/assignments/generate`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  submitAssignedWork: async (
+    token: string,
+    courseId: string,
+    assignmentId: string,
+    payload: { text?: string; file?: globalThis.File }
+  ): Promise<CourseAssignmentItem> => {
+    const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+    let body: BodyInit;
+
+    if (payload.file) {
+      const formData = new FormData();
+      if (payload.text) formData.append('text', payload.text);
+      formData.append('file', payload.file);
+      body = formData;
+    } else {
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify({ text: payload.text });
+    }
+
+    const res = await fetch(
+      `${API_BASE_URL}/api/courses/${courseId}/assignments/${assignmentId}/submit`,
+      { method: 'POST', headers, body }
+    );
+    const data = await res.json();
+    if (!res.ok) {
+      throw new ApiError(res.status, data.error || 'Failed to grade assignment');
+    }
+    return data;
+  },
+
   submitAssignment: async (
     token: string,
     courseId: string,
     payload: { title?: string; text?: string; file?: globalThis.File }
-  ) => {
-    let body: any;
-    const headers: Record<string, string> = {
-      Authorization: `Bearer ${token}`,
-    };
+  ): Promise<CourseAssignmentItem> => {
+    const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+    let body: BodyInit;
 
     if (payload.file) {
       const formData = new FormData();
@@ -749,24 +867,7 @@ export const api = {
   },
 
   getCourseAssignments: (token: string, courseId: string) =>
-    apiClient<
-      {
-        id: string;
-        courseId: string;
-        studentId: string;
-        title: string;
-        content?: string;
-        score: number;
-        feedback: {
-          score: number;
-          summary: string;
-          strengths: string[];
-          weaknesses: string[];
-          suggestions: string[];
-        } | null;
-        createdAt: string;
-      }[]
-    >(`/api/courses/${courseId}/assignments`, { token }),
+    apiClient<CourseAssignmentItem[]>(`/api/courses/${courseId}/assignments`, { token }),
 
   deleteAssignment: (token: string, courseId: string, assignmentId: string) =>
     apiClient<{ success: boolean; message: string }>(

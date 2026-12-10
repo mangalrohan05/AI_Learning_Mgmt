@@ -3,6 +3,36 @@ import { assignmentService } from '../services/assignmentService';
 import { parseListQuery, sendListResponse } from '../lib/pagination';
 
 export class AssignmentController {
+  public async generate(req: Request, res: Response, next: NextFunction) {
+    try {
+      const assignment = await assignmentService.generateAssignment(
+        req.params.id as string,
+        req.user!.id,
+        req.body || {}
+      );
+      res.status(201).json(assignment);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  public async submitAssigned(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await assignmentService.submitAssignedWork(
+        req.params.id as string,
+        req.params.assignmentId as string,
+        req.user!.id,
+        {
+          text: req.body?.text,
+          file: req.file,
+        }
+      );
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   public async evaluate(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await assignmentService.evaluateAssignment(

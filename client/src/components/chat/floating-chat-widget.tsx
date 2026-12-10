@@ -214,9 +214,15 @@ export function FloatingChatWidget() {
     try {
       const alreadyGreeted = window.localStorage.getItem(GREET_STORAGE_KEY);
       if (!alreadyGreeted) {
-        window.localStorage.setItem(GREET_STORAGE_KEY, '1');
-        const showTimer = window.setTimeout(() => setShowGreeting(true), 320);
-        const hideTimer = window.setTimeout(() => setShowGreeting(false), 6200);
+        const showTimer = window.setTimeout(() => {
+          try {
+            window.localStorage.setItem(GREET_STORAGE_KEY, '1');
+          } catch {
+            // ignore storage failure
+          }
+          setShowGreeting(true);
+        }, 280);
+        const hideTimer = window.setTimeout(() => setShowGreeting(false), 6500);
         return () => {
           window.clearTimeout(showTimer);
           window.clearTimeout(hideTimer);

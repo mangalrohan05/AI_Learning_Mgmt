@@ -230,6 +230,8 @@ model StudyPlan {
   id        String   @id @default(cuid())
   studentId String
   courseId  String
+  spanKey   String   @default("custom") // e.g. 1_month, 2_week, evaluation_replan, custom
+  label     String   @default("Study Roadmap")
   content   Json     @default("{}")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -237,21 +239,25 @@ model StudyPlan {
   student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
   course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
-  @@unique([studentId, courseId])
+  @@index([studentId, courseId])
   @@index([studentId])
   @@index([courseId])
 }
 
 model Assignment {
-  id         String   @id @default(cuid())
-  courseId   String
-  studentId  String
-  title      String   @default("Untitled Assignment")
-  content    String   // student's submission text
-  aiFeedback String?  // AI evaluation feedback
-  score      Float?   // Score out of 10
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id          String    @id @default(cuid())
+  courseId    String
+  studentId   String
+  title       String    @default("Untitled Assignment")
+  prompt      String?   // AI-generated assignment brief & task questions
+  rubric      Json?     // Grading criteria, difficulty, focusTopics, estimatedMinutes
+  status      String    @default("GRADED") // ASSIGNED | GRADED
+  content     String    @default("") // student's submission text
+  aiFeedback  String?   // AI evaluation feedback JSON
+  score       Float?    // Strict score out of 10
+  submittedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
   student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
