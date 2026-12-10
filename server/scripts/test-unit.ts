@@ -463,18 +463,18 @@ async function main() {
       assert.ok((normalized.metadata?.mockExamsPlanned || 0) >= 2);
     });
 
-    await runCase('CORS preflight permits momome.vercel.app & rejects unknown origins cleanly', async () => {
+    await runCase('CORS preflight permits configured CLIENT_URL & rejects unknown origins cleanly', async () => {
       const okPreflight = await fetch(`${baseUrl}/api/assistant/nudge`, {
         method: 'OPTIONS',
         headers: {
-          Origin: 'https://momome.vercel.app',
+          Origin: 'http://localhost:3000',
           'Access-Control-Request-Method': 'POST',
         },
       });
       assert.ok(okPreflight.status === 204 || okPreflight.status === 200);
       assert.equal(
         okPreflight.headers.get('access-control-allow-origin'),
-        'https://momome.vercel.app'
+        'http://localhost:3000'
       );
 
       const badPreflight = await fetch(`${baseUrl}/api/assistant/nudge`, {
@@ -485,6 +485,74 @@ async function main() {
         },
       });
       assert.equal(badPreflight.headers.get('access-control-allow-origin'), null);
+    });
+
+    await runCase('syncClerkUserSafely relinks email conflict & handles P2002 race cleanly', async () => {
+      const { syncClerkUserSafely } = await import('../src/lib/userSync');
+      const origUpdate = prisma.user.update;
+
+      let updatedCall: any = null;
+      (prisma.user as any).findUnique = async ({ where }: any) => {
+        if (where.email === 'rohan@example.com') {
+          return {
+            id: 'existing_u_1',
+            clerkId: 'old_clerk_sub',
+            email: 'rohan@example.com',
+            name: 'Rohan Mangal',
+            role: 'STUDENT',
+          };
+        }
+        return null;
+      };
+      (prisma.user as any).update = async (args: any) => {
+        updatedCall = args;
+        return {
+          id: args.where.id,
+          clerkId: args.data.clerkId,
+          email: 'rohan@example.com',
+          name: args.data.name,
+          role: 'STUDENT',
+        };
+      };
+
+      try {
+        const relinked = await syncClerkUserSafely({
+          clerkId: 'new_clerk_sub',
+          email: 'rohan@example.com',
+          name: 'Rohan',
+        });
+        assert.equal(relinked.id, 'existing_u_1');
+        assert.equal(relinked.clerkId, 'new_clerk_sub');
+        assert.equal(updatedCall.data.clerkId, 'new_clerk_sub');
+
+        // Also simulate concurrent P2002 race on insert
+        (prisma.user as any).findUnique = async ({ where }: any) => {
+          if (where.clerkId === 'raced_sub') {
+            return {
+              id: 'u_raced',
+              clerkId: 'raced_sub',
+              email: 'race@example.com',
+              name: 'Race Winner',
+              role: 'STUDENT',
+            };
+          }
+          return null;
+        };
+        (prisma.user as any).upsert = async () => {
+          const err: any = new Error('Unique constraint failed');
+          err.code = 'P2002';
+          throw err;
+        };
+
+        const recovered = await syncClerkUserSafely({
+          clerkId: 'raced_sub',
+          email: 'race@example.com',
+          name: 'Race Winner',
+        });
+        assert.equal(recovered.id, 'u_raced');
+      } finally {
+        (prisma.user as any).update = origUpdate;
+      }
     });
   } finally {
     (prisma.user as any).findUnique = origUserFindUnique;

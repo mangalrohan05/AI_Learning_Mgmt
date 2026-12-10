@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { Request, Response, NextFunction } from 'express';
 import { prisma } from '../lib/prisma';
 import { signGuestToken } from '../lib/guestAuth';
+import { enrollInStarterCourses } from '../lib/userSync';
 
 export class AuthController {
   public async getMe(req: Request, res: Response, next: NextFunction) {
@@ -38,24 +39,7 @@ export class AuthController {
         },
       });
 
-      // Best-effort enroll in public showcase seed courses if present
-      try {
-        const starterCourses = await prisma.course.findMany({
-          where: {
-            id: { startsWith: 'seed_course_' },
-            visibility: 'PUBLIC',
-          },
-          select: { id: true },
-        });
-        if (starterCourses.length > 0) {
-          await prisma.enrollment.createMany({
-            data: starterCourses.slice(0, 5).map((c) => ({ userId: user.id, courseId: c.id })),
-            skipDuplicates: true,
-          });
-        }
-      } catch {
-        // Non-fatal if starter courses are absent
-      }
+      await enrollInStarterCourses(user.id);
 
       const { token, expiresAt } = signGuestToken(guestClerkId);
 

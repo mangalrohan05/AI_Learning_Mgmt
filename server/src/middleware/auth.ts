@@ -3,6 +3,7 @@ import { createClerkClient, verifyToken } from '@clerk/backend';
 import { env } from '../config/env';
 import { prisma } from '../lib/prisma';
 import { isGuestTokenString, verifyGuestToken } from '../lib/guestAuth';
+import { syncClerkUserSafely } from '../lib/userSync';
 import { AppError } from './errorHandler';
 
 const clerkClient = createClerkClient({ secretKey: env.CLERK_SECRET_KEY });
@@ -62,16 +63,7 @@ async function resolveUserFromToken(token: string) {
           clerkUser.username ||
           'Student';
 
-        user = await prisma.user.upsert({
-          where: { clerkId },
-          update: {},
-          create: {
-            clerkId,
-            email,
-            name,
-            role: 'STUDENT',
-          },
-        });
+        user = await syncClerkUserSafely({ clerkId, email, name });
       } catch (userErr: any) {
         throw new AppError(500, `Failed to initialize user record: ${userErr.message}`);
       }

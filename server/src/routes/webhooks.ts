@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { prisma } from '../lib/prisma';
 import { env } from '../config/env';
+import { syncClerkUserSafely } from '../lib/userSync';
 import { AppError } from '../middleware/errorHandler';
 import { logger } from '../lib/logger';
 
@@ -37,11 +38,7 @@ export async function processClerkWebhookEvent(event: ClerkWebhookEvent) {
       event.data.username ||
       'Student';
 
-    const user = await prisma.user.upsert({
-      where: { clerkId },
-      update: { email, name },
-      create: { clerkId, email, name, role: 'STUDENT' },
-    });
+    const user = await syncClerkUserSafely({ clerkId, email, name });
 
     logger.info({ event: 'clerk_user_synced', type: event.type, clerkId }, 'Synced Clerk user');
     return { synced: true, userId: user.id };
