@@ -9,12 +9,13 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Markdown } from '@/components/ui/markdown';
+import { StudyPlanFlowchart } from '@/components/study-plan/StudyPlanFlowchart';
+import { StudyPlanRoadway } from '@/components/study-plan/StudyPlanRoadway';
 import {
   PHASE_META,
+  analyzeStudySchedule,
   resolveNodePhase,
-  StudyPlanFlowchart,
-} from '@/components/study-plan/StudyPlanFlowchart';
-import { StudyPlanRoadway } from '@/components/study-plan/StudyPlanRoadway';
+} from '@/components/study-plan/studyPlanUtils';
 import {
   CalendarCheck,
   CheckCircle2,
@@ -203,53 +204,13 @@ export function CourseStudyPlan({
   // Real-time telemetry computed for the selected span plan
   const telemetry = useMemo(() => {
     if (!studyPlan) return null;
-    const schedule = studyPlan.plan.weeklySchedule || [];
-    let totalTasks = 0;
-    let completedTasks = 0;
-    let totalHours = 0;
-    let completedHoursEquivalent = 0;
-    let mockCount = 0;
-    let revisionCount = 0;
-
-    const phaseHours: Record<StudyPhase, number> = {
-      learn: 0,
-      practice: 0,
-      revision: 0,
-      mock_exam: 0,
-      final_review: 0,
-    };
-
-    schedule.forEach((item, idx) => {
-      const count = item.tasks.length;
-      const done = item.tasks.filter((_, tIdx) =>
-        Boolean(item.completedTasks?.[tIdx])
-      ).length;
-      totalTasks += count;
-      completedTasks += done;
-      const hrs = item.estimatedHours || 0;
-      totalHours += hrs;
-      if (count > 0) {
-        completedHoursEquivalent += hrs * (done / count);
-      }
-
-      const phase = resolveNodePhase(item, idx, schedule.length);
-      phaseHours[phase] = Number((phaseHours[phase] + hrs).toFixed(1));
-      if (phase === 'mock_exam') mockCount += 1;
-      if (phase === 'revision') revisionCount += 1;
-    });
-
-    const pct =
-      totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-
+    const analysis = analyzeStudySchedule(
+      studyPlan.plan.weeklySchedule || [],
+      studyPlan.plan.metadata
+    );
     return {
-      totalTasks,
-      completedTasks,
-      pct,
-      totalHours: Number(totalHours.toFixed(1)),
-      completedHours: Number(completedHoursEquivalent.toFixed(1)),
-      mockCount: studyPlan.plan.metadata?.mockExamsPlanned ?? mockCount,
-      revisionCount: studyPlan.plan.metadata?.revisionCyclesPlanned ?? revisionCount,
-      phaseHours,
+      ...analysis,
+      pct: analysis.overallPct,
     };
   }, [studyPlan]);
 

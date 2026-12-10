@@ -2,7 +2,10 @@
 
 import React, { useMemo, useState } from 'react';
 import type { StudyPlanScheduleItem } from '@/lib/api';
-import { PHASE_META, resolveNodePhase } from '@/components/study-plan/StudyPlanFlowchart';
+import {
+  PHASE_META,
+  analyzeStudySchedule,
+} from '@/components/study-plan/studyPlanUtils';
 import { Badge } from '@/components/ui/badge';
 import { Check, Clock, Flag, MapPin, Sparkles } from 'lucide-react';
 
@@ -72,37 +75,12 @@ export function StudyPlanRoadway({
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const stageMetrics = useMemo(() => {
-    const raw = schedule.map((item, idx) => {
-      const total = item.tasks.length;
-      const done = item.tasks.filter((_, tIdx) =>
-        Boolean(item.completedTasks?.[tIdx])
-      ).length;
-      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-      const isDone = total > 0 && done === total;
-      const isPartial = done > 0 && done < total;
-      const phase = resolveNodePhase(item, idx, schedule.length);
-      return {
-        idx,
-        total,
-        done,
-        pct,
-        isDone,
-        isPartial,
-        phase,
-      };
-    });
-
-    const inProgressIdx = raw.findIndex((s) => s.isPartial);
-    const firstPendingIdx = raw.findIndex((s) => !s.isDone);
-    const currentStageIdx =
-      inProgressIdx >= 0
-        ? inProgressIdx
-        : firstPendingIdx >= 0
-          ? firstPendingIdx
-          : Math.max(0, raw.length - 1);
-    const allCompleted = raw.length > 0 && raw.every((s) => s.isDone);
-
-    return { items: raw, currentStageIdx, allCompleted };
+    const analysis = analyzeStudySchedule(schedule);
+    return {
+      items: analysis.stages,
+      currentStageIdx: analysis.currentStageIdx,
+      allCompleted: analysis.allCompleted,
+    };
   }, [schedule]);
 
   const layout = useMemo(() => {
@@ -486,7 +464,7 @@ export function StudyPlanRoadway({
                     <div className="flex items-center justify-between text-[10.5px] font-semibold text-muted-foreground">
                       <span>Milestone Tasks</span>
                       <span className="text-primary">
-                        {metric.done}/{metric.total} done ({metric.pct}%)
+                        {metric.doneTasks}/{metric.totalTasks} done ({metric.pct}%)
                       </span>
                     </div>
 

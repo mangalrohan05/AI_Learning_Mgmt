@@ -2,7 +2,7 @@ export const openApiSpec = {
   openapi: '3.1.0',
   info: {
     title: 'AI LMS REST API',
-    version: '1.4.0',
+    version: '1.5.0',
     description:
       'Full-stack AI Learning Management System API (Hybrid pgvector + FTS RAG, Step-by-Step Curriculum Teaching Engine, Quizzes, Study Plans, Assignment Grading, Durable Postgres Jobs).',
   },
@@ -142,18 +142,33 @@ export const openApiSpec = {
       get: { summary: 'Review latest quiz attempt breakdown', responses: { '200': { description: 'Review breakdown' } } },
     },
     '/api/courses/{id}/study-plan': {
-      post: { summary: 'Generate personalized weekly study plan', responses: { '201': { description: 'Study plan' } } },
-      get: { summary: 'Get active study plan', responses: { '200': { description: 'Study plan' } } },
+      post: { summary: 'Generate personalized multi-phase study plan (supports spanPreset / custom targetDate)', responses: { '201': { description: 'Study plan' } } },
+      get: { summary: 'Get latest active study plan', responses: { '200': { description: 'Study plan' } } },
+    },
+    '/api/courses/{id}/study-plan/replan': {
+      post: { summary: 'Replan study schedule around assignment evaluation strengths & gaps', responses: { '201': { description: 'Replanned study roadmap' } } },
+    },
+    '/api/courses/{id}/study-plans': {
+      get: { summary: 'List all multi-time-span study plans for course', responses: { '200': { description: 'Study plans array' } } },
     },
     '/api/courses/{id}/study-plan/task': {
       patch: { summary: 'Toggle task checkbox persistence', responses: { '200': { description: 'Updated plan' } } },
     },
+    '/api/courses/{id}/study-plan/{planId}': {
+      delete: { summary: 'Delete saved study plan span', responses: { '200': { description: 'Deleted' } } },
+    },
+    '/api/courses/{id}/assignments/generate': {
+      post: { summary: 'Auto-generate course-grounded assignment prompt, tasks & strict grading rubric', responses: { '201': { description: 'Generated assignment' } } },
+    },
+    '/api/courses/{id}/assignments/{assignmentId}/submit': {
+      post: { summary: 'Submit solution against generated assignment for strict AI scoring, strengths & gaps evaluation', responses: { '200': { description: 'Graded assignment' } } },
+    },
     '/api/courses/{id}/assignments': {
-      post: { summary: 'Grade text or document submission using Hybrid RAG course context', responses: { '201': { description: 'Rubric feedback' } } },
-      get: { summary: 'List past assignment submissions', responses: { '200': { description: 'Assignment list' } } },
+      post: { summary: 'Grade direct text or document submission using Hybrid RAG course context', responses: { '201': { description: 'Rubric feedback' } } },
+      get: { summary: 'List course assignments and evaluations', responses: { '200': { description: 'Assignment list' } } },
     },
     '/api/courses/{id}/assignments/{assignmentId}': {
-      delete: { summary: 'Delete assignment submission', responses: { '200': { description: 'Deleted' } } },
+      delete: { summary: 'Delete assignment', responses: { '200': { description: 'Deleted' } } },
     },
     '/api/progress': {
       get: { summary: 'Dashboard counts, recent scores & per-course completion', responses: { '200': { description: 'Analytics' } } },

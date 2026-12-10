@@ -28,7 +28,6 @@ import {
   User,
   Sparkles,
   RotateCcw,
-  ChevronDown,
   ChevronUp,
   RefreshCw,
   Copy,

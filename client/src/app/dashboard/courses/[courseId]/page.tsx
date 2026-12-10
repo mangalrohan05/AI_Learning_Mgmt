@@ -21,7 +21,7 @@ import { CourseAssignments } from '@/components/assignments/CourseAssignments';
 import { CourseLearn } from '@/components/learn/CourseLearn';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Dialog,
@@ -390,6 +390,27 @@ export default function CourseDetailPage({
         <Button asChild>
           <Link href="/dashboard/courses">Return to My Courses</Link>
         </Button>
+      </div>
+    );
+  }
+
+  // Generic load error state with Retry action
+  if (errorStatus) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-20 px-4 text-center max-w-2xl mx-auto my-12">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 mb-4 text-destructive">
+          <AlertCircle className="h-7 w-7" />
+        </div>
+        <h2 className="text-xl font-bold">Could Not Load Course</h2>
+        <p className="text-sm text-muted-foreground mt-2 mb-6 max-w-md">
+          {errorMessage || 'An unexpected error occurred while loading this course.'}
+        </p>
+        <div className="flex gap-3">
+          <Button onClick={loadCourseDetails}>Try Again</Button>
+          <Button variant="outline" asChild>
+            <Link href="/dashboard/courses">Back to My Courses</Link>
+          </Button>
+        </div>
       </div>
     );
   }

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import { api, Material, QuizStatus } from '@/lib/api';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Markdown } from '@/components/ui/markdown';
 import {

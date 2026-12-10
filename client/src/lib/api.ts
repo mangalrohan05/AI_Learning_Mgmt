@@ -832,40 +832,6 @@ export const api = {
     return data;
   },
 
-  submitAssignment: async (
-    token: string,
-    courseId: string,
-    payload: { title?: string; text?: string; file?: globalThis.File }
-  ): Promise<CourseAssignmentItem> => {
-    const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
-    let body: BodyInit;
-
-    if (payload.file) {
-      const formData = new FormData();
-      if (payload.title) formData.append('title', payload.title);
-      formData.append('file', payload.file);
-      body = formData;
-    } else {
-      headers['Content-Type'] = 'application/json';
-      body = JSON.stringify({
-        title: payload.title,
-        text: payload.text,
-      });
-    }
-
-    const res = await fetch(`${API_BASE_URL}/api/courses/${courseId}/assignments`, {
-      method: 'POST',
-      headers,
-      body,
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      throw new ApiError(res.status, data.error || 'Failed to evaluate assignment');
-    }
-    return data;
-  },
-
   getCourseAssignments: (token: string, courseId: string) =>
     apiClient<CourseAssignmentItem[]>(`/api/courses/${courseId}/assignments`, { token }),
 

@@ -33,13 +33,6 @@ export interface UpdateTrackUnitInput {
   searchQueries?: string[];
 }
 
-interface ChunkQueryResult {
-  id: string;
-  content: string;
-  materialName: string;
-  similarity: number;
-}
-
 export interface StoredCitation {
   materialId?: string;
   materialName: string;

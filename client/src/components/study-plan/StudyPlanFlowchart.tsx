@@ -5,102 +5,14 @@ import type { StudyPhase, StudyPlanScheduleItem } from '@/lib/api';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
-  Award,
-  BookOpen,
   CheckCircle2,
   Clock,
   Layers,
-  RotateCcw,
-  Target,
-  Timer,
 } from 'lucide-react';
-
-export const PHASE_META: Record<
-  StudyPhase,
-  {
-    label: string;
-    shortLabel: string;
-    icon: React.ComponentType<{ className?: string }>;
-    badgeClass: string;
-    barClass: string;
-    ringStroke: string;
-    dotClass: string;
-  }
-> = {
-  learn: {
-    label: 'Concept Mastery',
-    shortLabel: 'Learn',
-    icon: BookOpen,
-    badgeClass:
-      'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-    barClass: 'bg-emerald-500',
-    ringStroke: '#10b981',
-    dotClass: 'bg-emerald-500',
-  },
-  practice: {
-    label: 'Applied Drills',
-    shortLabel: 'Practice',
-    icon: Target,
-    badgeClass:
-      'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/25',
-    barClass: 'bg-sky-500',
-    ringStroke: '#0ea5e9',
-    dotClass: 'bg-sky-500',
-  },
-  revision: {
-    label: 'Spaced Revision',
-    shortLabel: 'Revision',
-    icon: RotateCcw,
-    badgeClass:
-      'bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/25',
-    barClass: 'bg-violet-500',
-    ringStroke: '#8b5cf6',
-    dotClass: 'bg-violet-500',
-  },
-  mock_exam: {
-    label: 'Timed Mock Test',
-    shortLabel: 'Mock Exam',
-    icon: Timer,
-    badgeClass:
-      'bg-amber-500/14 text-amber-700 dark:text-amber-300 border-amber-500/30',
-    barClass: 'bg-amber-500',
-    ringStroke: '#f59e0b',
-    dotClass: 'bg-amber-500',
-  },
-  final_review: {
-    label: 'Exam Readiness',
-    shortLabel: 'Final Prep',
-    icon: Award,
-    badgeClass:
-      'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25',
-    barClass: 'bg-rose-500',
-    ringStroke: '#f43f5e',
-    dotClass: 'bg-rose-500',
-  },
-};
-
-export function resolveNodePhase(
-  item: StudyPlanScheduleItem,
-  idx: number,
-  total: number
-): StudyPhase {
-  if (item.phase && PHASE_META[item.phase]) return item.phase;
-  const text = `${item.period} ${item.topic} ${item.milestoneTag || ''}`.toLowerCase();
-  if (text.includes('mock') || text.includes('timed exam') || text.includes('test #')) {
-    return 'mock_exam';
-  }
-  if (text.includes('final') || text.includes('taper')) return 'final_review';
-  if (text.includes('revision') || text.includes('spaced') || text.includes('recall')) {
-    return 'revision';
-  }
-  if (text.includes('practice') || text.includes('drill') || text.includes('remediat')) {
-    return 'practice';
-  }
-  if (idx === total - 1 && total >= 4) return 'final_review';
-  return 'learn';
-}
-
-type NodeStatus = 'completed' | 'in_progress' | 'active_next' | 'upcoming';
+import {
+  PHASE_META,
+  analyzeStudySchedule,
+} from '@/components/study-plan/studyPlanUtils';
 
 interface ComputedEdge {
   key: string;
@@ -127,39 +39,10 @@ export function StudyPlanFlowchart({
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
 
   // Derive real-time completion stats & frontier status for every stage node
-  const nodeStates = useMemo(() => {
-    const rawStats = schedule.map((item, idx) => {
-      const totalTasks = item.tasks.length;
-      const doneTasks = item.tasks.filter((_, tIdx) =>
-        Boolean(item.completedTasks?.[tIdx])
-      ).length;
-      const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
-      const isDone = totalTasks > 0 && doneTasks === totalTasks;
-      const isPartial = doneTasks > 0 && doneTasks < totalTasks;
-      const id = item.id || `stage_${idx + 1}`;
-      const phase = resolveNodePhase(item, idx, schedule.length);
-      return {
-        id,
-        idx,
-        phase,
-        totalTasks,
-        doneTasks,
-        pct,
-        isDone,
-        isPartial,
-      };
-    });
-
-    const firstPendingIdx = rawStats.findIndex((s) => !s.isDone);
-
-    return rawStats.map((s) => {
-      let status: NodeStatus = 'upcoming';
-      if (s.isDone) status = 'completed';
-      else if (s.isPartial) status = 'in_progress';
-      else if (s.idx === firstPendingIdx) status = 'active_next';
-      return { ...s, status };
-    });
-  }, [schedule]);
+  const nodeStates = useMemo(
+    () => analyzeStudySchedule(schedule).stages,
+    [schedule]
+  );
 
   // Keep selected stage anchored sensibly if schedule length shrinks after regeneration
   useEffect(() => {
@@ -207,9 +90,7 @@ export function StudyPlanFlowchart({
       const fCy = fTop + f.height / 2;
 
       const tLeft = t.left - cRect.left;
-      const tRight = t.right - cRect.left;
       const tTop = t.top - cRect.top;
-      const tBottom = t.bottom - cRect.top;
       const tCx = tLeft + t.width / 2;
       const tCy = tTop + t.height / 2;
 
