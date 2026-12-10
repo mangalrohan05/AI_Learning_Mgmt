@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { useAuth } from '@clerk/nextjs';
+import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import { ChatThreadSummary, Material, api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -46,7 +46,7 @@ interface CourseChatProps {
 }
 
 export function CourseChat({ courseId, materials }: CourseChatProps) {
-  const { getToken } = useAuth();
+  const { getToken } = useAppAuth();
   const [selectedMaterialId, setSelectedMaterialId] = useState<string>('all');
   const [mode, setMode] = useState<ChatMode>('strict');
   const [question, setQuestion] = useState('');

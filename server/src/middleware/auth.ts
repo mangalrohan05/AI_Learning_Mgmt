@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { createClerkClient, verifyToken } from '@clerk/backend';
 import { env } from '../config/env';
 import { prisma } from '../lib/prisma';
+import { isGuestTokenString, verifyGuestToken } from '../lib/guestAuth';
 import { AppError } from './errorHandler';
 
 const clerkClient = createClerkClient({ secretKey: env.CLERK_SECRET_KEY });
@@ -23,11 +24,19 @@ export const requireAuth = async (
     }
 
     let clerkId: string;
+    let isGuest = false;
     const allowTestTokens =
       env.NODE_ENV !== 'production' && env.ALLOW_TEST_TOKENS !== 'false';
 
     if (allowTestTokens && token.startsWith('test_token_')) {
       clerkId = token.replace('test_token_', '');
+    } else if (isGuestTokenString(token)) {
+      const payload = verifyGuestToken(token);
+      if (!payload) {
+        throw new AppError(401, 'Unauthorized: Invalid or expired guest session');
+      }
+      clerkId = payload.sub;
+      isGuest = true;
     } else {
       try {
         const payload = await verifyToken(token, {
@@ -47,29 +56,42 @@ export const requireAuth = async (
       where: { clerkId },
     });
 
-    // 2. Fetch from Clerk only when the row doesn't exist yet, using upsert to avoid collision
+    // 2. Initialize guest row directly or fetch real profile from Clerk on first use
     if (!user) {
-      try {
-        const clerkUser = await clerkClient.users.getUser(clerkId);
-        const email =
-          clerkUser.emailAddresses[0]?.emailAddress ?? `${clerkId}@example.com`;
-        const name =
-          [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(' ') ||
-          clerkUser.username ||
-          'Student';
-
+      if (isGuest) {
         user = await prisma.user.upsert({
           where: { clerkId },
           update: {},
           create: {
             clerkId,
-            email,
-            name,
+            email: `${clerkId}@guest.local`,
+            name: 'Guest Learner',
             role: 'STUDENT',
           },
         });
-      } catch (userErr: any) {
-        throw new AppError(500, `Failed to initialize user record: ${userErr.message}`);
+      } else {
+        try {
+          const clerkUser = await clerkClient.users.getUser(clerkId);
+          const email =
+            clerkUser.emailAddresses[0]?.emailAddress ?? `${clerkId}@example.com`;
+          const name =
+            [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(' ') ||
+            clerkUser.username ||
+            'Student';
+
+          user = await prisma.user.upsert({
+            where: { clerkId },
+            update: {},
+            create: {
+              clerkId,
+              email,
+              name,
+              role: 'STUDENT',
+            },
+          });
+        } catch (userErr: any) {
+          throw new AppError(500, `Failed to initialize user record: ${userErr.message}`);
+        }
       }
     }
 

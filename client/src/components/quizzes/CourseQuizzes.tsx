@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '@clerk/nextjs';
+import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import { api, Material, QuizStatus } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -88,7 +88,7 @@ export function CourseQuizzes({
   materials: Material[];
   isCourseOwner?: boolean;
 }) {
-  const { getToken } = useAuth();
+  const { getToken } = useAppAuth();
   const [quizzes, setQuizzes] = useState<QuizItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [openingQuizId, setOpeningQuizId] = useState<string | null>(null);

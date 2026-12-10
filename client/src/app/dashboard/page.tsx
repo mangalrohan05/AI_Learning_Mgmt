@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useAuth, useUser } from '@clerk/nextjs';
+import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -65,8 +65,7 @@ interface ProgressData {
 }
 
 export default function DashboardOverviewPage() {
-  const { getToken } = useAuth();
-  const { user } = useUser();
+  const { getToken, user } = useAppAuth();
   const [progress, setProgress] = useState<ProgressData | null>(null);
   const [loading, setLoading] = useState(true);
 

@@ -24,8 +24,11 @@ export const openApiSpec = {
     '/api/metrics/ai': {
       get: { summary: 'AI latency & token usage snapshot', responses: { '200': { description: 'Metrics JSON' } } },
     },
+    '/api/auth/guest': {
+      post: { summary: 'Issue signed ephemeral guest token (stored client-side in localStorage)', security: [], responses: { '201': { description: 'Guest token & profile' } } },
+    },
     '/api/auth/me': {
-      get: { summary: 'Resolve & upsert authenticated Clerk user', responses: { '200': { description: 'User profile' } } },
+      get: { summary: 'Resolve & upsert authenticated Clerk or guest user', responses: { '200': { description: 'User profile' } } },
     },
     '/api/courses': {
       get: { summary: 'List owned & enrolled courses (?search=&page=&limit=&paginated=true)', responses: { '200': { description: 'Course list or paginated envelope' } } },

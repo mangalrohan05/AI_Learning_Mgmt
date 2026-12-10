@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, use } from 'react';
-import { useAuth, useUser } from '@clerk/nextjs';
+import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -61,8 +61,7 @@ export default function CourseDetailPage({
   const resolvedParams = use(params);
   const courseId = resolvedParams.courseId;
 
-  const { getToken } = useAuth();
-  const { user } = useUser();
+  const { getToken, user } = useAppAuth();
   const router = useRouter();
 
   const [course, setCourse] = useState<Course | null>(null);

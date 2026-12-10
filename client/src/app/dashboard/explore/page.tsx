@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { useAuth } from '@clerk/nextjs';
+import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import Link from 'next/link';
 import { api, ExploreCourse } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 const PAGE_LIMIT = 12;
 
 export default function ExploreCoursesPage() {
-  const { getToken } = useAuth();
+  const { getToken } = useAppAuth();
   const [courses, setCourses] = useState<ExploreCourse[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);

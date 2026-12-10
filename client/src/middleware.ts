@@ -1,10 +1,12 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 
-// Protect all /dashboard routes; landing, sign-in, and sign-up stay public
+// Protect /dashboard routes unless either Clerk session OR client localStorage guest hint cookie exists.
+// DashboardLayout still strictly validates the real HMAC guest token stored in localStorage.
 const isProtectedRoute = createRouteMatcher(['/dashboard(.*)']);
 
 export default clerkMiddleware(async (auth, request) => {
-  if (isProtectedRoute(request)) {
+  const hasGuestCookie = request.cookies.get('ai_lms_guest')?.value === '1';
+  if (isProtectedRoute(request) && !hasGuestCookie) {
     await auth.protect();
   }
 });

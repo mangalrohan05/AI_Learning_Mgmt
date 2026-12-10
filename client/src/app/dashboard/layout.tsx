@@ -1,19 +1,38 @@
 'use client';
 
 import { UserButton } from '@clerk/nextjs';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/layout/sidebar';
-import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { LogOut, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { BackendWakeBanner } from '@/components/layout/backend-wake-banner';
+import { useAppAuth } from '@/components/auth/guest-auth-provider';
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+  const { isLoaded, isSignedIn, isGuest, exitGuestMode } = useAppAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Enforce either Clerk sign-in or valid localStorage Guest session
+  useEffect(() => {
+    if (isLoaded && !isSignedIn && !isGuest) {
+      exitGuestMode();
+      router.replace('/sign-in');
+    }
+  }, [isLoaded, isSignedIn, isGuest, exitGuestMode, router]);
+
+  function handleExitGuest() {
+    exitGuestMode();
+    router.push('/');
+  }
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
@@ -64,11 +83,45 @@ export default function DashboardLayout({
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <ThemeToggle />
-            <UserButton />
+            {isSignedIn ? (
+              <UserButton />
+            ) : isGuest ? (
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary" className="text-xs font-medium">
+                  Guest
+                </Badge>
+                <Button variant="outline" size="sm" className="h-8 text-xs" asChild>
+                  <Link href="/sign-in">Sign in</Link>
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 gap-1 text-xs text-muted-foreground"
+                  onClick={handleExitGuest}
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Exit</span>
+                </Button>
+              </div>
+            ) : null}
           </div>
         </header>
+
+        {/* Guest session indicator bar */}
+        {isGuest && (
+          <div className="border-b border-border bg-accent/50 px-6 py-2 text-xs text-accent-foreground flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Guest Mode active — saved in your browser&apos;s{' '}
+              <code className="font-mono">localStorage</code> for 7 days.
+            </span>
+            <Link href="/sign-up" className="font-medium underline underline-offset-4">
+              Create free account
+            </Link>
+          </div>
+        )}
 
         {/* Global Cold-Start Wake Notice */}
         <BackendWakeBanner />

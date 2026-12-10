@@ -22,6 +22,7 @@ async function main() {
   const { AppError } = await import('../src/middleware/errorHandler');
   const { aiTelemetry, extractUsageMeta } = await import('../src/lib/telemetry');
   const { openApiSpec, renderDocsHtml } = await import('../src/docs/openapi');
+  const { signGuestToken, verifyGuestToken } = await import('../src/lib/guestAuth');
   const { prisma } = await import('../src/lib/prisma');
   const { app } = await import('../src/app');
 
@@ -145,9 +146,12 @@ async function main() {
   const baseUrl = `http://127.0.0.1:${port}`;
 
   const origUserFindUnique = prisma.user.findUnique;
+  const origUserCreate = prisma.user.create;
   const origUserUpsert = prisma.user.upsert;
   const origUserDeleteMany = prisma.user.deleteMany;
   const origCourseFindUnique = prisma.course.findUnique;
+  const origCourseFindMany = prisma.course.findMany;
+  const origEnrollmentCreateMany = prisma.enrollment.createMany;
   const origQueryRaw = prisma.$queryRaw;
 
   (prisma as any).$queryRaw = async () => [{ '?column?': 1 }];
@@ -298,11 +302,59 @@ async function main() {
       const delJson = (await delRes.json()) as { deleted: number };
       assert.equal(delJson.deleted, 1);
     });
+
+    await runCase('Signed guest session issuance, HMAC verification & /api/auth/me', async () => {
+      const signed = signGuestToken('guest_unit_1234');
+      assert.ok(signed.token.startsWith('guest.'));
+      const verified = verifyGuestToken(signed.token);
+      assert.ok(verified);
+      assert.equal(verified.sub, 'guest_unit_1234');
+      assert.equal(verifyGuestToken(`${signed.token}tampered`), null);
+
+      let createdGuest: any = null;
+      (prisma.user as any).create = async ({ data }: any) => {
+        createdGuest = { id: 'db_guest_1', ...data, createdAt: new Date() };
+        return createdGuest;
+      };
+      (prisma.course as any).findMany = async () => [{ id: 'seed_course_ml_01' }];
+      (prisma.enrollment as any).createMany = async () => ({ count: 1 });
+      (prisma.user as any).findUnique = async ({ where }: any) => {
+        if (createdGuest && where.clerkId === createdGuest.clerkId) return createdGuest;
+        return null;
+      };
+
+      const guestRes = await fetch(`${baseUrl}/api/auth/guest`, { method: 'POST' });
+      assert.equal(guestRes.status, 201);
+      const guestJson = (await guestRes.json()) as {
+        token: string;
+        expiresAt: string;
+        user: { clerkId: string; isGuest: boolean };
+      };
+      assert.ok(guestJson.token.startsWith('guest.'));
+      assert.equal(guestJson.user.isGuest, true);
+      assert.ok(guestJson.user.clerkId.startsWith('guest_'));
+
+      const meRes = await fetch(`${baseUrl}/api/auth/me`, {
+        headers: { Authorization: `Bearer ${guestJson.token}` },
+      });
+      assert.equal(meRes.status, 200);
+      const meJson = (await meRes.json()) as { isGuest: boolean; clerkId: string };
+      assert.equal(meJson.isGuest, true);
+      assert.equal(meJson.clerkId, guestJson.user.clerkId);
+
+      const badGuestMe = await fetch(`${baseUrl}/api/auth/me`, {
+        headers: { Authorization: `Bearer ${guestJson.token}x` },
+      });
+      assert.equal(badGuestMe.status, 401);
+    });
   } finally {
     (prisma.user as any).findUnique = origUserFindUnique;
+    (prisma.user as any).create = origUserCreate;
     (prisma.user as any).upsert = origUserUpsert;
     (prisma.user as any).deleteMany = origUserDeleteMany;
     (prisma.course as any).findUnique = origCourseFindUnique;
+    (prisma.course as any).findMany = origCourseFindMany;
+    (prisma.enrollment as any).createMany = origEnrollmentCreateMany;
     (prisma as any).$queryRaw = origQueryRaw;
     await new Promise((resolve) => server.close(resolve));
   }

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useAuth } from '@clerk/nextjs';
+import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import { api, MaterialReaderChunk, MaterialReaderResponse } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -72,7 +72,7 @@ export function MaterialReaderDialog({
   materialName,
   highlightSnippet,
 }: MaterialReaderDialogProps) {
-  const { getToken } = useAuth();
+  const { getToken } = useAppAuth();
   const [reader, setReader] = useState<MaterialReaderResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

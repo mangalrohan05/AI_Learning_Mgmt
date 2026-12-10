@@ -23,13 +23,26 @@ export const apiRateLimiter = rateLimit({
 
 export const aiRateLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 25,
+  limit: (req) => (req.user?.clerkId?.startsWith('guest_') ? 10 : 25),
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   keyGenerator: (req) => getClientKey(req, 'ai'),
   handler: (_req, res) => {
     res.status(429).json({
       error: 'Too many AI requests right now. Please wait a minute and try again.',
+    });
+  },
+});
+
+export const guestSessionRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => `guest-init:${ipKeyGenerator(req.ip || '127.0.0.1')}`,
+  handler: (_req, res) => {
+    res.status(429).json({
+      error: 'Too many guest sessions created from this IP. Please try again shortly or sign in.',
     });
   },
 });

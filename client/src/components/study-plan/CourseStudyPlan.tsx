@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '@clerk/nextjs';
+import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -38,7 +38,7 @@ interface StudyPlanData {
 }
 
 export function CourseStudyPlan({ courseId }: { courseId: string }) {
-  const { getToken } = useAuth();
+  const { getToken } = useAppAuth();
   const [studyPlan, setStudyPlan] = useState<StudyPlanData | null>(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);

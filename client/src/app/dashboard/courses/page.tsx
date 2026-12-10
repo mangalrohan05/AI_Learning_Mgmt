@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { useAuth, useUser } from '@clerk/nextjs';
+import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, Course, CourseVisibility, TeachingLevel } from '@/lib/api';
@@ -25,8 +25,7 @@ import { Plus, BookOpen, GraduationCap, Users, FileText, ArrowRight, AlertCircle
 import { toast } from 'sonner';
 
 export default function CoursesPage() {
-  const { getToken } = useAuth();
-  const { user } = useUser();
+  const { getToken, user } = useAppAuth();
   const router = useRouter();
 
   const [courses, setCourses] = useState<Course[]>([]);

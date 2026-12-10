@@ -5,6 +5,7 @@ import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes';
 import { ClerkProvider } from '@clerk/nextjs';
 import { dark } from '@clerk/themes';
 import { Toaster } from '@/components/ui/sonner';
+import { GuestAuthProvider } from '@/components/auth/guest-auth-provider';
 
 function ClerkWithTheme({ children }: { children: React.ReactNode }) {
   const { resolvedTheme } = useTheme();
@@ -40,8 +41,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
     >
       <ClerkWithTheme>
-        {children}
-        <Toaster position="top-right" richColors />
+        <GuestAuthProvider>
+          {children}
+          <Toaster position="top-right" richColors />
+        </GuestAuthProvider>
       </ClerkWithTheme>
     </NextThemesProvider>
   );

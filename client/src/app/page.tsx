@@ -6,6 +6,7 @@ import { Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { GuestLoginButton } from '@/components/auth/guest-login-button';
 import {
   GraduationCap,
   MessageSquare,
@@ -34,6 +35,12 @@ export default function LandingPage() {
           <ThemeToggle />
           <Suspense fallback={<div className="h-8 w-24" />}>
             <Show when="signed-out">
+              <GuestLoginButton
+                variant="ghost"
+                size="sm"
+                label="Guest"
+                resumeLabel="Guest Workspace"
+              />
               <Button variant="ghost" size="sm" asChild>
                 <Link href="/sign-in">Sign in</Link>
               </Button>
@@ -81,6 +88,11 @@ export default function LandingPage() {
                 <Button size="lg" variant="outline" className="w-full sm:w-auto" asChild>
                   <Link href="/sign-in">Sign in</Link>
                 </Button>
+                <GuestLoginButton
+                  variant="secondary"
+                  size="lg"
+                  className="gap-2 w-full sm:w-auto"
+                />
               </Show>
               <Show when="signed-in">
                 <Button size="lg" className="gap-2 shadow-md w-full sm:w-auto" asChild>

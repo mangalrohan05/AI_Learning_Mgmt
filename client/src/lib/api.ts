@@ -268,7 +268,14 @@ export interface UserProfile {
   email: string;
   name: string;
   role: 'STUDENT' | 'INSTRUCTOR';
+  isGuest?: boolean;
   createdAt: string;
+}
+
+export interface GuestSessionResponse {
+  token: string;
+  expiresAt: string;
+  user: UserProfile;
 }
 
 export interface CourseMemberInfo {
@@ -317,6 +324,9 @@ export interface MaterialReaderResponse {
 
 export const api = {
   // Auth
+  createGuestSession: () =>
+    apiClient<GuestSessionResponse>('/api/auth/guest', { method: 'POST' }),
+
   getMe: (token: string) => apiClient<UserProfile>('/api/auth/me', { token }),
 
   // Courses

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { useAuth } from '@clerk/nextjs';
+import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -58,7 +58,7 @@ export function MaterialUploader({
   courseId,
   onUploadSuccess,
 }: MaterialUploaderProps) {
-  const { getToken } = useAuth();
+  const { getToken } = useAppAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [mode, setMode] = useState<'upload' | 'write'>('upload');

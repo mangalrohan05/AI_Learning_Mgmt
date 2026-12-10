@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useAuth } from '@clerk/nextjs';
+import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import {
   api,
   CurriculumSourceType,
@@ -62,7 +62,7 @@ export function CourseLearn({
   isCourseOwner = false,
   currentUserId,
 }: CourseLearnProps) {
-  const { getToken } = useAuth();
+  const { getToken } = useAppAuth();
   const readyMaterialsCount = materials.filter((m) => m.status === 'READY').length;
 
   // Tracks & Active Selection

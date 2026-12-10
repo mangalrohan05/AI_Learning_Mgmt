@@ -47,4 +47,61 @@ test.describe('AI LMS Smoke E2E', () => {
     // Clerk middleware redirects unauthenticated dashboard visitors to /sign-in (or renders sign-in prompt)
     await expect(page).toHaveURL(/\/(sign-in|dashboard)/);
   });
+
+  test('guest login persists session in localStorage across dashboard reloads', async ({
+    page,
+  }) => {
+    await page.route('**/api/auth/guest', async (route) => {
+      await route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          token: 'guest.mockpayload.mocksig',
+          expiresAt: '2030-01-01T00:00:00.000Z',
+          user: {
+            id: 'guest_db_1',
+            clerkId: 'guest_e2e_1',
+            email: 'guest_e2e_1@guest.local',
+            name: 'Guest Learner',
+            role: 'STUDENT',
+            isGuest: true,
+            createdAt: '2026-12-11T00:00:00.000Z',
+          },
+        }),
+      });
+    });
+    await page.route('**/api/progress', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          counts: { courses: 0, materialsUploaded: 0, quizzesAttempted: 0, assignmentsEvaluated: 0 },
+          averageQuizScore: 0,
+          recentScores: [],
+          recentCourses: [],
+          courseProgress: [],
+        }),
+      });
+    });
+
+    await page.goto('/');
+    await page.getByRole('button', { name: /Continue as Guest/i }).click();
+
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByText(/Guest Mode active/i)).toBeVisible();
+
+    const saved = await page.evaluate(() => window.localStorage.getItem('ai_lms_guest_session'));
+    expect(saved).toContain('guest.mockpayload.mocksig');
+
+    // Persists across full page reload via localStorage
+    await page.reload();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByText(/Guest Mode active/i)).toBeVisible();
+
+    // Exiting guest clears localStorage cleanly
+    await page.getByRole('button', { name: /Exit/i }).click();
+    await expect(page).toHaveURL(/\/$/);
+    const cleared = await page.evaluate(() => window.localStorage.getItem('ai_lms_guest_session'));
+    expect(cleared).toBeNull();
+  });
 });
