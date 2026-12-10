@@ -223,7 +223,7 @@ export default function CoursesPage() {
                     </label>
                     <Input
                       id="title"
-                      placeholder="e.g. Distributed Operating Systems"
+                      placeholder="e.g. Introduction to Microeconomics"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       maxLength={100}
@@ -238,7 +238,7 @@ export default function CoursesPage() {
                     </label>
                     <Textarea
                       id="description"
-                      placeholder="Brief description of course topics, prerequisites, or objectives..."
+                      placeholder="Short overview of what this course covers..."
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       maxLength={500}
@@ -271,7 +271,7 @@ export default function CoursesPage() {
                         onChange={(e) => setBuildPlanNow(e.target.checked)}
                         disabled={submitting}
                       />
-                      Generate a step-by-step teaching plan right away (Optional)
+                      Build a step-by-step study outline automatically (Optional)
                     </label>
 
                     {buildPlanNow && (
@@ -303,8 +303,8 @@ export default function CoursesPage() {
                         <Textarea
                           placeholder={
                             starterInputType === 'TOPIC'
-                              ? 'Enter topic, e.g., Distributed consensus protocols (Paxos and Raft)...'
-                              : 'Paste your syllabus topics or modules...'
+                              ? 'Enter a topic, e.g., Supply and demand elasticity...'
+                              : 'Paste your syllabus topics or weekly chapters...'
                           }
                           value={starterText}
                           onChange={(e) => setStarterText(e.target.value)}

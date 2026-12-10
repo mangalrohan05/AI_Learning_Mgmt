@@ -824,7 +824,7 @@ export function CourseQuizzes({
                 <input
                   type="text"
                   maxLength={120}
-                  placeholder="e.g. Scheduling, TCP"
+                  placeholder="e.g. Chapter 3, Elasticity"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   className="w-full h-9 rounded-lg border border-border bg-background px-3 text-xs"

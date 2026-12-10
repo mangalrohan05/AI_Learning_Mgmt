@@ -94,13 +94,13 @@ export default function DashboardOverviewPage() {
         <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <Badge variant="outline" className="text-[10px] font-semibold uppercase tracking-wider">
-              Study Overview
+              Overview
             </Badge>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
               Welcome back, {user?.firstName || 'there'}
             </h1>
             <p className="text-sm md:text-base text-muted-foreground">
-              Your courses, recent quiz scores, and learning momentum at a glance.
+              Your courses, recent quiz scores, and upcoming progress.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">

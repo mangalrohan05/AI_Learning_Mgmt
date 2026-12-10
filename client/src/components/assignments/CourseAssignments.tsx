@@ -142,7 +142,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
           <div>
             <h3 className="text-sm font-semibold">Submit Assignment</h3>
             <p className="text-xs text-muted-foreground">
-              Paste your draft or attach a document for rubric feedback
+              Paste your draft or attach a file for feedback
             </p>
           </div>
 
@@ -153,7 +153,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
                   Title (optional)
                 </label>
                 <Input
-                  placeholder="e.g. Week 4 Essay on Gradient Descent"
+                  placeholder="e.g. Week 4 Reflection Essay"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="h-9 text-xs"
@@ -165,7 +165,7 @@ export function CourseAssignments({ courseId }: { courseId: string }) {
                   Your work
                 </label>
                 <Textarea
-                  placeholder="Paste your essay, write-up, or answers here..."
+                  placeholder="Paste your essay, write-up, or short answers here..."
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   rows={6}

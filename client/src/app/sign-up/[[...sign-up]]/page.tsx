@@ -25,7 +25,7 @@ export default function SignUpPage() {
         <GuestLoginButton
           variant="outline"
           size="default"
-          label="Continue as Guest (stored in browser)"
+          label="Continue as Guest"
           resumeLabel="Resume Guest Session"
           className="w-full gap-2 bg-card/90"
         />

@@ -14,9 +14,9 @@ import { toast } from 'sonner';
 const GREET_STORAGE_KEY = 'ai_lms_mascot_greeted';
 
 const PROJECT_STARTERS = [
-  'How does step-by-step Learn mode work?',
-  'What file & audio formats can I upload?',
-  'How do Guest Mode and invite codes work?',
+  'How do step-by-step lessons work?',
+  'What files and audio formats can I upload?',
+  'Can I explore without creating an account?',
 ];
 
 interface HelperMessage {
@@ -272,12 +272,12 @@ export function FloatingChatWidget() {
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold leading-tight truncate">
-                  {effectiveCourseId ? effectiveCourseTitle : 'AI LMS Assistant'}
+                  {effectiveCourseId ? effectiveCourseTitle : 'Study Helper'}
                 </p>
                 <p className="text-[10px] opacity-85 truncate">
                   {effectiveCourseId
-                    ? 'Scoped to course materials & tutor'
-                    : 'Scoped strictly to AI LMS workspace'}
+                    ? 'Answering from this course & notes'
+                    : 'Coursework & site guide'}
                 </p>
               </div>
             </div>
@@ -334,9 +334,9 @@ export function FloatingChatWidget() {
                       <div className="flex items-start gap-2">
                         <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                         <p className="text-foreground/90 leading-relaxed">
-                          Hi! I help with <strong>AI LMS</strong> workflows, Learn mode, uploads,
-                          quizzes, and navigation. Open any course to query its study materials
-                          directly.
+                          Hi! Ask me anything about using <strong>AI LMS</strong> — courses,
+                          lessons, uploads, quizzes, or guest browsing. Open any course to ask
+                          directly from your own notes.
                         </p>
                       </div>
                       <div className="flex flex-col gap-1.5">
@@ -396,7 +396,7 @@ export function FloatingChatWidget() {
                           sendProjectQuestion();
                         }
                       }}
-                      placeholder="Ask about AI LMS features or your workspace..."
+                      placeholder="Ask about using AI LMS or your courses..."
                       rows={2}
                       maxLength={600}
                       disabled={helperLoading}
@@ -408,7 +408,7 @@ export function FloatingChatWidget() {
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] text-muted-foreground">
-                      Scoped strictly to AI LMS project
+                      Course &amp; site help
                     </span>
                     <Button
                       type="submit"
@@ -456,7 +456,7 @@ export function FloatingChatWidget() {
             <div>
               <p className="text-xs font-bold text-foreground leading-none">Hi!</p>
               <p className="text-[11px] text-muted-foreground mt-0.5 leading-none">
-                AI LMS Helper
+                Need help studying?
               </p>
             </div>
           </button>

@@ -32,7 +32,7 @@ export function GuestLoginButton({
     setNavigating(true);
     try {
       await enterGuestMode();
-      toast.success('Signed in as Guest (saved in localStorage)');
+      toast.success('Welcome! Continuing as guest');
       router.push('/dashboard');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to start guest session';

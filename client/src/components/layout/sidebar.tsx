@@ -76,10 +76,10 @@ export function Sidebar({ className }: { className?: string }) {
       <div className="mt-4 rounded-xl border border-border/80 bg-muted/40 p-3.5 text-xs space-y-1.5">
         <div className="flex items-center gap-1.5 font-semibold text-foreground">
           <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span>Study Companion</span>
+          <span>Need a hand?</span>
         </div>
         <p className="text-[11px] text-muted-foreground leading-relaxed">
-          Use the bottom-right assistant anytime for workspace help or instant course Q&amp;A.
+          Open the helper in the bottom-right corner anytime for quick answers or course Q&amp;A.
         </p>
       </div>
     </aside>

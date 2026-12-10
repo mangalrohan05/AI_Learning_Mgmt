@@ -114,8 +114,7 @@ export default function DashboardLayout({
         {isGuest && (
           <div className="border-b border-border bg-accent/50 px-6 py-2 text-xs text-accent-foreground flex flex-wrap items-center justify-between gap-2">
             <span>
-              Guest Mode active — saved in your browser&apos;s{' '}
-              <code className="font-mono">localStorage</code> for 7 days.
+              Browsing as a guest — your courses and notes are saved in this browser.
             </span>
             <Link href="/sign-up" className="font-medium underline underline-offset-4">
               Create free account

@@ -326,9 +326,9 @@ export function CourseChat({ courseId, materials, compact = false }: CourseChatP
         <div className="flex items-start gap-2.5 rounded-xl border border-border bg-muted/40 p-3 text-xs">
           <AlertCircle className="h-4 w-4 shrink-0 text-primary mt-0.5" />
           <div>
-            <p className="font-semibold">No processed materials yet</p>
+            <p className="font-semibold">No notes added yet</p>
             <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
-              Add files or notes in <strong>Materials</strong>, or use <strong>Learn</strong> for syllabus/topic lessons.
+              Add files or notes in <strong>Materials</strong> first, or use <strong>Learn</strong> with any topic or syllabus.
             </p>
           </div>
         </div>
@@ -471,10 +471,10 @@ export function CourseChat({ courseId, materials, compact = false }: CourseChatP
               <Textarea
                 placeholder={
                   !hasReadyMaterials
-                    ? 'Add and process a material first to ask questions'
+                    ? 'Add a note or upload a file first to ask questions'
                     : mode === 'tutor'
                       ? 'Ask Tutor Mode to explain a concept or follow up...'
-                      : 'Ask a factual question grounded in your notes...'
+                      : 'Ask a question from your course notes...'
                 }
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}

@@ -545,9 +545,9 @@ export function CourseLearn({
       <div className="max-w-2xl space-y-5 pt-2">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-semibold">Step-by-Step Teaching Plan</h3>
+            <h3 className="text-base font-semibold">Guided Study Plan</h3>
             <p className="text-xs text-muted-foreground">
-              Enter a topic or paste a syllabus to break coursework into guided lesson parts.
+              Enter a topic or paste a syllabus to break your subject into clear, manageable lessons.
             </p>
           </div>
           {tracks.length > 0 && (
@@ -595,10 +595,10 @@ export function CourseLearn({
                 disabled={creatingBlueprint}
                 className="h-9 w-full max-w-xs rounded-md border border-input bg-background px-3 text-xs text-foreground"
               >
-                <option value="BEGINNER">Beginner — First principles & intuitive examples</option>
-                <option value="INTERMEDIATE">Intermediate — Balanced theory & examples</option>
-                <option value="ADVANCED">Advanced — Rigorous mechanics & edge cases</option>
-                <option value="EXAM_PREP">Exam Prep — High-yield concepts & problem traps</option>
+                <option value="BEGINNER">Beginner — Clear intuition &amp; everyday examples</option>
+                <option value="INTERMEDIATE">Intermediate — Core theory &amp; worked problems</option>
+                <option value="ADVANCED">Advanced — Detailed derivations &amp; edge cases</option>
+                <option value="EXAM_PREP">Exam Prep — Key takeaways &amp; common mistakes</option>
               </select>
             </div>
 
@@ -609,7 +609,7 @@ export function CourseLearn({
                 </label>
                 <Input
                   id="topic-input"
-                  placeholder="e.g. Memory Management, Paging, and Virtual Memory"
+                  placeholder="e.g. Cellular respiration and ATP synthesis"
                   value={topicInput}
                   onChange={(e) => setTopicInput(e.target.value)}
                   maxLength={500}
@@ -641,7 +641,7 @@ export function CourseLearn({
 
             {(sourceType === 'MATERIALS' || sourceType === 'HYBRID') && readyMaterialsCount === 0 && (
               <p className="text-xs text-muted-foreground">
-                No READY materials found yet — upload or write notes in the Materials tab first, or use Topic / Syllabus mode.
+                No processed notes available yet — add files in Materials first, or use Topic / Syllabus above.
               </p>
             )}
 
@@ -659,12 +659,12 @@ export function CourseLearn({
                 {creatingBlueprint ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Building Outline...
+                    Creating Outline...
                   </>
                 ) : (
                   <>
                     <BookOpen className="h-4 w-4" />
-                    Build Teaching Outline
+                    Create Outline
                   </>
                 )}
               </Button>
@@ -998,13 +998,13 @@ export function CourseLearn({
                 ) : !streaming ? (
                   <div className="py-6 text-center space-y-2">
                     <p className="text-xs text-muted-foreground">
-                      Ready to generate step-by-step instruction for this part.
+                      Ready when you are — click below to start this lesson.
                     </p>
                     <Button
                       size="sm"
                       onClick={() => startLessonStream(activeUnitSummary.id, false)}
                     >
-                      Start Teaching This Part
+                      Start Lesson
                     </Button>
                   </div>
                 ) : null}
@@ -1091,7 +1091,7 @@ export function CourseLearn({
                       className="flex gap-2"
                     >
                       <Input
-                        placeholder="Request a specific expansion (e.g., show Python implementation or step-by-step proof)..."
+                        placeholder="Ask for something specific (e.g., show another worked example or simpler walkthrough)..."
                         value={customDeepPrompt}
                         onChange={(e) => setCustomDeepPrompt(e.target.value)}
                         disabled={deepDiveLoadingMode !== null}

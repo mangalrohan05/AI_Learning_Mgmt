@@ -88,7 +88,7 @@ test.describe('AI LMS Smoke E2E', () => {
     await page.getByRole('button', { name: /Continue as Guest/i }).click();
 
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByText(/Guest Mode active/i)).toBeVisible();
+    await expect(page.getByText(/Browsing as a guest/i)).toBeVisible();
 
     const saved = await page.evaluate(() => window.localStorage.getItem('ai_lms_guest_session'));
     expect(saved).toContain('guest.mockpayload.mocksig');
@@ -96,7 +96,7 @@ test.describe('AI LMS Smoke E2E', () => {
     // Persists across full page reload via localStorage
     await page.reload();
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByText(/Guest Mode active/i)).toBeVisible();
+    await expect(page.getByText(/Browsing as a guest/i)).toBeVisible();
 
     // Exiting guest clears localStorage cleanly
     await page.getByRole('button', { name: /Exit/i }).click();
@@ -138,8 +138,8 @@ test.describe('AI LMS Smoke E2E', () => {
     await expect(dialog).toBeVisible();
 
     await dialog
-      .getByPlaceholder('Ask about AI LMS features or your workspace...')
-      .fill('How does Learn mode work?');
+      .getByPlaceholder('Ask about using AI LMS or your courses...')
+      .fill('How do step-by-step lessons work?');
     await dialog.getByRole('button', { name: 'Ask' }).click();
 
     await expect(

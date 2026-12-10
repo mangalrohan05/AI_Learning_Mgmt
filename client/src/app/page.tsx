@@ -66,8 +66,8 @@ export default function LandingPage() {
         <div className="relative max-w-5xl mx-auto space-y-12">
           <div className="max-w-3xl mx-auto text-center space-y-6 animate-fade-up">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-sm">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>Course &amp; Step-by-Step Study Workspace</span>
+              <BookOpen className="h-3.5 w-3.5 text-primary" />
+              <span>Organized Coursework &amp; Guided Study</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.1]">
@@ -78,8 +78,8 @@ export default function LandingPage() {
             </h1>
 
             <p className="max-w-2xl mx-auto text-base sm:text-lg text-muted-foreground leading-relaxed">
-              Organize PDFs, lecture audio, handwritten scans, and syllabus topics in one studio.
-              Follow guided part-by-part teaching, search notes with citations, and master exams.
+              Keep your slides, PDFs, recorded lectures, and syllabus in one quiet place. Learn
+              one lesson at a time with exact page references back to your notes.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -114,15 +114,15 @@ export default function LandingPage() {
             <div className="pt-2 flex flex-wrap items-center justify-center gap-6 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <CheckCircle className="h-3.5 w-3.5 text-primary" />
-                Step-by-step teaching tracks
+                Step-by-step lessons
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle className="h-3.5 w-3.5 text-primary" />
-                Source-cited Hybrid RAG &amp; OCR
+                Exact page citations from your notes
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle className="h-3.5 w-3.5 text-primary" />
-                Audio transcripts, quizzes &amp; plans
+                Audio transcripts, quizzes &amp; schedules
               </span>
             </div>
           </div>
@@ -133,7 +133,7 @@ export default function LandingPage() {
             <div className="flex items-center justify-between border-b border-border bg-muted/40 px-5 py-3 text-xs">
               <div className="flex items-center gap-2 font-semibold text-foreground">
                 <BookOpen className="h-4 w-4 text-primary" />
-                <span>Distributed Systems — Guided Classroom</span>
+                <span>Organic Chemistry I — Lesson View</span>
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="text-[10px]">
@@ -149,34 +149,32 @@ export default function LandingPage() {
               <div className="md:col-span-8 space-y-4">
                 <div className="space-y-1.5">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-                    Module II • Consensus Protocols
+                    Module II • Reaction Mechanisms
                   </p>
                   <h2 className="text-lg md:text-xl font-bold">
-                    Leader Election &amp; Split-Vote Safety in Raft
+                    Nucleophilic Substitution: SN1 vs. SN2 Pathways
                   </h2>
                 </div>
                 <p className="text-xs md:text-sm text-muted-foreground leading-relaxed bg-card/90 rounded-xl border border-border/80 p-4">
-                  Each candidate increments its current term, votes for itself, and broadcasts{' '}
-                  <code className="font-mono text-foreground bg-muted px-1 py-0.5 rounded">
-                    RequestVote
-                  </code>{' '}
-                  RPCs. Randomized election timeouts between 150–300 ms ensure split votes resolve
-                  rapidly within a single majority quorum.
+                  An <code className="font-mono text-foreground bg-muted px-1 py-0.5 rounded">SN2</code>{' '}
+                  reaction proceeds in a single concerted step with backside attack and inversion of
+                  stereochemistry, whereas <code className="font-mono text-foreground bg-muted px-1 py-0.5 rounded">SN1</code>{' '}
+                  forms a planar carbocation intermediate first.
                 </p>
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-muted-foreground">
                     <FileText className="h-3 w-3 text-primary" />
-                    Lecture_04_Raft.pdf (p. 14)
+                    Chapter_06_Reactions.pdf (p. 14)
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-amber-700 dark:text-amber-300">
-                    Quick Check Ready • 2 questions
+                    2 quick review questions ready
                   </span>
                 </div>
               </div>
 
               <div className="md:col-span-4 rounded-xl border border-border bg-card/95 p-4 space-y-3 shadow-sm">
                 <div className="flex items-center justify-between text-xs font-semibold">
-                  <span>Track Progress</span>
+                  <span>Course Progress</span>
                   <span className="font-mono text-primary">40%</span>
                 </div>
                 <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
@@ -185,15 +183,15 @@ export default function LandingPage() {
                 <div className="space-y-1.5 pt-1 text-[11px]">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <CheckCircle className="h-3.5 w-3.5 text-primary shrink-0" />
-                    <span className="truncate">1. Replicated State Machines</span>
+                    <span className="truncate">1. Bonding &amp; Hybridization</span>
                   </div>
                   <div className="flex items-center gap-2 font-semibold text-foreground rounded-md bg-primary/10 px-2 py-1 border border-primary/25">
                     <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
-                    <span className="truncate">2. Leader Election &amp; Terms</span>
+                    <span className="truncate">2. SN1 vs. SN2 Mechanisms</span>
                   </div>
                   <div className="flex items-center gap-2 text-muted-foreground/75 px-2">
                     <span className="h-2 w-2 rounded-full border border-muted-foreground shrink-0" />
-                    <span className="truncate">3. Log Replication &amp; Commit</span>
+                    <span className="truncate">3. Elimination (E1 &amp; E2)</span>
                   </div>
                 </div>
               </div>
@@ -208,18 +206,18 @@ export default function LandingPage() {
           {[
             {
               step: '01',
-              title: 'Bring Syllabus or Notes',
-              desc: 'Paste a topic or syllabus, write Markdown notes, or upload PDFs, scanned handouts, DOCX, and audio lectures.',
+              title: 'Add your syllabus or notes',
+              desc: 'Start with a topic, paste a course syllabus, type your own notes, or upload PDFs, handouts, and lecture recordings.',
             },
             {
               step: '02',
-              title: 'Learn Step-by-Step',
-              desc: 'Stream focused lesson parts, verify answers inside the Material Reader modal, and resolve doubts cleanly.',
+              title: 'Learn at your own pace',
+              desc: 'Read clear lessons one part at a time, open cited pages in the built-in reader, and ask questions whenever stuck.',
             },
             {
               step: '03',
-              title: 'Practice & Track Progress',
-              desc: 'Run background-queued quizzes, check off weekly study tasks, and grade drafts against course context.',
+              title: 'Review and stay on track',
+              desc: 'Turn notes into short practice quizzes, check off weekly study goals, and get clear feedback on written drafts.',
             },
           ].map((item) => (
             <div
@@ -241,7 +239,7 @@ export default function LandingPage() {
         <div className="text-center space-y-2">
           <h2 className="text-3xl font-bold tracking-tight">Everything for your coursework</h2>
           <p className="text-muted-foreground max-w-xl mx-auto text-sm">
-            Built for instructors organizing structured courses and students mastering dense subjects.
+            Keep up with your classes, without jumping between scattered folders and tabs.
           </p>
         </div>
 
@@ -252,9 +250,9 @@ export default function LandingPage() {
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary mb-2">
                 <BrainCircuit className="h-5 w-5" />
               </div>
-              <CardTitle className="text-base">Step-by-Step Classroom</CardTitle>
+              <CardTitle className="text-base">Guided Lessons</CardTitle>
               <CardDescription className="text-xs leading-relaxed">
-                Break any syllabus, topic, or note stack into editable lessons streamed with examples and micro-checks.
+                Break a syllabus or set of notes into manageable sections with worked examples and quick review checks.
               </CardDescription>
             </CardHeader>
           </Card>
@@ -265,9 +263,9 @@ export default function LandingPage() {
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-2">
                 <MessageSquare className="h-5 w-5" />
               </div>
-              <CardTitle className="text-base">Cited Course Chat &amp; Reader</CardTitle>
+              <CardTitle className="text-base">Course Chat &amp; Reader</CardTitle>
               <CardDescription className="text-xs leading-relaxed">
-                Hybrid vector + keyword search finds exact passages and jumps directly to that chunk inside Material Reader.
+                Search across all your notes for answers and jump straight to the exact source passage inside the reader.
               </CardDescription>
             </CardHeader>
           </Card>
@@ -280,7 +278,7 @@ export default function LandingPage() {
               </div>
               <CardTitle className="text-base">Practice Quizzes</CardTitle>
               <CardDescription className="text-xs leading-relaxed">
-                Generate 1–25 customizable MCQs durably in the background and review graded explanations anytime.
+                Create 1–25 multiple-choice questions by topic and difficulty, and review short answer explanations anytime.
               </CardDescription>
             </CardHeader>
           </Card>
@@ -291,9 +289,9 @@ export default function LandingPage() {
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-2">
                 <CalendarCheck className="h-5 w-5" />
               </div>
-              <CardTitle className="text-base">Interactive Study Plan</CardTitle>
+              <CardTitle className="text-base">Study Schedule</CardTitle>
               <CardDescription className="text-xs leading-relaxed">
-                Turn weekly hours, target exam dates, and weak quiz topics into an interactive checklist schedule.
+                Turn weekly study hours, exam dates, and tricky quiz topics into a clear checklist schedule.
               </CardDescription>
             </CardHeader>
           </Card>
@@ -304,9 +302,9 @@ export default function LandingPage() {
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary mb-2">
                 <Headphones className="h-5 w-5" />
               </div>
-              <CardTitle className="text-base">Lecture Audio &amp; Scanned OCR</CardTitle>
+              <CardTitle className="text-base">Recordings &amp; Scanned Notes</CardTitle>
               <CardDescription className="text-xs leading-relaxed">
-                Transcribe recordings under 25 MB via Whisper and extract scanned handouts automatically with Vision OCR.
+                Upload lecture audio under 25 MB for searchable transcripts, or upload scanned slides and handouts.
               </CardDescription>
             </CardHeader>
           </Card>
@@ -317,9 +315,9 @@ export default function LandingPage() {
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-2">
                 <Award className="h-5 w-5" />
               </div>
-              <CardTitle className="text-base">RAG Assignment Grading</CardTitle>
+              <CardTitle className="text-base">Assignment Feedback</CardTitle>
               <CardDescription className="text-xs leading-relaxed">
-                Submit drafts or files for rubric feedback grounded against retrieved passages from your course.
+                Submit written drafts or files to get a clear score out of 10 along with strengths and revision notes.
               </CardDescription>
             </CardHeader>
           </Card>

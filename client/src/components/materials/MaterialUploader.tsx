@@ -200,7 +200,7 @@ export function MaterialUploader({
       return;
     }
     if (cleanContent.length < 20) {
-      toast.error('Please write at least 20 characters so AI tools have context.');
+      toast.error('Please write at least 20 characters before saving.');
       return;
     }
 
@@ -273,7 +273,7 @@ export function MaterialUploader({
                 </label>
                 <Input
                   id="note-title"
-                  placeholder="e.g., Chapter 4: Memory Management & Virtual Memory"
+                  placeholder="e.g. Lecture 4 — Enzymes and Reaction Rates"
                   value={noteTitle}
                   onChange={(e) => setNoteTitle(e.target.value)}
                   maxLength={120}
@@ -293,7 +293,7 @@ export function MaterialUploader({
                 </div>
                 <Textarea
                   id="note-content"
-                  placeholder="Write or paste lecture notes, formulas, outlines, reading passages, or coursework text here..."
+                  placeholder="Type or paste your lecture notes, definitions, or reading summary here..."
                   value={noteContent}
                   onChange={(e) => setNoteContent(e.target.value)}
                   rows={8}
@@ -305,7 +305,7 @@ export function MaterialUploader({
 
               <div className="flex items-center justify-between gap-3 pt-1">
                 <p className="text-xs text-muted-foreground">
-                  Saved notes are indexed immediately for summaries, quizzes, course chat, and study plans.
+                  Saved notes become searchable across course chat, summaries, quizzes, and study schedules.
                 </p>
                 <Button
                   type="submit"

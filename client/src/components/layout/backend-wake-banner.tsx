@@ -42,7 +42,7 @@ export function BackendWakeBanner() {
     <div className="border-b border-border bg-muted/60 px-6 py-2 text-xs text-muted-foreground flex items-center gap-2">
       <Clock className="h-3.5 w-3.5 shrink-0 text-primary" />
       <span>
-        Waking up backend server — first request after inactivity may take up to 30 seconds.
+        Starting up your study workspace — this takes a few seconds after idle time.
       </span>
     </div>
   );
