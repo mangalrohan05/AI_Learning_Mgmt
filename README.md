@@ -50,7 +50,7 @@ Full-stack **AI Learning Management System** (`v1.5.0`) built as an npm workspac
 │   └── tests/smoke.spec.ts        # 7 Chromium Playwright E2E smoke tests
 ├── server/
 │   ├── prisma/
-│   │   ├── schema.prisma          # 14 models (User, Course, Enrollment, Material, DocumentChunk, Quiz, QuizAttempt, StudyPlan, Assignment, CurriculumTrack, LessonUnit, LessonProgress, ChatThread/Message, BackgroundJob)
+│   │   ├── schema.prisma          # 15 models (User, Course, Enrollment, Material, DocumentChunk, Quiz, QuizAttempt, StudyPlan, Assignment, CurriculumTrack, LessonUnit, LessonProgress, ChatThread, ChatMessage, BackgroundJob)
 │   │   ├── migrations/            # Ordered Prisma SQL migrations (including pgvector extension setup)
 │   │   └── seed.ts                # Deterministic seeder populating 6 sample courses
 │   ├── src/docs/openapi.ts        # OpenAPI 3.1.0 spec served at /api/docs and /api/docs.json
