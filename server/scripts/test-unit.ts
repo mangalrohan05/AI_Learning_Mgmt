@@ -570,18 +570,18 @@ async function main() {
       }
     });
 
-    await runCase('SSC bank loads 150 questions, parses PYQ text, and draws unique unseen-first samples', () => {
+    await runCase('SSC bank loads ingested pool, parses PYQ text, and draws unique unseen-first samples', () => {
       const stats = sscBankService.getPoolStats();
-      assert.equal(stats.totalQuestions, 150);
+      assert.ok(stats.totalQuestions >= 150, `Expected >= 150 questions, got ${stats.totalQuestions}`);
       assert.equal(stats.tier1Ready, true);
       assert.equal(stats.tier2Ready, true);
 
-      // Test unseenFirst priority on QUANT (30 questions total -> pick 25 unseen after marking 5 seen)
+      // Test unseenFirst priority on QUANT (pick full pool up to 100 -> mark first 5 seen -> verify next draw prefers unseen)
       const quantPool = sscBankService.sampleSectionQuestions({
         section: 'QUANT',
-        count: 30,
+        count: 100,
       });
-      assert.equal(quantPool.length, 30);
+      assert.ok(quantPool.length >= 30);
       const seenFive = new Set(quantPool.slice(0, 5).map((q) => q.id));
 
       const freshDraw = sscBankService.sampleSectionQuestions({

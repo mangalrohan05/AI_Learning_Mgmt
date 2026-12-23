@@ -29,6 +29,10 @@ Thumbs.db
 server/uploads/*
 !server/uploads/.gitkeep
 
+# ── Local raw SSC PYQ PDFs (ingested into server/data/ssc-question-pool.json) ──
+pyq/
+pyqs/
+
 # ── IDE & Tools ───────────────────────────────────────────────
 .idea/
 .vscode/
