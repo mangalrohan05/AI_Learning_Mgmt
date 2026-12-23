@@ -495,6 +495,11 @@ export function FloatingChatWidget() {
 
   const visibleSpeechBubble = !open && (showGreeting || (!studyMode && Boolean(autoComment)));
 
+  // Suppress floating AI companion during proctored SSC CGL mock exams
+  if (pathname?.startsWith('/dashboard/ssc-cgl/exam')) {
+    return null;
+  }
+
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 pointer-events-none">
       {/* Unified Single-Scope Dashing Chatbox Panel (No Dropdowns) */}

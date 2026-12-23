@@ -11,6 +11,7 @@
     "start": "node dist/index.js",
     "lint": "tsc --noEmit",
     "seed": "tsx prisma/seed.ts",
+    "ingest:ssc": "tsx scripts/ingest-ssc-pyqs.ts",
     "test": "tsx scripts/test-unit.ts && tsx scripts/test-api.ts && tsx scripts/test-phase3.ts",
     "test:unit": "tsx scripts/test-unit.ts",
     "test:api": "tsx scripts/test-api.ts",

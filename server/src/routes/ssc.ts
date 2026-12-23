@@ -1,0 +1,89 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { requireAuth } from '../middleware/auth';
+import { validate } from '../middleware/validate';
+import { sscController } from '../controllers/sscController';
+
+const router = Router();
+
+const attemptParamSchema = z.object({
+  attemptId: z.string().min(1, 'Attempt ID is required'),
+});
+
+const startAttemptSchema = z.object({
+  tier: z.enum(['TIER_1', 'TIER_2']),
+  mode: z.enum(['RANDOM_FULL', 'SECTIONAL', 'DEST_TYPING']).optional(),
+  targetSection: z
+    .enum(['REASONING', 'GENERAL_AWARENESS', 'QUANT', 'ENGLISH', 'COMPUTER'])
+    .optional(),
+  unseenFirst: z.boolean().optional(),
+  resumeExisting: z.boolean().optional(),
+});
+
+const saveAnswerSchema = z.object({
+  questionId: z.string().min(1).optional(),
+  selectedIdx: z.number().int().min(0).max(3).nullable().optional(),
+  state: z
+    .enum(['not_visited', 'not_answered', 'answered', 'marked', 'answered_marked'])
+    .optional(),
+  timeSpentSec: z.number().int().min(0).max(14400).optional(),
+  typedText: z.string().max(15000).optional(),
+  elapsedSeconds: z.number().int().min(0).max(3600).optional(),
+});
+
+const violationSchema = z.object({
+  type: z
+    .enum([
+      'TAB_SWITCH',
+      'WINDOW_BLUR',
+      'FULLSCREEN_EXIT',
+      'COPY_PASTE_ATTEMPT',
+      'DEVTOOLS_SHORTCUT',
+    ])
+    .default('TAB_SWITCH'),
+});
+
+const submitAttemptSchema = z.object({
+  reason: z.enum(['COMPLETED', 'TIME_UP', 'AUTO_SUBMITTED_CHEAT']).optional(),
+  responses: z.record(z.any()).optional(),
+});
+
+router.use(requireAuth);
+
+router.get('/dashboard', sscController.getDashboard);
+router.get('/pool/stats', sscController.getPoolStats);
+router.get('/cutoffs', sscController.getCutoffs);
+router.post('/cutoffs/refresh', sscController.refreshCutoffs);
+
+router.post('/attempts/start', validate(startAttemptSchema), sscController.startAttempt);
+router.get('/attempts/:attemptId', validate(attemptParamSchema, 'params'), sscController.getAttempt);
+router.put(
+  '/attempts/:attemptId/answer',
+  validate(attemptParamSchema, 'params'),
+  validate(saveAnswerSchema),
+  sscController.saveAnswer
+);
+router.post(
+  '/attempts/:attemptId/advance-section',
+  validate(attemptParamSchema, 'params'),
+  sscController.advanceSection
+);
+router.post(
+  '/attempts/:attemptId/violation',
+  validate(attemptParamSchema, 'params'),
+  validate(violationSchema),
+  sscController.recordViolation
+);
+router.post(
+  '/attempts/:attemptId/submit',
+  validate(attemptParamSchema, 'params'),
+  validate(submitAttemptSchema),
+  sscController.submitAttempt
+);
+router.get(
+  '/attempts/:attemptId/review',
+  validate(attemptParamSchema, 'params'),
+  sscController.getReview
+);
+
+export default router;

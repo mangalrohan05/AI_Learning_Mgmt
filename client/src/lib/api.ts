@@ -1091,4 +1091,374 @@ export const api = {
         body: JSON.stringify(data),
       }
     ),
+
+  // ── SSC CGL Prep APIs ─────────────────────────────────────────
+  getSscDashboard: (token: string) =>
+    apiClient<SscDashboardResponse>('/api/ssc/dashboard', { token }),
+
+  getSscPoolStats: (token: string) =>
+    apiClient<SscPoolStats>('/api/ssc/pool/stats', { token }),
+
+  refreshSscCutoffs: (token: string) =>
+    apiClient<{
+      refreshedFromLiveWeb: boolean;
+      statusMessage: string;
+      tier1Latest: SscCutoffBenchmarkItem | null;
+      tier2Latest: SscCutoffBenchmarkItem | null;
+      all: SscCutoffBenchmarkItem[];
+    }>('/api/ssc/cutoffs/refresh', {
+      method: 'POST',
+      token,
+    }),
+
+  startSscAttempt: (
+    token: string,
+    data: {
+      tier: SscTier;
+      mode?: SscTestMode;
+      targetSection?: SscSection;
+      unseenFirst?: boolean;
+      resumeExisting?: boolean;
+    }
+  ) =>
+    apiClient<SscActiveExamPayload>('/api/ssc/attempts/start', {
+      method: 'POST',
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  getSscAttempt: (token: string, attemptId: string) =>
+    apiClient<
+      | ({ expiredAndSubmitted: false } & SscActiveExamPayload)
+      | { expiredAndSubmitted: true; attemptId: string }
+    >(`/api/ssc/attempts/${attemptId}`, { token }),
+
+  saveSscAnswer: (
+    token: string,
+    attemptId: string,
+    data: {
+      questionId?: string;
+      selectedIdx?: number | null;
+      state?: SscPaletteState;
+      timeSpentSec?: number;
+      typedText?: string;
+      elapsedSeconds?: number;
+    }
+  ) =>
+    apiClient<{ ok: boolean }>(`/api/ssc/attempts/${attemptId}/answer`, {
+      method: 'PUT',
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  advanceSscTier2Section: (token: string, attemptId: string) =>
+    apiClient<{
+      autoSubmitted: boolean;
+      sectionState?: SscAttemptSectionRuntimeState;
+      expiresAt?: string;
+      serverRemainingMs?: number;
+    }>(`/api/ssc/attempts/${attemptId}/advance-section`, {
+      method: 'POST',
+      token,
+    }),
+
+  recordSscViolation: (
+    token: string,
+    attemptId: string,
+    type:
+      | 'TAB_SWITCH'
+      | 'WINDOW_BLUR'
+      | 'FULLSCREEN_EXIT'
+      | 'COPY_PASTE_ATTEMPT'
+      | 'DEVTOOLS_SHORTCUT'
+  ) =>
+    apiClient<{
+      autoSubmitted: boolean;
+      violationsCount: number;
+      warningsRemaining?: number;
+      maxWarnings: number;
+      attempt?: SscAttemptReviewResponse;
+    }>(`/api/ssc/attempts/${attemptId}/violation`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify({ type }),
+    }),
+
+  submitSscAttempt: (
+    token: string,
+    attemptId: string,
+    data: {
+      reason?: 'COMPLETED' | 'TIME_UP' | 'AUTO_SUBMITTED_CHEAT';
+      responses?: Record<string, any>;
+    } = {}
+  ) =>
+    apiClient<SscAttemptReviewResponse>(`/api/ssc/attempts/${attemptId}/submit`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  getSscAttemptReview: (token: string, attemptId: string) =>
+    apiClient<SscAttemptReviewResponse>(`/api/ssc/attempts/${attemptId}/review`, { token }),
 };
+
+// ── SSC CGL TypeScript Contracts ──────────────────────────────────
+
+export type SscTier = 'TIER_1' | 'TIER_2';
+export type SscSection =
+  | 'REASONING'
+  | 'GENERAL_AWARENESS'
+  | 'QUANT'
+  | 'ENGLISH'
+  | 'COMPUTER';
+export type SscTestMode = 'RANDOM_FULL' | 'SECTIONAL' | 'DEST_TYPING';
+export type SscAttemptStatus =
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'TIME_UP'
+  | 'AUTO_SUBMITTED_CHEAT';
+export type SscPaletteState =
+  | 'not_visited'
+  | 'not_answered'
+  | 'answered'
+  | 'marked'
+  | 'answered_marked';
+
+export interface SscPoolStats {
+  totalQuestions: number;
+  bySection: Record<SscSection, number>;
+  bySourceTier: { TIER_1: number; TIER_2: number };
+  tier1TargetCount: number;
+  tier2TargetCount: number;
+  tier1Ready: boolean;
+  tier2Ready: boolean;
+  isStarterBank: boolean;
+}
+
+export interface SscCutoffBenchmarkItem {
+  id: string;
+  examCycle: string;
+  tier: SscTier;
+  category: string;
+  postGroup: string;
+  cutoffMarks: number;
+  maxMarks: number;
+  notes: string | null;
+  sourceLabel: string;
+  sourceUrl: string;
+  isLatest: boolean;
+  fetchedAt: string;
+}
+
+export interface SscDashboardResponse {
+  poolStats: SscPoolStats;
+  cutoffs: {
+    tier1Latest: SscCutoffBenchmarkItem | null;
+    tier2Latest: SscCutoffBenchmarkItem | null;
+    all: SscCutoffBenchmarkItem[];
+    stale: boolean;
+  };
+  activeAttempt: {
+    id: string;
+    title: string;
+    tier: SscTier;
+    mode: SscTestMode;
+    serverRemainingMs: number;
+  } | null;
+  summary: {
+    totalAttempts: number;
+    tier1AttemptsCount: number;
+    tier2AttemptsCount: number;
+    tier1AvgScore: number | null;
+    tier2AvgScore: number | null;
+    tier1BestScore: number | null;
+    tier2BestScore: number | null;
+    avgAccuracyPct: number;
+    tier1DeltaVsCutoff: number | null;
+    tier2DeltaVsCutoff: number | null;
+  };
+  tier1TrendChart: {
+    label: string;
+    title: string;
+    score: number;
+    cutoff: number;
+    date: string;
+  }[];
+  sectionAccuracy: {
+    section: SscSection;
+    label: string;
+    attempted: number;
+    correct: number;
+    accuracyPct: number;
+  }[];
+  recentAttempts: {
+    id: string;
+    title: string;
+    tier: SscTier;
+    mode: SscTestMode;
+    targetSection: SscSection | null;
+    status: SscAttemptStatus;
+    positiveMarks: number;
+    negativeMarks: number;
+    netScore: number;
+    maxMarks: number;
+    accuracyPct: number;
+    violationsCount: number;
+    cutoffMarks: number | null;
+    cutoffDelta: number | null;
+    submittedAt: string;
+  }[];
+}
+
+export interface SscSanitizedQuestion {
+  id: string;
+  section: SscSection;
+  examYear: number | null;
+  shiftLabel: string | null;
+  questionText: string;
+  questionTextHi?: string | null;
+  imageUrl?: string | null;
+  options: [string, string, string, string];
+  topicTag?: string | null;
+}
+
+export interface SscDrawnPaperSection {
+  key: string;
+  label: string;
+  section: SscSection;
+  moduleName: string;
+  marksPositive: number;
+  marksNegative: number;
+  sectionTimeSeconds: number | null;
+  timerGroupKey?: string;
+  qualifyingOnly?: boolean;
+  questionIds: string[];
+}
+
+export interface SscAttemptSectionRuntimeState {
+  activeGroupIdx?: number;
+  activeGroupStartedAt?: string;
+  activeGroupExpiresAt?: string;
+  lockedGroups?: string[];
+  timerGroups?: { key: string; label: string; durationSeconds: number }[];
+  destPassage?: {
+    id: string;
+    title: string;
+    text: string;
+    targetKeyDepressions: number;
+  };
+}
+
+export interface SscActiveExamPayload {
+  attempt: {
+    id: string;
+    tier: SscTier;
+    mode: SscTestMode;
+    targetSection: SscSection | null;
+    title: string;
+    status: SscAttemptStatus;
+    startedAt: string;
+    expiresAt: string;
+    serverRemainingMs: number;
+    durationSeconds: number;
+    maxMarks: number;
+    violationsCount: number;
+    maxWarnings: number;
+    violationLog: { type: string; at: string; strike: number }[];
+  };
+  sections: SscDrawnPaperSection[];
+  questionsById: Record<string, SscSanitizedQuestion>;
+  sectionState: SscAttemptSectionRuntimeState;
+  responses: Record<string, any>;
+}
+
+export interface SscAttemptReviewResponse {
+  attempt: {
+    id: string;
+    tier: SscTier;
+    mode: SscTestMode;
+    targetSection?: SscSection | null;
+    title: string;
+    status: SscAttemptStatus;
+    startedAt: string;
+    submittedAt: string;
+    durationSeconds: number;
+    positiveMarks?: number;
+    negativeMarks?: number;
+    netScore: number;
+    maxMarks: number;
+    accuracyPct: number;
+    correctCount?: number;
+    wrongCount?: number;
+    unattemptedCount?: number;
+    violationsCount: number;
+    violationLog: { type: string; at: string; strike: number }[];
+    computerQualifyingScore?: number | null;
+    computerQualifyingPassed?: boolean | null;
+  };
+  cutoffBenchmark:
+    | (SscCutoffBenchmarkItem & {
+        scaledCutoffMarks: number | null;
+        delta: number | null;
+      })
+    | null;
+  sectionBreakdown?: {
+    key: string;
+    label: string;
+    section: SscSection;
+    totalQuestions: number;
+    correct: number;
+    wrong: number;
+    unattempted: number;
+    positiveMarks: number;
+    negativeMarks: number;
+    netMarks: number;
+    maxMarks: number;
+    accuracyPct: number;
+    qualifyingOnly?: boolean;
+    qualifyingPassed?: boolean;
+  }[];
+  solutions?: {
+    questionId: string;
+    sectionKey: string;
+    section: SscSection;
+    questionNo: number;
+    selectedIdx: number | null;
+    correctOptionIndex: number;
+    paletteState: SscPaletteState;
+    isEvaluated: boolean;
+    outcome: 'CORRECT' | 'WRONG' | 'UNATTEMPTED' | 'MARKED_UNANSWERED';
+    marksAwarded: number;
+    timeSpentSec: number;
+    speedTag: 'FAST_CORRECT' | 'SLOW' | 'NEGATIVE_TRAP' | 'NORMAL';
+    questionText: string;
+    imageUrl?: string | null;
+    options: [string, string, string, string];
+    explanation: string | null;
+    examYear: number | null;
+    shiftLabel: string | null;
+    topicTag: string | null;
+  }[];
+  timeInsights?: {
+    fastCorrectCount: number;
+    slowCount: number;
+    negativeTrapCount: number;
+  };
+  destPassage?: {
+    id: string;
+    title: string;
+    text: string;
+    targetKeyDepressions: number;
+  } | null;
+  destResult?: {
+    keyDepressions: number;
+    targetDepressions: number;
+    durationSeconds: number;
+    grossWpm: number;
+    netWpm: number;
+    errorPct: number;
+    accuracyPct: number;
+    qualified: boolean;
+  } | null;
+  typedText?: string;
+}

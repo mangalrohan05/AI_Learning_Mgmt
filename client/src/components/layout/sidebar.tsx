@@ -11,12 +11,14 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Sparkles,
+  Target,
 } from 'lucide-react';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'My Courses', href: '/dashboard/courses', icon: BookOpen },
   { name: 'Explore Courses', href: '/dashboard/explore', icon: Compass },
+  { name: 'SSC CGL Prep', href: '/dashboard/ssc-cgl', icon: Target },
 ];
 
 interface SidebarProps {

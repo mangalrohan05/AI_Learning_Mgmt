@@ -27,6 +27,8 @@ async function main() {
     buildAlgorithmicBlueprint,
     normalizeGeneratedStudyPlan,
   } = await import('../src/lib/studyPlanner');
+  const { sscBankService, SscBankService } = await import('../src/services/sscBankService');
+  const { scoreAttemptPaper, evaluateDestTyping } = await import('../src/lib/sscScoring');
   const { prisma } = await import('../src/lib/prisma');
   const { app } = await import('../src/app');
 
@@ -566,6 +568,161 @@ async function main() {
       } finally {
         (prisma.user as any).update = origUpdate;
       }
+    });
+
+    await runCase('SSC bank loads 150 questions, parses PYQ text, and draws unique unseen-first samples', () => {
+      const stats = sscBankService.getPoolStats();
+      assert.equal(stats.totalQuestions, 150);
+      assert.equal(stats.tier1Ready, true);
+      assert.equal(stats.tier2Ready, true);
+
+      // Test unseenFirst priority on QUANT (30 questions total -> pick 25 unseen after marking 5 seen)
+      const quantPool = sscBankService.sampleSectionQuestions({
+        section: 'QUANT',
+        count: 30,
+      });
+      assert.equal(quantPool.length, 30);
+      const seenFive = new Set(quantPool.slice(0, 5).map((q) => q.id));
+
+      const freshDraw = sscBankService.sampleSectionQuestions({
+        section: 'QUANT',
+        count: 25,
+        seenIds: seenFive,
+        unseenFirst: true,
+      });
+      assert.equal(freshDraw.length, 25);
+      assert.equal(new Set(freshDraw.map((q) => q.id)).size, 25);
+      for (const q of freshDraw) {
+        assert.equal(seenFive.has(q.id), false, 'Unseen questions must be prioritized cleanly');
+      }
+
+      // Verify raw text PYQ block parser
+      const parsed = SscBankService.parseTextPyqBlocks(
+        'Section: Quantitative Aptitude\nQ1. What is 15% of 200?\n(A) 20\n(B) 30\n(C) 40\n(D) 50\nAnswer: B\nExplanation: 0.15 * 200 = 30.',
+        {
+          sourceTier: 'TIER_1',
+          defaultSection: 'QUANT',
+          examYear: 2024,
+          shiftLabel: 'Shift 1',
+          sourceFile: 'sample.txt',
+        }
+      );
+      assert.equal(parsed.length, 1);
+      assert.equal(parsed[0]!.correctOptionIndex, 1);
+      assert.equal(parsed[0]!.options[1], '30');
+    });
+
+    await runCase('SSC auto-marking enforces Tier 1 (+2/-0.5), Tier 2 (+3/-1) & Violet-only trap', () => {
+      const q1 = sscBankService.sampleSectionQuestions({ section: 'QUANT', count: 1 })[0]!;
+      const q2 = sscBankService.sampleSectionQuestions({
+        section: 'QUANT',
+        count: 1,
+        excludeIds: new Set([q1.id]),
+      })[0]!;
+      const q3 = sscBankService.sampleSectionQuestions({
+        section: 'QUANT',
+        count: 1,
+        excludeIds: new Set([q1.id, q2.id]),
+      })[0]!;
+      const q4 = sscBankService.sampleSectionQuestions({
+        section: 'QUANT',
+        count: 1,
+        excludeIds: new Set([q1.id, q2.id, q3.id]),
+      })[0]!;
+
+      const wrongIdx = (q2.correctOptionIndex + 1) % 4;
+      const t1Score = scoreAttemptPaper({
+        tier: 'TIER_1',
+        sections: [
+          {
+            key: 'T1_QUANT',
+            label: 'Quantitative Aptitude',
+            section: 'QUANT',
+            moduleName: 'Quant',
+            marksPositive: 2,
+            marksNegative: 0.5,
+            sectionTimeSeconds: null,
+            questionIds: [q1.id, q2.id, q3.id, q4.id],
+          },
+        ],
+        responses: {
+          [q1.id]: { selectedIdx: q1.correctOptionIndex, state: 'answered', timeSpentSec: 25 },
+          [q2.id]: { selectedIdx: wrongIdx, state: 'answered', timeSpentSec: 10 },
+          [q3.id]: { selectedIdx: q3.correctOptionIndex, state: 'answered_marked', timeSpentSec: 90 },
+          [q4.id]: { selectedIdx: q4.correctOptionIndex, state: 'marked', timeSpentSec: 12 }, // NOT evaluated!
+        },
+        questionLookup: (id) => sscBankService.getQuestionById(id),
+      });
+
+      assert.equal(t1Score.correctCount, 2); // q1 + q3
+      assert.equal(t1Score.wrongCount, 1); // q2
+      assert.equal(t1Score.unattemptedCount, 1); // q4 violet-only excluded
+      assert.equal(t1Score.positiveMarks, 4);
+      assert.equal(t1Score.negativeMarks, 0.5);
+      assert.equal(t1Score.netScore, 3.5);
+      assert.equal(t1Score.scoredQuestions[1]!.speedTag, 'NEGATIVE_TRAP');
+      assert.equal(t1Score.scoredQuestions[2]!.speedTag, 'SLOW');
+
+      // Tier 2 Computer qualifying score isolated from Merit Max Marks
+      const compQ = sscBankService.sampleSectionQuestions({ section: 'COMPUTER', count: 1 })[0]!;
+      const t2Score = scoreAttemptPaper({
+        tier: 'TIER_2',
+        sections: [
+          {
+            key: 'T2_SEC1_MATH',
+            label: 'Math',
+            section: 'QUANT',
+            moduleName: 'Sec 1',
+            marksPositive: 3,
+            marksNegative: 1,
+            sectionTimeSeconds: 3600,
+            questionIds: [q1.id],
+          },
+          {
+            key: 'T2_SEC3_COMPUTER',
+            label: 'Computer',
+            section: 'COMPUTER',
+            moduleName: 'Sec 3',
+            marksPositive: 3,
+            marksNegative: 1,
+            sectionTimeSeconds: 900,
+            qualifyingOnly: true,
+            questionIds: [compQ.id],
+          },
+        ],
+        responses: {
+          [q1.id]: { selectedIdx: q1.correctOptionIndex, state: 'answered', timeSpentSec: 20 },
+          [compQ.id]: { selectedIdx: compQ.correctOptionIndex, state: 'answered', timeSpentSec: 15 },
+        },
+        questionLookup: (id) => sscBankService.getQuestionById(id),
+      });
+      assert.equal(t2Score.netScore, 3);
+      assert.equal(t2Score.maxMarks, 3);
+      assert.equal(t2Score.computerQualifyingScore, 3);
+      assert.equal(t2Score.computerQualifyingPassed, true);
+
+      const destGood = evaluateDestTyping({
+        referenceText: 'public digital portal verification audit trail records',
+        typedText: 'public digital portal verification audit trail records',
+        elapsedSeconds: 60,
+        targetKeyDepressions: 40,
+      });
+      assert.equal(destGood.errorPct, 0);
+      assert.equal(destGood.qualified, true);
+    });
+
+    await runCase('OpenAPI 1.6.0 exposes SSC endpoints and enforces auth guard', async () => {
+      const docsJson = (await (await fetch(`${baseUrl}/api/docs.json`)).json()) as {
+        info: { version: string };
+        paths: Record<string, unknown>;
+      };
+      assert.equal(docsJson.info.version, '1.6.0');
+      assert.ok('/api/ssc/dashboard' in docsJson.paths);
+      assert.ok('/api/ssc/attempts/start' in docsJson.paths);
+      assert.ok('/api/ssc/attempts/{attemptId}/violation' in docsJson.paths);
+
+      const unauthSsc = await fetch(`${baseUrl}/api/ssc/dashboard`);
+      assert.equal(unauthSsc.status, 401);
     });
   } finally {
     (prisma.user as any).findUnique = origUserFindUnique;

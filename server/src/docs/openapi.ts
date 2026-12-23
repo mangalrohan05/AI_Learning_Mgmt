@@ -2,7 +2,7 @@ export const openApiSpec = {
   openapi: '3.1.0',
   info: {
     title: 'AI LMS REST API',
-    version: '1.5.0',
+    version: '1.6.0',
     description:
       'Full-stack AI Learning Management System API (Hybrid pgvector + FTS RAG, Step-by-Step Curriculum Teaching Engine, Quizzes, Study Plans, Assignment Grading, Durable Postgres Jobs).',
   },
@@ -172,6 +172,39 @@ export const openApiSpec = {
     },
     '/api/progress': {
       get: { summary: 'Dashboard counts, recent scores & per-course completion', responses: { '200': { description: 'Analytics' } } },
+    },
+    '/api/ssc/dashboard': {
+      get: { summary: 'SSC CGL analytics dashboard, attempt history, pool stats & UR cutoff comparison', responses: { '200': { description: 'SSC dashboard' } } },
+    },
+    '/api/ssc/pool/stats': {
+      get: { summary: 'SSC PYQ ingested question bank counts per tier & section', responses: { '200': { description: 'Pool stats' } } },
+    },
+    '/api/ssc/cutoffs': {
+      get: { summary: 'Get latest SSC CGL General (UR) cutoffs', responses: { '200': { description: 'Cutoff benchmarks' } } },
+    },
+    '/api/ssc/cutoffs/refresh': {
+      post: { summary: 'Refresh live SSC CGL General (UR) cutoffs online with cached DB fallback', responses: { '200': { description: 'Updated cutoffs' } } },
+    },
+    '/api/ssc/attempts/start': {
+      post: { summary: 'Draw randomized Tier 1 / Tier 2 / Sectional / DEST test from PYQ pool with unstoppable timer', responses: { '201': { description: 'Sanitized CBT payload' } } },
+    },
+    '/api/ssc/attempts/{attemptId}': {
+      get: { summary: 'Fetch active CBT attempt state & server remaining timer', responses: { '200': { description: 'Attempt state' } } },
+    },
+    '/api/ssc/attempts/{attemptId}/answer': {
+      put: { summary: 'Persist question choice, 5-state palette & per-question time telemetry', responses: { '200': { description: 'Saved' } } },
+    },
+    '/api/ssc/attempts/{attemptId}/advance-section': {
+      post: { summary: 'Lock current Tier 2 section and start next timed section', responses: { '200': { description: 'Section state' } } },
+    },
+    '/api/ssc/attempts/{attemptId}/violation': {
+      post: { summary: 'Record proctoring violation (auto-submits after 2 warnings on 3rd violation)', responses: { '200': { description: 'Violation status' } } },
+    },
+    '/api/ssc/attempts/{attemptId}/submit': {
+      post: { summary: 'Auto-mark SSC Tier 1 (+2/-0.5) or Tier 2 (+3/-1) or DEST typing attempt', responses: { '200': { description: 'Graded review' } } },
+    },
+    '/api/ssc/attempts/{attemptId}/review': {
+      get: { summary: 'View full SSC solution breakdown, time insights & cutoff comparison', responses: { '200': { description: 'Attempt review' } } },
     },
     '/api/webhooks/clerk': {
       post: { summary: 'Clerk Svix user lifecycle sync webhook', security: [], responses: { '200': { description: 'Synced' } } },

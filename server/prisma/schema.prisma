@@ -102,6 +102,7 @@ model User {
   curriculumTracks CurriculumTrack[]
   lessonProgress   LessonProgress[]
   chatThreads      ChatThread[]
+  sscAttempts      SscTestAttempt[]
 }
 
 model Course {
@@ -384,4 +385,108 @@ model BackgroundJob {
 
   @@index([status, runAt])
   @@index([type, entityId])
+}
+
+// ── SSC CGL Prep (PYQ Question Pool, Exam Attempts & UR Cutoffs) ──
+
+enum SscTier {
+  TIER_1
+  TIER_2
+}
+
+enum SscSection {
+  REASONING
+  GENERAL_AWARENESS
+  QUANT
+  ENGLISH
+  COMPUTER
+}
+
+enum SscTestMode {
+  RANDOM_FULL
+  SECTIONAL
+  DEST_TYPING
+}
+
+enum SscAttemptStatus {
+  IN_PROGRESS
+  COMPLETED
+  TIME_UP
+  AUTO_SUBMITTED_CHEAT
+}
+
+model SscQuestion {
+  id                 String     @id @default(cuid())
+  contentHash        String     @unique
+  sourceTier         SscTier    @default(TIER_1)
+  section            SscSection
+  examYear           Int?
+  shiftLabel         String?
+  questionText       String
+  questionTextHi     String?
+  imageUrl           String?
+  options            Json       @default("[]")
+  correctOptionIndex Int
+  explanation        String?
+  sourceFile         String?
+  topicTag           String?
+  createdAt          DateTime   @default(now())
+
+  @@index([section, sourceTier])
+  @@index([examYear])
+}
+
+model SscTestAttempt {
+  id                 String           @id @default(cuid())
+  userId             String
+  tier               SscTier
+  mode               SscTestMode      @default(RANDOM_FULL)
+  targetSection      SscSection?
+  title              String
+  status             SscAttemptStatus @default(IN_PROGRESS)
+  startedAt          DateTime         @default(now())
+  expiresAt          DateTime
+  submittedAt        DateTime?
+  durationSeconds    Int
+  maxMarks           Float
+  drawnPaperSnapshot Json             @default("[]")
+  sectionState       Json             @default("{}")
+  responses          Json             @default("{}")
+  violationsCount    Int              @default(0)
+  violationLog       Json             @default("[]")
+  positiveMarks      Float            @default(0)
+  negativeMarks      Float            @default(0)
+  netScore           Float            @default(0)
+  accuracyPct        Float            @default(0)
+  correctCount       Int              @default(0)
+  wrongCount         Int              @default(0)
+  unattemptedCount   Int              @default(0)
+  sectionBreakdown   Json             @default("[]")
+  urCutoffSnapshot   Float?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, tier, status])
+}
+
+model SscCutoffBenchmark {
+  id          String   @id @default(cuid())
+  examCycle   String
+  tier        SscTier
+  category    String   @default("UR")
+  postGroup   String
+  cutoffMarks Float
+  maxMarks    Float
+  notes       String?
+  sourceLabel String
+  sourceUrl   String
+  isLatest    Boolean  @default(true)
+  fetchedAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([examCycle, tier, category, postGroup])
+  @@index([tier, isLatest])
 }
