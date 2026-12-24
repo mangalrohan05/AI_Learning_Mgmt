@@ -103,6 +103,7 @@ model User {
   lessonProgress   LessonProgress[]
   chatThreads      ChatThread[]
   sscAttempts      SscTestAttempt[]
+  gateAttempts     GateTestAttempt[]
 }
 
 model Course {
@@ -489,4 +490,117 @@ model SscCutoffBenchmark {
 
   @@unique([examCycle, tier, category, postGroup])
   @@index([tier, isLatest])
+}
+
+// ════════════════════════════════════════════════════════════════
+// GATE CSE/IT & GATE DA Prep Exam Simulator
+// ════════════════════════════════════════════════════════════════
+
+enum GateStream {
+  CSE
+  DA
+}
+
+enum GateQuestionType {
+  MCQ
+  MSQ
+  NAT
+}
+
+enum GateTestMode {
+  FULL_MOCK
+  YEAR_PAPER
+  SUBJECT_DRILL
+}
+
+enum GateAttemptStatus {
+  IN_PROGRESS
+  COMPLETED
+  TIME_UP
+  AUTO_SUBMITTED_CHEAT
+}
+
+model GateQuestion {
+  id                   String           @id @default(cuid())
+  contentHash          String           @unique
+  stream               GateStream
+  subject              String
+  topic                String?
+  examYear             Int?
+  paperCode            String?
+  shiftLabel           String?
+  questionType         GateQuestionType @default(MCQ)
+  marks                Int              @default(1)
+  negativeMarks        Float            @default(0.333333)
+  questionText         String
+  options              Json             @default("[]")
+  correctOptionIndices Json             @default("[]")
+  natAnswerMin         Float?
+  natAnswerMax         Float?
+  natDisplayAnswer     String?
+  explanation          String?
+  sourceTag            String?
+  createdAt            DateTime         @default(now())
+
+  @@index([stream, subject])
+  @@index([stream, questionType, marks])
+  @@index([stream, paperCode])
+  @@index([examYear])
+}
+
+model GateTestAttempt {
+  id                       String            @id @default(cuid())
+  userId                   String
+  stream                   GateStream
+  mode                     GateTestMode      @default(FULL_MOCK)
+  targetSubject            String?
+  targetPaperCode          String?
+  title                    String
+  status                   GateAttemptStatus @default(IN_PROGRESS)
+  startedAt                DateTime          @default(now())
+  expiresAt                DateTime
+  submittedAt              DateTime?
+  durationSeconds          Int
+  maxMarks                 Float
+  drawnPaperSnapshot       Json              @default("[]")
+  responses                Json              @default("{}")
+  violationsCount          Int               @default(0)
+  violationLog             Json              @default("[]")
+  positiveMarks            Float             @default(0)
+  negativeMarks            Float             @default(0)
+  netScore                 Float             @default(0)
+  accuracyPct              Float             @default(0)
+  correctCount             Int               @default(0)
+  wrongCount               Int               @default(0)
+  unattemptedCount         Int               @default(0)
+  subjectBreakdown         Json              @default("[]")
+  typeBreakdown            Json              @default("[]")
+  qualifyingCutoffSnapshot Float?
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, stream, status])
+}
+
+model GateCutoffBenchmark {
+  id                  String     @id @default(cuid())
+  examYear            Int
+  stream              GateStream
+  organizingInstitute String
+  generalCutoff       Float
+  obcEwsCutoff        Float
+  scStPwdCutoff       Float
+  iitTargetMarks      Float
+  maxMarks            Float      @default(100)
+  sourceLabel         String
+  sourceUrl           String
+  isLatest            Boolean    @default(true)
+  fetchedAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  @@unique([examYear, stream])
+  @@index([stream, isLatest])
 }

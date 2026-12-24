@@ -16,7 +16,12 @@ interface UseExamProctoringOptions {
   initialViolationsCount?: number;
   getToken: () => Promise<string | null>;
   isSubmittingRef: React.MutableRefObject<boolean>;
-  onAutoSubmitByCheat: (review?: SscAttemptReviewResponse) => void;
+  onAutoSubmitByCheat: (review?: any) => void;
+  recordViolationFn?: (
+    token: string,
+    attemptId: string,
+    reason: ViolationReason
+  ) => Promise<{ autoSubmitted: boolean; violationsCount: number; attempt?: any }>;
 }
 
 export function useExamProctoring({
@@ -26,6 +31,7 @@ export function useExamProctoring({
   getToken,
   isSubmittingRef,
   onAutoSubmitByCheat,
+  recordViolationFn = api.recordSscViolation,
 }: UseExamProctoringOptions) {
   const [violationsCount, setViolationsCount] = useState(initialViolationsCount);
   const [warningModalOpen, setWarningModalOpen] = useState(false);
@@ -68,7 +74,7 @@ export function useExamProctoring({
         const token = await getToken();
         if (!token) return;
 
-        const res = await api.recordSscViolation(token, attemptId, reason);
+        const res = await recordViolationFn(token, attemptId, reason);
         setViolationsCount(res.violationsCount);
 
         if (res.autoSubmitted) {

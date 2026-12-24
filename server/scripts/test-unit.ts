@@ -35,6 +35,12 @@ async function main() {
     hasMarkdownTable,
     renderQuestionTextAsHtml,
   } = await import('../src/lib/sscTableParser');
+  const { gateBankService } = await import('../src/services/gateBankService');
+  const { scoreGateAttempt } = await import('../src/lib/gateScoring');
+  const {
+    formatGateAssessmentDownload,
+    buildGateStudyMaterialContent,
+  } = await import('../src/lib/gateExport');
   const {
     formatSscAssessmentDownload,
     buildSscStudyMaterialContent,
@@ -904,21 +910,169 @@ async function main() {
       assert.ok(renderedHtmlTable.includes('<tbody>') && renderedHtmlTable.includes('Lohardaga'));
     });
 
-    await runCase('OpenAPI 1.6.0 exposes SSC endpoints and enforces auth guard', async () => {
+    await runCase('GATE bank loads CSE/DA PYQs, draws 65Q mock & scores MCQ/MSQ/NAT accurately', () => {
+      const qs = gateBankService.loadFromDisk();
+      assert.ok(qs.length >= 1500, `Expected >=1500 GATE questions, got ${qs.length}`);
+      const stats = gateBankService.getPoolStats();
+      assert.ok(stats.byStream.CSE > 1000);
+      assert.ok(stats.byStream.DA > 200);
+
+      const cseMock = gateBankService.drawPaper({ stream: 'CSE', mode: 'FULL_MOCK' });
+      assert.equal(cseMock.sections.length, 2);
+      const totalCse = cseMock.sections.reduce((acc, s) => acc + s.questionIds.length, 0);
+      assert.equal(totalCse, 65);
+      assert.equal(cseMock.maxMarks, 100);
+
+      const daMock = gateBankService.drawPaper({ stream: 'DA', mode: 'FULL_MOCK' });
+      assert.ok(daMock.sections.reduce((acc, s) => acc + s.questionIds.length, 0) > 40);
+
+      const qMcq2 = {
+        id: 'g_mcq2',
+        contentHash: 'h1',
+        stream: 'CSE' as const,
+        subject: 'Algorithms',
+        topic: null,
+        examYear: 2024,
+        paperCode: 'CS-2024-S1',
+        shiftLabel: null,
+        questionType: 'MCQ' as const,
+        marks: 2,
+        negativeMarks: 0.6667,
+        questionText: '2-mark wrong MCQ test',
+        options: ['A', 'B', 'C', 'D'],
+        correctOptionIndices: [1],
+        natAnswerMin: null,
+        natAnswerMax: null,
+        natDisplayAnswer: null,
+        explanation: 'B is right.',
+        sourceTag: null,
+      };
+      const qMsq2 = {
+        ...qMcq2,
+        id: 'g_msq2',
+        questionType: 'MSQ' as const,
+        negativeMarks: 0,
+        correctOptionIndices: [0, 2],
+      };
+      const qNat1 = {
+        ...qMcq2,
+        id: 'g_nat1',
+        questionType: 'NAT' as const,
+        marks: 1,
+        negativeMarks: 0,
+        options: [],
+        correctOptionIndices: [],
+        natAnswerMin: 0.24,
+        natAnswerMax: 0.27,
+        natDisplayAnswer: '0.24 to 0.27',
+      };
+      const map = new Map([
+        [qMcq2.id, qMcq2],
+        [qMsq2.id, qMsq2],
+        [qNat1.id, qNat1],
+      ]);
+      const scored = scoreGateAttempt({
+        sections: [{ key: 'CORE', label: 'Core', questionIds: [qMcq2.id, qMsq2.id, qNat1.id] }],
+        responses: {
+          [qMcq2.id]: { selectedIndices: [0], state: 'answered', timeSpentSec: 30 }, // wrong -2/3
+          [qMsq2.id]: { selectedIndices: [0], state: 'answered', timeSpentSec: 40 }, // partial MSQ -> 0
+          [qNat1.id]: { natAnswer: '0.25', state: 'answered_marked', timeSpentSec: 25 }, // in range -> +1
+        },
+        questionLookup: (id) => map.get(id),
+      });
+      assert.equal(scored.positiveMarks, 1);
+      assert.equal(scored.negativeMarks, 0.67);
+      assert.equal(scored.netScore, 0.33);
+      assert.equal(scored.correctCount, 1);
+      assert.equal(scored.wrongCount, 2);
+
+      const gateHtml = formatGateAssessmentDownload(
+        {
+          attempt: {
+            id: 'gate_att_1',
+            stream: 'DA',
+            mode: 'FULL_MOCK',
+            title: 'GATE DA Test',
+            status: 'COMPLETED',
+            startedAt: new Date().toISOString(),
+            submittedAt: new Date().toISOString(),
+            durationSeconds: 10800,
+            netScore: 42.5,
+            maxMarks: 100,
+            accuracyPct: 75,
+            violationsCount: 0,
+          },
+          solutions: [
+            {
+              questionId: qNat1.id,
+              sectionKey: 'CORE',
+              subject: 'Probability & Statistics',
+              topic: null,
+              questionType: 'NAT',
+              marks: 1,
+              questionNo: 1,
+              selectedIndices: [],
+              natAnswer: '0.25',
+              correctOptionIndices: [],
+              natDisplayAnswer: '0.24 to 0.27',
+              outcome: 'CORRECT',
+              marksAwarded: 1,
+              timeSpentSec: 25,
+              speedTag: 'FAST_CORRECT',
+              questionText: '| X | Y |\n| --- | --- |\n| 1 | 2 |',
+              options: [],
+              explanation: 'Bayes rule.',
+              examYear: 2024,
+              shiftLabel: 'GATE DA 2024',
+            },
+          ],
+        },
+        'html'
+      );
+      assert.ok(gateHtml.content.includes('<table') && gateHtml.content.includes('0.24 to 0.27'));
+      const gateNotes = buildGateStudyMaterialContent(
+        {
+          attempt: {
+            id: 'gate_att_1',
+            stream: 'DA',
+            mode: 'FULL_MOCK',
+            title: 'GATE DA Test',
+            status: 'COMPLETED',
+            startedAt: new Date().toISOString(),
+            submittedAt: new Date().toISOString(),
+            durationSeconds: 10800,
+            netScore: 42.5,
+            maxMarks: 100,
+            accuracyPct: 75,
+            violationsCount: 0,
+          },
+          solutions: [],
+        },
+        'ALL'
+      );
+      assert.ok(gateNotes.includes('GATE Data Science & AI (DA)'));
+    });
+
+    await runCase('OpenAPI 1.7.0 exposes SSC & GATE endpoints and enforces auth guard', async () => {
       const docsJson = (await (await fetch(`${baseUrl}/api/docs.json`)).json()) as {
         info: { version: string };
         paths: Record<string, unknown>;
       };
-      assert.equal(docsJson.info.version, '1.6.0');
+      assert.equal(docsJson.info.version, '1.7.0');
       assert.ok('/api/ssc/dashboard' in docsJson.paths);
       assert.ok('/api/ssc/bank/questions' in docsJson.paths);
       assert.ok('/api/ssc/attempts/start' in docsJson.paths);
       assert.ok('/api/ssc/attempts/{attemptId}/export' in docsJson.paths);
       assert.ok('/api/ssc/attempts/{attemptId}/share-material' in docsJson.paths);
       assert.ok('/api/ssc/attempts/{attemptId}/violation' in docsJson.paths);
+      assert.ok('/api/gate/dashboard' in docsJson.paths);
+      assert.ok('/api/gate/bank/questions' in docsJson.paths);
+      assert.ok('/api/gate/attempts/start' in docsJson.paths);
 
       const unauthSsc = await fetch(`${baseUrl}/api/ssc/dashboard`);
       assert.equal(unauthSsc.status, 401);
+      const unauthGate = await fetch(`${baseUrl}/api/gate/dashboard`);
+      assert.equal(unauthGate.status, 401);
     });
   } finally {
     (prisma.user as any).findUnique = origUserFindUnique;

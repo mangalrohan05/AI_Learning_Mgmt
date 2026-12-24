@@ -12,6 +12,7 @@ import {
   PanelLeftOpen,
   Sparkles,
   Target,
+  Cpu,
 } from 'lucide-react';
 
 const navigation = [
@@ -19,6 +20,7 @@ const navigation = [
   { name: 'My Courses', href: '/dashboard/courses', icon: BookOpen },
   { name: 'Explore Courses', href: '/dashboard/explore', icon: Compass },
   { name: 'SSC CGL Prep', href: '/dashboard/ssc-cgl', icon: Target },
+  { name: 'GATE CSE / DA', href: '/dashboard/gate', icon: Cpu },
 ];
 
 interface SidebarProps {

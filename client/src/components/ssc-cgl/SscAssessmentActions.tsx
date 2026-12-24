@@ -39,6 +39,7 @@ interface SscAssessmentActionsProps {
   attemptId: string;
   attemptTitle: string;
   compact?: boolean;
+  examDomain?: 'ssc' | 'gate';
 }
 
 const EXPORT_FORMATS: {
@@ -58,8 +59,13 @@ export function SscAssessmentActions({
   attemptId,
   attemptTitle,
   compact = false,
+  examDomain = 'ssc',
 }: SscAssessmentActionsProps) {
   const { getToken } = useAppAuth();
+  const isGate = examDomain === 'gate';
+  const defaultCourseName = isGate
+    ? 'GATE PYQ Study Material'
+    : 'SSC CGL PYQ Study Material';
 
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
@@ -71,7 +77,7 @@ export function SscAssessmentActions({
 
   const [targetMode, setTargetMode] = useState<'new' | 'existing'>('new');
   const [selectedCourseId, setSelectedCourseId] = useState('');
-  const [newCourseTitle, setNewCourseTitle] = useState('SSC CGL PYQ Study Material');
+  const [newCourseTitle, setNewCourseTitle] = useState(defaultCourseName);
   const [scope, setScope] = useState<'WRONG_AND_SKIPPED' | 'ALL'>('WRONG_AND_SKIPPED');
   const [materialTitle, setMaterialTitle] = useState(`${attemptTitle} — Review Notes`);
 
@@ -95,11 +101,12 @@ export function SscAssessmentActions({
       );
       setCourses(writable);
       if (writable.length > 0 && !selectedCourseId) {
-        const existingSscCourse = writable.find((c) =>
-          c.title.toLowerCase().includes('ssc')
+        const keyword = isGate ? 'gate' : 'ssc';
+        const matchingCourse = writable.find((c) =>
+          c.title.toLowerCase().includes(keyword)
         );
-        if (existingSscCourse) {
-          setSelectedCourseId(existingSscCourse.id);
+        if (matchingCourse) {
+          setSelectedCourseId(matchingCourse.id);
           setTargetMode('existing');
         } else {
           setSelectedCourseId(writable[0]!.id);
@@ -123,11 +130,9 @@ export function SscAssessmentActions({
     try {
       const token = await getToken();
       if (!token) throw new Error('Session required');
-      const { blob, fileName } = await api.exportSscAttemptDownload(
-        token,
-        attemptId,
-        format
-      );
+      const { blob, fileName } = isGate
+        ? await api.exportGateAttemptDownload(token, attemptId, format)
+        : await api.exportSscAttemptDownload(token, attemptId, format);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -151,7 +156,9 @@ export function SscAssessmentActions({
     try {
       const token = await getToken();
       if (!token) throw new Error('Session required');
-      const { blob } = await api.exportSscAttemptDownload(token, attemptId, 'html');
+      const { blob } = isGate
+        ? await api.exportGateAttemptDownload(token, attemptId, 'html')
+        : await api.exportSscAttemptDownload(token, attemptId, 'html');
       const htmlText = await blob.text();
       const printWin = window.open('', '_blank', 'width=960,height=780');
       if (!printWin) {
@@ -176,7 +183,8 @@ export function SscAssessmentActions({
 
   async function handleCopyReviewLink() {
     try {
-      const link = `${window.location.origin}/dashboard/ssc-cgl/review/${attemptId}`;
+      const reviewPath = isGate ? `/dashboard/gate/review/${attemptId}` : `/dashboard/ssc-cgl/review/${attemptId}`;
+      const link = `${window.location.origin}${reviewPath}`;
       await navigator.clipboard.writeText(link);
       setCopiedLink(true);
       toast.success('Attempt review link copied');
@@ -193,13 +201,16 @@ export function SscAssessmentActions({
       const token = await getToken();
       if (!token) throw new Error('Session required');
 
-      const res = await api.shareSscAttemptToMaterial(token, attemptId, {
+      const sharePayload = {
         ...(targetMode === 'existing' && selectedCourseId
           ? { courseId: selectedCourseId }
-          : { createCourseTitle: newCourseTitle.trim() || 'SSC CGL PYQ Study Material' }),
+          : { createCourseTitle: newCourseTitle.trim() || defaultCourseName }),
         scope,
         title: materialTitle.trim() || undefined,
-      });
+      };
+      const res = isGate
+        ? await api.shareGateAttemptToMaterial(token, attemptId, sharePayload)
+        : await api.shareSscAttemptToMaterial(token, attemptId, sharePayload);
 
       setSharedResult(res);
       toast.success(`Saved to "${res.courseTitle}" Study Materials`);

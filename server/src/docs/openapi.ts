@@ -2,7 +2,7 @@ export const openApiSpec = {
   openapi: '3.1.0',
   info: {
     title: 'AI LMS REST API',
-    version: '1.6.0',
+    version: '1.7.0',
     description:
       'Full-stack AI Learning Management System API (Hybrid pgvector + FTS RAG, Step-by-Step Curriculum Teaching Engine, Quizzes, Study Plans, Assignment Grading, Durable Postgres Jobs).',
   },
@@ -214,6 +214,27 @@ export const openApiSpec = {
     },
     '/api/ssc/attempts/{attemptId}/share-material': {
       post: { summary: 'Export historical SSC PYQ attempt directly into AI LMS course Study Materials and queue RAG indexing', responses: { '201': { description: 'Created course material with direct URLs' } } },
+    },
+    '/api/gate/dashboard': {
+      get: { summary: 'GATE CSE/IT & DA dashboard analytics, cutoffs, year papers, and history', responses: { '200': { description: 'GATE dashboard payload' } } },
+    },
+    '/api/gate/bank/questions': {
+      get: { summary: 'Browse and search paginated GATE CSE/IT & DA question bank', responses: { '200': { description: 'Paginated GATE bank items' } } },
+    },
+    '/api/gate/attempts/start': {
+      post: { summary: 'Start or resume timed 180-minute GATE mock, year shift, or subject drill', responses: { '201': { description: 'Active GATE attempt payload' } } },
+    },
+    '/api/gate/attempts/{attemptId}/answer': {
+      put: { summary: 'Save MCQ/MSQ/NAT response and TCS iON palette state cleanly', responses: { '200': { description: 'Saved state' } } },
+    },
+    '/api/gate/attempts/{attemptId}/submit': {
+      post: { summary: 'Auto-mark GATE MCQ (+1/-1/3, +2/-2/3), MSQ (exact set, 0 neg) & NAT (range, 0 neg)', responses: { '200': { description: 'Graded GATE review' } } },
+    },
+    '/api/gate/attempts/{attemptId}/export': {
+      get: { summary: 'Download historical GATE assessment in md, txt, csv, html, or json format', responses: { '200': { description: 'Attachment file' } } },
+    },
+    '/api/gate/attempts/{attemptId}/share-material': {
+      post: { summary: 'Share GATE PYQ mistakes or full paper into AI LMS Study Materials', responses: { '201': { description: 'Created course material' } } },
     },
     '/api/webhooks/clerk': {
       post: { summary: 'Clerk Svix user lifecycle sync webhook', security: [], responses: { '200': { description: 'Synced' } } },

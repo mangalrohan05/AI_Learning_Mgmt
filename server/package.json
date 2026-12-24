@@ -13,6 +13,7 @@
     "seed": "tsx prisma/seed.ts",
     "ingest:ssc": "tsx scripts/ingest-ssc-pyqs.ts",
     "fetch:ssc-pyqs": "tsx scripts/fetch-online-ssc-pyqs.ts",
+    "fetch:gate-pyqs": "tsx scripts/fetch-gate-pyqs.ts",
     "test": "tsx scripts/test-unit.ts && tsx scripts/test-api.ts && tsx scripts/test-phase3.ts",
     "test:unit": "tsx scripts/test-unit.ts",
     "test:api": "tsx scripts/test-api.ts",

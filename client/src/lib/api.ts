@@ -1266,6 +1266,169 @@ export const api = {
       token,
       body: JSON.stringify(data),
     }),
+
+  // ── GATE CSE/IT & DA Prep Endpoints ──────────────────────────
+  getGateDashboard: (token: string, stream: GateStream = 'CSE') =>
+    apiClient<GateDashboardResponse>(`/api/gate/dashboard?stream=${stream}`, { token }),
+
+  getGateYearPapers: (token: string, stream?: GateStream) =>
+    apiClient<{ papers: GatePaperSummary[] }>(
+      stream ? `/api/gate/papers?stream=${stream}` : '/api/gate/papers',
+      { token }
+    ),
+
+  getGateBankQuestions: (
+    token: string,
+    params: {
+      stream?: GateStream | 'ALL';
+      subject?: string;
+      questionType?: GateQuestionType | 'ALL';
+      marks?: number | 'ALL';
+      year?: number | 'ALL';
+      search?: string;
+      page?: number;
+      limit?: number;
+    } = {}
+  ) => {
+    const qs = new URLSearchParams();
+    if (params.stream) qs.set('stream', params.stream);
+    if (params.subject) qs.set('subject', params.subject);
+    if (params.questionType) qs.set('questionType', params.questionType);
+    if (params.marks !== undefined) qs.set('marks', String(params.marks));
+    if (params.year !== undefined) qs.set('year', String(params.year));
+    if (params.search?.trim()) qs.set('search', params.search.trim());
+    if (params.page) qs.set('page', String(params.page));
+    if (params.limit) qs.set('limit', String(params.limit));
+    return apiClient<GateBankListResponse>(`/api/gate/bank/questions?${qs.toString()}`, {
+      token,
+    });
+  },
+
+  refreshGateCutoffs: (token: string) =>
+    apiClient<{
+      latestByStream: Record<GateStream, GateCutoffBenchmarkItem | null>;
+      all: GateCutoffBenchmarkItem[];
+    }>('/api/gate/cutoffs/refresh', {
+      method: 'POST',
+      token,
+    }),
+
+  startGateAttempt: (
+    token: string,
+    data: {
+      stream: GateStream;
+      mode?: GateTestMode;
+      targetSubject?: string;
+      targetPaperCode?: string;
+      questionTypeFilter?: GateQuestionType | 'ALL';
+      unseenFirst?: boolean;
+      resumeExisting?: boolean;
+    }
+  ) =>
+    apiClient<GateActiveExamPayload>('/api/gate/attempts/start', {
+      method: 'POST',
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  getGateAttempt: (token: string, attemptId: string) =>
+    apiClient<GateActiveExamPayload | GateAttemptReviewResponse>(
+      `/api/gate/attempts/${attemptId}`,
+      { token }
+    ),
+
+  saveGateAnswer: (
+    token: string,
+    attemptId: string,
+    data: {
+      questionId: string;
+      selectedIndices?: number[] | null;
+      natAnswer?: string | null;
+      state?: SscPaletteState;
+      timeSpentSec?: number;
+    }
+  ) =>
+    apiClient<{ saved: boolean; questionId: string; remainingSeconds: number }>(
+      `/api/gate/attempts/${attemptId}/answer`,
+      {
+        method: 'PUT',
+        token,
+        body: JSON.stringify(data),
+      }
+    ),
+
+  recordGateViolation: (
+    token: string,
+    attemptId: string,
+    type:
+      | 'TAB_SWITCH'
+      | 'WINDOW_BLUR'
+      | 'FULLSCREEN_EXIT'
+      | 'COPY_PASTE_ATTEMPT'
+      | 'DEVTOOLS_SHORTCUT'
+  ) =>
+    apiClient<{
+      autoSubmitted: boolean;
+      violationsCount: number;
+      maxWarnings: number;
+      attempt?: GateAttemptReviewResponse;
+      review?: GateAttemptReviewResponse;
+    }>(`/api/gate/attempts/${attemptId}/violation`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify({ type }),
+    }),
+
+  submitGateAttempt: (
+    token: string,
+    attemptId: string,
+    data: {
+      reason?: 'COMPLETED' | 'TIME_UP' | 'AUTO_SUBMITTED_CHEAT';
+      responses?: Record<string, any>;
+    } = {}
+  ) =>
+    apiClient<GateAttemptReviewResponse>(`/api/gate/attempts/${attemptId}/submit`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  getGateAttemptReview: (token: string, attemptId: string) =>
+    apiClient<GateAttemptReviewResponse>(`/api/gate/attempts/${attemptId}/review`, { token }),
+
+  exportGateAttemptDownload: async (
+    token: string,
+    attemptId: string,
+    format: SscExportFormat
+  ): Promise<{ blob: Blob; fileName: string }> => {
+    const res = await fetch(
+      `${API_BASE_URL}/api/gate/attempts/${attemptId}/export?format=${encodeURIComponent(format)}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (!res.ok) throw new Error('Could not export GATE assessment');
+    const cd = res.headers.get('content-disposition') || '';
+    const match = cd.match(/filename="([^"]+)"/i);
+    return {
+      blob: await res.blob(),
+      fileName: match?.[1] || `gate-assessment.${format}`,
+    };
+  },
+
+  shareGateAttemptToMaterial: (
+    token: string,
+    attemptId: string,
+    data: {
+      courseId?: string;
+      createCourseTitle?: string;
+      scope?: 'ALL' | 'WRONG_AND_SKIPPED';
+      title?: string;
+    }
+  ) =>
+    apiClient<SscShareMaterialResponse>(`/api/gate/attempts/${attemptId}/share-material`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify(data),
+    }),
 };
 
 // ── SSC CGL TypeScript Contracts ──────────────────────────────────
@@ -1568,4 +1731,275 @@ export interface SscAttemptReviewResponse {
     qualified: boolean;
   } | null;
   typedText?: string;
+}
+
+// ── GATE CSE/IT & GATE DA TypeScript Contracts ─────────────────
+
+export type GateStream = 'CSE' | 'DA';
+export type GateQuestionType = 'MCQ' | 'MSQ' | 'NAT';
+export type GateTestMode = 'FULL_MOCK' | 'YEAR_PAPER' | 'SUBJECT_DRILL';
+export type GateAttemptStatus =
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'TIME_UP'
+  | 'AUTO_SUBMITTED_CHEAT';
+
+export interface GatePoolStats {
+  totalQuestions: number;
+  byStream: Record<GateStream, number>;
+  byType: Record<GateQuestionType, number>;
+  byStreamAndSubject: Record<GateStream, Record<string, number>>;
+  streams: Record<
+    GateStream,
+    {
+      code: GateStream;
+      paperCode: string;
+      title: string;
+      shortTitle: string;
+      description: string;
+      subjects: string[];
+    }
+  >;
+}
+
+export interface GatePaperSummary {
+  paperCode: string;
+  stream: GateStream;
+  examYear: number | null;
+  shiftLabel: string;
+  questionCount: number;
+  totalMarks: number;
+  mcqCount: number;
+  msqCount: number;
+  natCount: number;
+}
+
+export interface GateCutoffBenchmarkItem {
+  id: string;
+  examYear: number;
+  stream: GateStream;
+  organizingInstitute: string;
+  generalCutoff: number;
+  obcEwsCutoff: number;
+  scStPwdCutoff: number;
+  iitTargetMarks: number;
+  maxMarks: number;
+  sourceLabel: string;
+  sourceUrl: string;
+  isLatest: boolean;
+  fetchedAt: string;
+}
+
+export interface GateSanitizedQuestion {
+  id: string;
+  stream: GateStream;
+  subject: string;
+  topic: string | null;
+  examYear: number | null;
+  paperCode: string | null;
+  shiftLabel: string | null;
+  questionType: GateQuestionType;
+  marks: number;
+  negativeMarks: number;
+  questionText: string;
+  options: string[];
+}
+
+export interface GateBankQuestionItem extends GateSanitizedQuestion {
+  correctOptionIndices: number[];
+  natAnswerMin: number | null;
+  natAnswerMax: number | null;
+  natDisplayAnswer: string | null;
+  explanation: string | null;
+}
+
+export interface GateBankListResponse {
+  data: GateBankQuestionItem[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+  stats: GatePoolStats;
+}
+
+export interface GateDashboardResponse {
+  stream: GateStream;
+  poolStats: GatePoolStats;
+  cutoffs: {
+    latestByStream: Record<GateStream, GateCutoffBenchmarkItem | null>;
+    all: GateCutoffBenchmarkItem[];
+  };
+  yearPapers: GatePaperSummary[];
+  activeAttempt: {
+    id: string;
+    title: string;
+    stream: GateStream;
+    mode: GateTestMode;
+    remainingSeconds: number;
+  } | null;
+  overview: {
+    totalAttempts: number;
+    fullMocksCount: number;
+    avgNormalizedScore: number | null;
+    bestNormalizedScore: number | null;
+    avgAccuracyPct: number;
+    genCutoff: number;
+    iitTarget: number;
+    deltaVsCutoff: number | null;
+  };
+  trendChart: {
+    label: string;
+    title: string;
+    score: number;
+    cutoff: number;
+    iitTarget: number;
+    date: string;
+  }[];
+  subjectPerformance: {
+    subject: string;
+    correct: number;
+    wrong: number;
+    accuracyPct: number;
+    scorePct: number;
+  }[];
+  recentAttempts: {
+    id: string;
+    title: string;
+    stream: GateStream;
+    mode: GateTestMode;
+    targetSubject: string | null;
+    targetPaperCode: string | null;
+    status: GateAttemptStatus;
+    positiveMarks: number;
+    negativeMarks: number;
+    netScore: number;
+    maxMarks: number;
+    normalizedPct: number;
+    accuracyPct: number;
+    violationsCount: number;
+    cutoffMarks: number | null;
+    cutoffDelta: number | null;
+    submittedAt: string;
+  }[];
+}
+
+export interface GateActiveExamPayload {
+  attempt: {
+    id: string;
+    stream: GateStream;
+    mode: GateTestMode;
+    targetSubject: string | null;
+    targetPaperCode: string | null;
+    title: string;
+    status: GateAttemptStatus;
+    startedAt: string;
+    expiresAt: string;
+    durationSeconds: number;
+    maxMarks: number;
+    violationsCount: number;
+    maxViolationWarnings: number;
+    remainingSeconds: number;
+  };
+  sections: {
+    key: 'GA' | 'CORE';
+    label: string;
+    questions: GateSanitizedQuestion[];
+  }[];
+  responses: Record<
+    string,
+    {
+      selectedIndices?: number[] | null;
+      natAnswer?: string | null;
+      state?: SscPaletteState;
+      timeSpentSec?: number;
+    }
+  >;
+}
+
+export interface GateAttemptReviewResponse {
+  attempt: {
+    id: string;
+    stream: GateStream;
+    mode: GateTestMode;
+    targetSubject: string | null;
+    targetPaperCode: string | null;
+    title: string;
+    status: GateAttemptStatus;
+    startedAt: string;
+    submittedAt: string;
+    durationSeconds: number;
+    positiveMarks: number;
+    negativeMarks: number;
+    netScore: number;
+    maxMarks: number;
+    accuracyPct: number;
+    correctCount: number;
+    wrongCount: number;
+    unattemptedCount: number;
+    violationsCount: number;
+    violationLog: { type: string; at: string; count: number }[];
+  };
+  cutoffBenchmark: {
+    examYear: number;
+    organizingInstitute: string;
+    generalCutoff: number;
+    obcEwsCutoff: number;
+    scStPwdCutoff: number;
+    iitTargetMarks: number;
+    scaledGenCutoff: number | null;
+    delta: number | null;
+  } | null;
+  subjectBreakdown: {
+    subject: string;
+    totalQuestions: number;
+    correct: number;
+    wrong: number;
+    unattempted: number;
+    positiveMarks: number;
+    negativeMarks: number;
+    netMarks: number;
+    maxMarks: number;
+    accuracyPct: number;
+  }[];
+  typeBreakdown: {
+    questionType: GateQuestionType;
+    totalQuestions: number;
+    correct: number;
+    wrong: number;
+    unattempted: number;
+    positiveMarks: number;
+    negativeMarks: number;
+    netMarks: number;
+    maxMarks: number;
+    accuracyPct: number;
+  }[];
+  solutions: {
+    questionId: string;
+    sectionKey: 'GA' | 'CORE';
+    subject: string;
+    topic: string | null;
+    questionType: GateQuestionType;
+    marks: number;
+    negativePenalty: number;
+    questionNo: number;
+    selectedIndices: number[];
+    natAnswer: string | null;
+    correctOptionIndices: number[];
+    natAnswerMin: number | null;
+    natAnswerMax: number | null;
+    natDisplayAnswer: string | null;
+    paletteState: SscPaletteState;
+    isEvaluated: boolean;
+    outcome: 'CORRECT' | 'WRONG' | 'UNATTEMPTED' | 'MARKED_UNANSWERED';
+    marksAwarded: number;
+    timeSpentSec: number;
+    speedTag: 'FAST_CORRECT' | 'SLOW' | 'NEGATIVE_TRAP' | 'NORMAL';
+    questionText: string;
+    options: string[];
+    explanation: string | null;
+    examYear: number | null;
+    shiftLabel: string | null;
+  }[];
 }
