@@ -184,10 +184,10 @@ export function GateQuestionBankBrowser() {
       {/* Results Header */}
       <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
         <span>
-          Showing {data?.data.length ?? 0} of {data?.meta.total ?? 0} verified GATE questions
+          Showing {data?.items.length ?? 0} of {data?.total ?? 0} verified GATE questions
         </span>
         <span>
-          Page {data?.meta.page ?? 1} of {Math.max(1, data?.meta.totalPages ?? 1)}
+          Page {data?.page ?? 1} of {Math.max(1, data?.totalPages ?? 1)}
         </span>
       </div>
 
@@ -198,7 +198,7 @@ export function GateQuestionBankBrowser() {
             <Skeleton key={i} className="h-44 w-full rounded-xl" />
           ))}
         </div>
-      ) : !data || data.data.length === 0 ? (
+      ) : !data || data.items.length === 0 ? (
         <Card className="p-10 text-center space-y-2">
           <BookOpen className="h-8 w-8 mx-auto text-muted-foreground/60" />
           <p className="text-sm font-medium">No GATE questions matched these filters.</p>
@@ -208,7 +208,7 @@ export function GateQuestionBankBrowser() {
         </Card>
       ) : (
         <div className="space-y-4">
-          {data.data.map((q) => {
+          {data.items.map((q) => {
             const revealed = Boolean(revealedIds[q.id]);
             return (
               <Card key={q.id} className="p-5 space-y-3.5">
@@ -313,7 +313,7 @@ export function GateQuestionBankBrowser() {
       )}
 
       {/* Pagination */}
-      {data && data.meta.totalPages > 1 && (
+      {data && data.totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-2">
           <Button
             type="button"
@@ -327,13 +327,13 @@ export function GateQuestionBankBrowser() {
             Previous
           </Button>
           <span className="text-xs font-medium px-2">
-            Page {page} / {data.meta.totalPages}
+            Page {page} / {data.totalPages}
           </span>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            disabled={page >= data.meta.totalPages}
+            disabled={page >= data.totalPages}
             onClick={() => setPage((p) => p + 1)}
             className="gap-1"
           >

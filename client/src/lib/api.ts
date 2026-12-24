@@ -1814,13 +1814,11 @@ export interface GateBankQuestionItem extends GateSanitizedQuestion {
 }
 
 export interface GateBankListResponse {
-  data: GateBankQuestionItem[];
-  meta: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
+  items: GateBankQuestionItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
   stats: GatePoolStats;
 }
 
