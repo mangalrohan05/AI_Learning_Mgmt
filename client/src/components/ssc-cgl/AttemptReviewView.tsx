@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { SscAssessmentActions } from '@/components/ssc-cgl/SscAssessmentActions';
 import type { SscAttemptReviewResponse } from '@/lib/api';
 import {
   AlertTriangle,
@@ -81,6 +82,8 @@ export function AttemptReviewView({ review }: { review: SscAttemptReviewResponse
             </span>
           </div>
         </div>
+
+        <SscAssessmentActions attemptId={attempt.id} attemptTitle={attempt.title} />
       </div>
 
       {/* Cheat / Violation Audit Banner if > 0 */}

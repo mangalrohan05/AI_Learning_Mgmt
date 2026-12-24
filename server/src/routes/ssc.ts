@@ -60,6 +60,17 @@ const submitAttemptSchema = z.object({
   responses: z.record(z.any()).optional(),
 });
 
+const exportFormatQuerySchema = z.object({
+  format: z.enum(['md', 'txt', 'csv', 'html', 'json']).default('md'),
+});
+
+const shareMaterialSchema = z.object({
+  courseId: z.string().min(1).optional(),
+  createCourseTitle: z.string().trim().min(1).max(100).optional(),
+  scope: z.enum(['ALL', 'WRONG_AND_SKIPPED']).default('WRONG_AND_SKIPPED'),
+  title: z.string().trim().min(1).max(115).optional(),
+});
+
 router.use(requireAuth);
 
 router.get('/dashboard', sscController.getDashboard);
@@ -97,6 +108,18 @@ router.get(
   '/attempts/:attemptId/review',
   validate(attemptParamSchema, 'params'),
   sscController.getReview
+);
+router.get(
+  '/attempts/:attemptId/export',
+  validate(attemptParamSchema, 'params'),
+  validate(exportFormatQuerySchema, 'query'),
+  sscController.exportAttempt
+);
+router.post(
+  '/attempts/:attemptId/share-material',
+  validate(attemptParamSchema, 'params'),
+  validate(shareMaterialSchema),
+  sscController.shareToMaterial
 );
 
 export default router;

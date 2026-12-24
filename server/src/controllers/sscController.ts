@@ -137,6 +137,39 @@ export class SscController {
       next(err);
     }
   }
+
+  public async exportAttempt(req: Request, res: Response, next: NextFunction) {
+    try {
+      const format = (req.query.format as 'md' | 'txt' | 'csv' | 'html' | 'json') || 'md';
+      const exported = await sscExamService.exportAttemptAssessment(
+        req.params.attemptId as string,
+        req.user!.id,
+        format
+      );
+      const safeName = exported.fileName.replace(/"/g, '');
+      res.setHeader('Content-Type', exported.mimeType);
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(safeName)}`
+      );
+      res.send(exported.content);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  public async shareToMaterial(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await sscExamService.shareAttemptToCourseMaterial(
+        req.params.attemptId as string,
+        req.user!.id,
+        req.body
+      );
+      res.status(201).json(result);
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 export const sscController = new SscController();

@@ -209,6 +209,12 @@ export const openApiSpec = {
     '/api/ssc/attempts/{attemptId}/review': {
       get: { summary: 'View full SSC solution breakdown, time insights & cutoff comparison', responses: { '200': { description: 'Attempt review' } } },
     },
+    '/api/ssc/attempts/{attemptId}/export': {
+      get: { summary: 'Download historical SSC PYQ assessment in md, txt, csv, html, or json format', responses: { '200': { description: 'Attachment file' } } },
+    },
+    '/api/ssc/attempts/{attemptId}/share-material': {
+      post: { summary: 'Export historical SSC PYQ attempt directly into AI LMS course Study Materials and queue RAG indexing', responses: { '201': { description: 'Created course material with direct URLs' } } },
+    },
     '/api/webhooks/clerk': {
       post: { summary: 'Clerk Svix user lifecycle sync webhook', security: [], responses: { '200': { description: 'Synced' } } },
     },

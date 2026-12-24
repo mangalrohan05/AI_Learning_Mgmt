@@ -29,6 +29,10 @@ async function main() {
   } = await import('../src/lib/studyPlanner');
   const { sscBankService, SscBankService } = await import('../src/services/sscBankService');
   const { scoreAttemptPaper, evaluateDestTyping } = await import('../src/lib/sscScoring');
+  const {
+    formatSscAssessmentDownload,
+    buildSscStudyMaterialContent,
+  } = await import('../src/lib/sscExport');
   const { prisma } = await import('../src/lib/prisma');
   const { app } = await import('../src/app');
 
@@ -771,6 +775,79 @@ async function main() {
       });
       assert.equal(destGood.errorPct, 0);
       assert.equal(destGood.qualified, true);
+
+      // Verify multi-format SSC PYQ export & AI LMS Study Material builder
+      const sampleReview = {
+        attempt: {
+          id: 'att_1',
+          tier: 'TIER_1',
+          mode: 'RANDOM_FULL',
+          title: 'SSC CGL Tier 1 Mock Test',
+          status: 'COMPLETED',
+          startedAt: new Date().toISOString(),
+          submittedAt: new Date().toISOString(),
+          durationSeconds: 3600,
+          positiveMarks: 2,
+          negativeMarks: 0.5,
+          netScore: 1.5,
+          maxMarks: 4,
+          accuracyPct: 50,
+          violationsCount: 0,
+        },
+        cutoffBenchmark: { examCycle: '2024', scaledCutoffMarks: 136.4, delta: -134.9 },
+        sectionBreakdown: [],
+        solutions: [
+          {
+            questionId: 'q1',
+            section: 'QUANT',
+            questionNo: 1,
+            selectedIdx: 0,
+            correctOptionIndex: 0,
+            outcome: 'CORRECT',
+            marksAwarded: 2,
+            timeSpentSec: 18,
+            speedTag: 'FAST_CORRECT',
+            questionText: 'What is 15% of 200?',
+            options: ['30', '20', '40', '50'],
+            explanation: '0.15 * 200 = 30.',
+            examYear: 2024,
+            shiftLabel: 'Shift 1',
+            topicTag: 'Percentage',
+          },
+          {
+            questionId: 'q2',
+            section: 'ENGLISH',
+            questionNo: 2,
+            selectedIdx: 1,
+            correctOptionIndex: 2,
+            outcome: 'WRONG',
+            marksAwarded: -0.5,
+            timeSpentSec: 12,
+            speedTag: 'NEGATIVE_TRAP',
+            questionText: 'Synonym of Avert',
+            options: ['Invite', 'Assist', 'Prevent', 'Allow'],
+            explanation: 'Avert means prevent or ward off.',
+            examYear: 2024,
+            shiftLabel: 'Shift 1',
+            topicTag: 'Synonym',
+          },
+        ],
+      };
+
+      const mdOut = formatSscAssessmentDownload(sampleReview, 'md');
+      assert.ok(mdOut.fileName.endsWith('.md') && mdOut.content.includes('What is 15% of 200?'));
+      const csvOut = formatSscAssessmentDownload(sampleReview, 'csv');
+      assert.ok(csvOut.fileName.endsWith('.csv') && csvOut.content.includes('"NEGATIVE_TRAP"'));
+      const htmlOut = formatSscAssessmentDownload(sampleReview, 'html');
+      assert.ok(htmlOut.content.includes('<!DOCTYPE html>') && htmlOut.content.includes('Synonym of Avert'));
+      const txtOut = formatSscAssessmentDownload(sampleReview, 'txt');
+      assert.ok(!txtOut.content.includes('###'));
+      const jsonOut = formatSscAssessmentDownload(sampleReview, 'json');
+      assert.equal(JSON.parse(jsonOut.content).attempt.id, 'att_1');
+
+      const mistakesDoc = buildSscStudyMaterialContent(sampleReview, 'WRONG_AND_SKIPPED');
+      assert.ok(!mistakesDoc.includes('What is 15% of 200?'), 'Mistake notebook excludes correct Q1');
+      assert.ok(mistakesDoc.includes('Synonym of Avert'), 'Mistake notebook keeps wrong Q2');
     });
 
     await runCase('OpenAPI 1.6.0 exposes SSC endpoints and enforces auth guard', async () => {
@@ -782,6 +859,8 @@ async function main() {
       assert.ok('/api/ssc/dashboard' in docsJson.paths);
       assert.ok('/api/ssc/bank/questions' in docsJson.paths);
       assert.ok('/api/ssc/attempts/start' in docsJson.paths);
+      assert.ok('/api/ssc/attempts/{attemptId}/export' in docsJson.paths);
+      assert.ok('/api/ssc/attempts/{attemptId}/share-material' in docsJson.paths);
       assert.ok('/api/ssc/attempts/{attemptId}/violation' in docsJson.paths);
 
       const unauthSsc = await fetch(`${baseUrl}/api/ssc/dashboard`);

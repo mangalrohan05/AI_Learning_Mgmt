@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import { api, SscDashboardResponse, SscEnglishFocus, SscSection, SscTestMode, SscTier } from '@/lib/api';
+import { SscAssessmentActions } from '@/components/ssc-cgl/SscAssessmentActions';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -721,9 +722,16 @@ export default function SscCglPrepPage() {
                     )}
                   </td>
                   <td className="py-2.5 pl-2 text-right">
-                    <Button variant="outline" size="sm" asChild className="h-7 text-xs">
-                      <Link href={`/dashboard/ssc-cgl/review/${att.id}`}>Review</Link>
-                    </Button>
+                    <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                      <SscAssessmentActions
+                        attemptId={att.id}
+                        attemptTitle={att.title}
+                        compact
+                      />
+                      <Button variant="outline" size="sm" asChild className="h-7 text-xs">
+                        <Link href={`/dashboard/ssc-cgl/review/${att.id}`}>Review</Link>
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}

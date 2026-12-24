@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { CourseVisibility } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../middleware/errorHandler';
 import {
@@ -19,12 +20,21 @@ import {
   scoreAttemptPaper,
 } from '../lib/sscScoring';
 import {
+  buildSscStudyMaterialContent,
+  formatSscAssessmentDownload,
+  SscExportFormat,
+  SscShareScope,
+} from '../lib/sscExport';
+import {
   DrawnPaperSection,
   SanitizedSscQuestion,
   sscBankService,
   SscEnglishFocus,
 } from './sscBankService';
 import { sscCutoffService } from './sscCutoffService';
+import { courseService } from './courseService';
+import { materialService } from './materialService';
+import { jobQueue } from './jobQueue';
 
 export interface StartSscAttemptInput {
   tier: SscTierValue;
@@ -921,6 +931,88 @@ export class SscExamService {
           submittedAt: a.submittedAt || a.updatedAt,
         };
       }),
+    };
+  }
+
+  public async exportAttemptAssessment(
+    attemptId: string,
+    userId: string,
+    format: SscExportFormat = 'md'
+  ) {
+    const review = await this.getAttemptReview(attemptId, userId);
+    return formatSscAssessmentDownload(review as any, format);
+  }
+
+  public async shareAttemptToCourseMaterial(
+    attemptId: string,
+    userId: string,
+    input: {
+      courseId?: string;
+      createCourseTitle?: string;
+      scope?: SscShareScope;
+      title?: string;
+    }
+  ) {
+    const review = await this.getAttemptReview(attemptId, userId);
+    const scope: SscShareScope = input.scope || 'WRONG_AND_SKIPPED';
+
+    let targetCourseId = input.courseId?.trim();
+    let targetCourseTitle = '';
+    let createdCourse = false;
+
+    if (targetCourseId) {
+      const course = await prisma.course.findUnique({
+        where: { id: targetCourseId },
+        select: { id: true, title: true },
+      });
+      if (!course) {
+        throw new AppError(404, 'Selected AI LMS course not found');
+      }
+      targetCourseTitle = course.title;
+    } else {
+      const desiredTitle = (
+        input.createCourseTitle?.trim() || 'SSC CGL PYQ Study Material'
+      ).slice(0, 100);
+      const existingOwned = await prisma.course.findFirst({
+        where: { ownerId: userId, title: desiredTitle },
+        select: { id: true, title: true },
+      });
+      if (existingOwned) {
+        targetCourseId = existingOwned.id;
+        targetCourseTitle = existingOwned.title;
+      } else {
+        const created = await courseService.createCourse(userId, {
+          title: desiredTitle,
+          description:
+            'Auto-generated revision notebook & PYQ solutions imported from SSC CGL Prep tests.',
+          visibility: CourseVisibility.PRIVATE,
+        });
+        targetCourseId = created.id;
+        targetCourseTitle = created.title;
+        createdCourse = true;
+      }
+    }
+
+    const materialTitle = (
+      input.title?.trim() ||
+      `${review.attempt.title} — ${scope === 'ALL' ? 'Full Assessment' : 'Mistake Notebook'}`
+    ).slice(0, 115);
+
+    const content = buildSscStudyMaterialContent(review as any, scope);
+    const material = await materialService.createTextMaterial(targetCourseId, userId, {
+      title: materialTitle,
+      content,
+    });
+
+    await jobQueue.enqueue('PROCESS_MATERIAL', material.id);
+
+    return {
+      courseId: targetCourseId,
+      courseTitle: targetCourseTitle,
+      createdCourse,
+      material,
+      materialsUrl: `/dashboard/courses/${targetCourseId}?tab=materials`,
+      learnUrl: `/dashboard/courses/${targetCourseId}?tab=learn`,
     };
   }
 }

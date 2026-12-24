@@ -1226,6 +1226,46 @@ export const api = {
 
   getSscAttemptReview: (token: string, attemptId: string) =>
     apiClient<SscAttemptReviewResponse>(`/api/ssc/attempts/${attemptId}/review`, { token }),
+
+  exportSscAttemptDownload: async (
+    token: string,
+    attemptId: string,
+    format: SscExportFormat
+  ): Promise<{ blob: Blob; fileName: string }> => {
+    const res = await fetch(
+      `${API_BASE_URL}/api/ssc/attempts/${attemptId}/export?format=${encodeURIComponent(format)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    if (!res.ok) {
+      throw new Error('Could not export SSC PYQ assessment');
+    }
+    const cd = res.headers.get('content-disposition') || '';
+    const match = cd.match(/filename="([^"]+)"/i);
+    return {
+      blob: await res.blob(),
+      fileName: match?.[1] || `ssc-assessment.${format}`,
+    };
+  },
+
+  shareSscAttemptToMaterial: (
+    token: string,
+    attemptId: string,
+    data: {
+      courseId?: string;
+      createCourseTitle?: string;
+      scope?: 'ALL' | 'WRONG_AND_SKIPPED';
+      title?: string;
+    }
+  ) =>
+    apiClient<SscShareMaterialResponse>(`/api/ssc/attempts/${attemptId}/share-material`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify(data),
+    }),
 };
 
 // ── SSC CGL TypeScript Contracts ──────────────────────────────────
@@ -1239,6 +1279,16 @@ export type SscSection =
   | 'COMPUTER';
 export type SscTestMode = 'RANDOM_FULL' | 'SECTIONAL' | 'DEST_TYPING';
 export type SscEnglishFocus = 'MIXED' | 'STANDALONE_ONLY' | 'PASSAGE_ONLY';
+export type SscExportFormat = 'md' | 'txt' | 'csv' | 'html' | 'json';
+
+export interface SscShareMaterialResponse {
+  courseId: string;
+  courseTitle: string;
+  createdCourse: boolean;
+  material: Material;
+  materialsUrl: string;
+  learnUrl: string;
+}
 export type SscAttemptStatus =
   | 'IN_PROGRESS'
   | 'COMPLETED'
