@@ -10,6 +10,17 @@ const attemptParamSchema = z.object({
   attemptId: z.string().min(1, 'Attempt ID is required'),
 });
 
+const bankQuerySchema = z.object({
+  section: z
+    .enum(['ALL', 'REASONING', 'GENERAL_AWARENESS', 'QUANT', 'ENGLISH', 'COMPUTER'])
+    .optional(),
+  tier: z.enum(['ALL', 'TIER_1', 'TIER_2']).optional(),
+  englishFocus: z.enum(['ALL', 'STANDALONE_ONLY', 'PASSAGE_ONLY']).optional(),
+  search: z.string().max(120).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(15),
+});
+
 const startAttemptSchema = z.object({
   tier: z.enum(['TIER_1', 'TIER_2']),
   mode: z.enum(['RANDOM_FULL', 'SECTIONAL', 'DEST_TYPING']).optional(),
@@ -53,6 +64,7 @@ router.use(requireAuth);
 
 router.get('/dashboard', sscController.getDashboard);
 router.get('/pool/stats', sscController.getPoolStats);
+router.get('/bank/questions', validate(bankQuerySchema, 'query'), sscController.getBankQuestions);
 router.get('/cutoffs', sscController.getCutoffs);
 router.post('/cutoffs/refresh', sscController.refreshCutoffs);
 

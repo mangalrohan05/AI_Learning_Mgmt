@@ -5,6 +5,8 @@ import path from 'path';
 import mammoth from 'mammoth';
 import { prisma } from '../lib/prisma';
 import { SscSectionValue, SscTierValue } from '../lib/sscConstants';
+import { toPaginatedResult } from '../lib/pagination';
+import { MAX_PAGE_LIMIT } from '../config/constants';
 import { logger } from '../lib/logger';
 
 export type SscEnglishFocus = 'MIXED' | 'STANDALONE_ONLY' | 'PASSAGE_ONLY';
@@ -42,6 +44,21 @@ export interface SanitizedSscQuestion {
   passageId?: string | null;
   passageText?: string | null;
   passagePrompt?: string | null;
+}
+
+export interface SscBankQuestionItem extends SanitizedSscQuestion {
+  sourceTier: SscTierValue;
+  correctOptionIndex: number;
+  explanation: string | null;
+}
+
+export interface SscBankQueryOptions {
+  section?: SscSectionValue | 'ALL';
+  tier?: SscTierValue | 'ALL';
+  englishFocus?: 'ALL' | 'STANDALONE_ONLY' | 'PASSAGE_ONLY';
+  search?: string;
+  page?: number;
+  limit?: number;
 }
 
 export interface ParsedPassageMeta {
@@ -576,6 +593,120 @@ export class SscBankService {
       unseenFirst,
       excludeIds: options.excludeIds,
     });
+  }
+
+  /**
+   * Lists questions from the in-memory bank separated by subject/section and tier,
+   * supporting English passage vs standalone filtering, search, and pagination.
+   */
+  public listBankQuestions(options: SscBankQueryOptions = {}) {
+    this.loadFromDisk();
+
+    const section = options.section && options.section !== 'ALL' ? options.section : undefined;
+    const tier = options.tier && options.tier !== 'ALL' ? options.tier : undefined;
+    const englishFocus = options.englishFocus || 'ALL';
+    const rawSearch = typeof options.search === 'string' ? options.search.trim().toLowerCase() : '';
+    const page = Number.isFinite(Number(options.page)) && Number(options.page) >= 1
+      ? Math.floor(Number(options.page))
+      : 1;
+    const limit = Number.isFinite(Number(options.limit)) && Number(options.limit) >= 1
+      ? Math.min(Math.floor(Number(options.limit)), MAX_PAGE_LIMIT)
+      : 15;
+
+    const matchesSearch = (q: SscPoolQuestion): boolean => {
+      if (!rawSearch) return true;
+      const haystack = [
+        q.questionText,
+        q.passageText || '',
+        q.passagePrompt || '',
+        q.topicTag || '',
+        q.shiftLabel || '',
+        q.examYear ? String(q.examYear) : '',
+        ...q.options,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(rawSearch);
+    };
+
+    const searchMatched = rawSearch
+      ? this.allQuestions.filter(matchesSearch)
+      : this.allQuestions;
+
+    // Orthogonal facet counts so tier & subject tabs show accurate totals
+    const bySection: Record<SscSectionValue | 'ALL', number> = {
+      ALL: 0,
+      REASONING: 0,
+      GENERAL_AWARENESS: 0,
+      QUANT: 0,
+      ENGLISH: 0,
+      COMPUTER: 0,
+    };
+    const byTier: Record<SscTierValue | 'ALL', number> = {
+      ALL: 0,
+      TIER_1: 0,
+      TIER_2: 0,
+    };
+    const englishSplit = { standalone: 0, passage: 0 };
+
+    for (const q of searchMatched) {
+      if (!tier || q.sourceTier === tier) {
+        bySection[q.section] += 1;
+        bySection.ALL += 1;
+        if (q.section === 'ENGLISH') {
+          if (q.passageId) englishSplit.passage += 1;
+          else englishSplit.standalone += 1;
+        }
+      }
+      if (!section || q.section === section) {
+        byTier[q.sourceTier] += 1;
+        byTier.ALL += 1;
+      }
+    }
+
+    const filtered = searchMatched.filter((q) => {
+      if (tier && q.sourceTier !== tier) return false;
+      if (section && q.section !== section) return false;
+      if (englishFocus === 'PASSAGE_ONLY' && !q.passageId) return false;
+      if (englishFocus === 'STANDALONE_ONLY' && q.passageId) return false;
+      return true;
+    });
+
+    const sorted = [...filtered].sort((a, b) => {
+      // Group linked comprehension sets together in reading/blank order when browsing passages
+      if (a.passageId || b.passageId) {
+        if (a.passageId && b.passageId) {
+          if (a.passageId === b.passageId) {
+            return (
+              (this.englishPassageOrderHint.get(a.id) ?? 99) -
+              (this.englishPassageOrderHint.get(b.id) ?? 99)
+            );
+          }
+          return (b.examYear || 0) - (a.examYear || 0) || a.passageId.localeCompare(b.passageId);
+        }
+        if (englishFocus === 'ALL' && section === 'ENGLISH') {
+          return a.passageId ? 1 : -1;
+        }
+      }
+      return (b.examYear || 0) - (a.examYear || 0) || a.id.localeCompare(b.id);
+    });
+
+    const skip = (page - 1) * limit;
+    const pageItems: SscBankQuestionItem[] = sorted.slice(skip, skip + limit).map((q) => ({
+      ...this.sanitizeQuestion(q),
+      sourceTier: q.sourceTier,
+      correctOptionIndex: q.correctOptionIndex,
+      explanation: q.explanation || null,
+    }));
+
+    return {
+      ...toPaginatedResult(pageItems, sorted.length, page, limit),
+      facets: {
+        bySection,
+        byTier,
+        englishSplit,
+      },
+    };
   }
 
   /**

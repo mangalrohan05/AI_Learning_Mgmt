@@ -22,6 +22,16 @@ export class SscController {
     }
   }
 
+  public async getBankQuestions(req: Request, res: Response, next: NextFunction) {
+    try {
+      await sscBankService.ensureLoadedAndSynced();
+      const result = sscBankService.listBankQuestions(req.query as any);
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  }
+
   public async getCutoffs(_req: Request, res: Response, next: NextFunction) {
     try {
       const data = await sscCutoffService.getCutoffs();

@@ -650,6 +650,28 @@ async function main() {
       const tailPassageIds = new Set(mixedEng.slice(20).map((q) => q.passageId));
       assert.equal(tailPassageIds.size, 1, 'Trailing 5 MIXED questions must belong to 1 passage set');
       assert.ok(Boolean(mixedEng[20]?.passageId));
+
+      // Verify Question Bank listBankQuestions filtering by tier, section, englishFocus, search & pagination
+      const tier2Comp = sscBankService.listBankQuestions({
+        tier: 'TIER_2',
+        section: 'COMPUTER',
+        page: 1,
+        limit: 10,
+      });
+      assert.ok(tier2Comp.total >= 20);
+      assert.ok(tier2Comp.items.length <= 10);
+      assert.ok(
+        tier2Comp.items.every((q) => q.section === 'COMPUTER' && q.sourceTier === 'TIER_2')
+      );
+
+      const bankPassages = sscBankService.listBankQuestions({
+        section: 'ENGLISH',
+        englishFocus: 'PASSAGE_ONLY',
+        page: 1,
+        limit: 15,
+      });
+      assert.equal(bankPassages.total, stats.englishBreakdown.passageQuestions);
+      assert.ok(bankPassages.items.every((q) => Boolean(q.passageId && q.passageText)));
     });
 
     await runCase('SSC auto-marking enforces Tier 1 (+2/-0.5), Tier 2 (+3/-1) & Violet-only trap', () => {
@@ -758,6 +780,7 @@ async function main() {
       };
       assert.equal(docsJson.info.version, '1.6.0');
       assert.ok('/api/ssc/dashboard' in docsJson.paths);
+      assert.ok('/api/ssc/bank/questions' in docsJson.paths);
       assert.ok('/api/ssc/attempts/start' in docsJson.paths);
       assert.ok('/api/ssc/attempts/{attemptId}/violation' in docsJson.paths);
 

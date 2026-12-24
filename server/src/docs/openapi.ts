@@ -179,6 +179,9 @@ export const openApiSpec = {
     '/api/ssc/pool/stats': {
       get: { summary: 'SSC PYQ ingested question bank counts per tier & section', responses: { '200': { description: 'Pool stats' } } },
     },
+    '/api/ssc/bank/questions': {
+      get: { summary: 'Browse paginated SSC PYQ question bank filtered by subject, tier, passage mode & search', responses: { '200': { description: 'Paginated question bank slice & facet counts' } } },
+    },
     '/api/ssc/cutoffs': {
       get: { summary: 'Get latest SSC CGL General (UR) cutoffs', responses: { '200': { description: 'Cutoff benchmarks' } } },
     },

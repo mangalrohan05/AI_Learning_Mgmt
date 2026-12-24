@@ -1099,6 +1099,31 @@ export const api = {
   getSscPoolStats: (token: string) =>
     apiClient<SscPoolStats>('/api/ssc/pool/stats', { token }),
 
+  getSscBankQuestions: (
+    token: string,
+    params: {
+      section?: SscSection | 'ALL';
+      tier?: SscTier | 'ALL';
+      englishFocus?: 'ALL' | 'STANDALONE_ONLY' | 'PASSAGE_ONLY';
+      search?: string;
+      page?: number;
+      limit?: number;
+    } = {}
+  ) => {
+    const qs = new URLSearchParams();
+    if (params.section) qs.set('section', params.section);
+    if (params.tier) qs.set('tier', params.tier);
+    if (params.englishFocus) qs.set('englishFocus', params.englishFocus);
+    if (params.search?.trim()) qs.set('search', params.search.trim());
+    if (params.page) qs.set('page', String(params.page));
+    if (params.limit) qs.set('limit', String(params.limit));
+    const queryStr = qs.toString();
+    return apiClient<SscBankListResponse>(
+      `/api/ssc/bank/questions${queryStr ? `?${queryStr}` : ''}`,
+      { token }
+    );
+  },
+
   refreshSscCutoffs: (token: string) =>
     apiClient<{
       refreshedFromLiveWeb: boolean;
@@ -1240,6 +1265,25 @@ export interface SscPoolStats {
   tier1Ready: boolean;
   tier2Ready: boolean;
   isStarterBank: boolean;
+}
+
+export interface SscBankQuestionItem extends SscSanitizedQuestion {
+  sourceTier: SscTier;
+  correctOptionIndex: number;
+  explanation: string | null;
+}
+
+export interface SscBankListResponse {
+  items: SscBankQuestionItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  facets: {
+    bySection: Record<SscSection | 'ALL', number>;
+    byTier: Record<SscTier | 'ALL', number>;
+    englishSplit: { standalone: number; passage: number };
+  };
 }
 
 export interface SscCutoffBenchmarkItem {

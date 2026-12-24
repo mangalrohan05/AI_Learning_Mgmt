@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import { api, SscDashboardResponse, SscEnglishFocus, SscSection, SscTestMode, SscTier } from '@/lib/api';
+import { QuestionBankBrowser } from '@/components/ssc-cgl/QuestionBankBrowser';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -165,6 +166,14 @@ export default function SscCglPrepPage() {
                   {pool.englishBreakdown.passageQuestions} passage Qs ({pool.englishBreakdown.passageSets} linked sets)
                 </p>
               )}
+              <div className="pt-1">
+                <a
+                  href="#question-bank"
+                  className="text-[11px] font-semibold text-primary hover:underline"
+                >
+                  Browse PYQ Question Bank ↓
+                </a>
+              </div>
               {pool.isStarterBank && (
                 <p className="text-[10.5px] text-amber-600 dark:text-amber-400">
                   Running on starter PYQ set — ingest local PYQs anytime via `npm run ingest:ssc`
@@ -714,6 +723,9 @@ export default function SscCglPrepPage() {
           </p>
         )}
       </Card>
+
+      {/* Subject & Tier Segregated PYQ Question Bank */}
+      <QuestionBankBrowser />
     </div>
   );
 }
