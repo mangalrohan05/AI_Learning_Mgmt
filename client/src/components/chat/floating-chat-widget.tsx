@@ -35,12 +35,15 @@ type MascotAnimation = Exclude<RobotAction, 'idle' | 'wave'>;
 type EyeExpression = RobotEyeMood;
 
 const ANIMATION_SEQUENCE: { anim: MascotAnimation; eye: EyeExpression }[] = [
-  { anim: 'hop', eye: 'excited' },
+  { anim: 'jetpack', eye: 'excited' },
   { anim: 'dance', eye: 'wink' },
+  { anim: 'scan', eye: 'curious' },
+  { anim: 'spin', eye: 'excited' },
+  { anim: 'sprint', eye: 'happy' },
+  { anim: 'salute', eye: 'happy' },
   { anim: 'think', eye: 'curious' },
-  { anim: 'nod', eye: 'happy' },
   { anim: 'peek', eye: 'curious' },
-  { anim: 'hop', eye: 'happy' },
+  { anim: 'nod', eye: 'happy' },
 ];
 
 const PROJECT_STARTERS = [
@@ -287,11 +290,11 @@ export function FloatingChatWidget() {
           triggerMascotBurst({
             anim:
               res.mood === 'celebratory'
-                ? 'hop'
+                ? 'jetpack'
                 : res.mood === 'teasy'
                   ? 'dance'
                   : res.mood === 'curious'
-                    ? 'think'
+                    ? 'scan'
                     : 'nod',
             eye: res.mood === 'teasy' ? 'wink' : res.mood === 'curious' ? 'curious' : 'happy',
           });
@@ -326,6 +329,19 @@ export function FloatingChatWidget() {
     activeCourse,
     triggerMascotBurst,
   ]);
+
+  const lastHoverAnimAtRef = useRef<number>(0);
+
+  const handleRobotHover = useCallback(() => {
+    if (studyMode || reducedMotion || activeAnim || showGreeting) return;
+    const now = Date.now();
+    if (now - lastHoverAnimAtRef.current < 3200) return;
+    lastHoverAnimAtRef.current = now;
+    triggerMascotBurst({
+      anim: Math.random() > 0.45 ? 'salute' : 'scan',
+      eye: 'happy',
+    });
+  }, [studyMode, reducedMotion, activeAnim, showGreeting, triggerMascotBurst]);
 
   // Cursor-tracking eye movement across viewport
   useEffect(() => {
@@ -422,6 +438,7 @@ export function FloatingChatWidget() {
           sources: res.sources,
         },
       ]);
+      triggerMascotBurst({ anim: 'salute', eye: 'happy' });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Assistant request failed';
       toast.error(message);
@@ -781,6 +798,7 @@ export function FloatingChatWidget() {
           ref={launcherRef}
           type="button"
           onClick={() => setOpen((prev) => !prev)}
+          onMouseEnter={handleRobotHover}
           aria-label={open ? 'Close project assistant chat' : 'Open project assistant chat'}
           aria-expanded={open}
           data-study-mode={studyMode ? 'on' : 'off'}
@@ -803,6 +821,7 @@ export function FloatingChatWidget() {
             mood={showGreeting ? 'happy' : eyeExpression}
             studyMode={studyMode}
             isOpen={open}
+            isThinking={helperLoading}
             className="relative z-10"
           />
 
