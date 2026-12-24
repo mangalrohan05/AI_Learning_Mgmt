@@ -390,53 +390,64 @@ export function ArticulatedRobot({
           <stop offset="100%" stopColor={accentBright} stopOpacity="0" />
         </linearGradient>
         <linearGradient id="roboBaseLineGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor={accentBright} stopOpacity="0" />
-          <stop offset="20%" stopColor={accentBright} stopOpacity="0.5" />
-          <stop offset="50%" stopColor="#94a3b8" stopOpacity="0.65" />
-          <stop offset="80%" stopColor={accentBright} stopOpacity="0.5" />
-          <stop offset="100%" stopColor={accentBright} stopOpacity="0" />
+          <stop offset="0%" stopColor={accent} stopOpacity="0" />
+          <stop offset="14%" stopColor={accent} stopOpacity="0.65" />
+          <stop offset="50%" stopColor={accentBright} stopOpacity="0.88" />
+          <stop offset="86%" stopColor={accent} stopOpacity="0.65" />
+          <stop offset="100%" stopColor={accent} stopOpacity="0" />
         </linearGradient>
         <radialGradient id="roboBasePadGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={accentBright} stopOpacity="0.28" />
-          <stop offset="65%" stopColor="#64748b" stopOpacity="0.14" />
-          <stop offset="100%" stopColor="#64748b" stopOpacity="0" />
+          <stop offset="0%" stopColor={accent} stopOpacity="0.34" />
+          <stop offset="65%" stopColor={accent} stopOpacity="0.16" />
+          <stop offset="100%" stopColor={accent} stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {/* Light Translucent Standing Base Line & Sole Contacts */}
+      {/* Light Translucent Standing Platform, Horizon Line & Sole Contacts */}
       <g aria-hidden="true">
         <ellipse
           cx="60"
-          cy="134"
-          rx="42"
-          ry="5.5"
+          cy="134.5"
+          rx="54"
+          ry="9.5"
           fill="url(#roboBasePadGrad)"
         />
+        <ellipse
+          cx="60"
+          cy="133.8"
+          rx="42"
+          ry="6"
+          fill={accent}
+          fillOpacity="0.16"
+          stroke={accent}
+          strokeOpacity="0.52"
+          strokeWidth="1.8"
+        />
         <line
-          x1="10"
-          y1="133"
-          x2="110"
-          y2="133"
+          x1="-12"
+          y1="133.8"
+          x2="132"
+          y2="133.8"
           stroke="url(#roboBaseLineGrad)"
-          strokeWidth="1.6"
+          strokeWidth="2.8"
           strokeLinecap="round"
         />
         {/* Direct Left & Right Boot Floor Contact Shadows */}
         <ellipse
           cx="45"
           cy="133"
-          rx={showJetFlames ? '6' : '10.5'}
-          ry={showJetFlames ? '1.6' : '2.4'}
+          rx={showJetFlames ? '6.5' : '11.5'}
+          ry={showJetFlames ? '1.8' : '2.8'}
           fill="#020617"
-          fillOpacity={showJetFlames ? '0.12' : '0.24'}
+          fillOpacity={showJetFlames ? '0.16' : '0.32'}
         />
         <ellipse
           cx="75"
           cy="133"
-          rx={showJetFlames ? '6' : '10.5'}
-          ry={showJetFlames ? '1.6' : '2.4'}
+          rx={showJetFlames ? '6.5' : '11.5'}
+          ry={showJetFlames ? '1.8' : '2.8'}
           fill="#020617"
-          fillOpacity={showJetFlames ? '0.12' : '0.24'}
+          fillOpacity={showJetFlames ? '0.16' : '0.32'}
         />
       </g>
 
