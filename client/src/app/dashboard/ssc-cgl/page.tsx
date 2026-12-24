@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAppAuth } from '@/components/auth/guest-auth-provider';
 import { api, SscDashboardResponse, SscEnglishFocus, SscSection, SscTestMode, SscTier } from '@/lib/api';
-import { QuestionBankBrowser } from '@/components/ssc-cgl/QuestionBankBrowser';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,6 +14,7 @@ import {
   AlertTriangle,
   Award,
   BarChart3,
+  BookOpen,
   CheckCircle2,
   Clock,
   Database,
@@ -166,13 +166,21 @@ export default function SscCglPrepPage() {
                   {pool.englishBreakdown.passageQuestions} passage Qs ({pool.englishBreakdown.passageSets} linked sets)
                 </p>
               )}
-              <div className="pt-1">
-                <a
-                  href="#question-bank"
-                  className="text-[11px] font-semibold text-primary hover:underline"
+              <div className="pt-1.5">
+                <Button
+                  asChild
+                  size="sm"
+                  variant="outline"
+                  className="w-full justify-between h-8 text-xs gap-2"
                 >
-                  Browse PYQ Question Bank ↓
-                </a>
+                  <Link href="/dashboard/ssc-cgl/question-bank">
+                    <span className="inline-flex items-center gap-1.5 font-semibold">
+                      <BookOpen className="h-3.5 w-3.5 text-primary" />
+                      Open Question Bank ({pool.totalQuestions})
+                    </span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                </Button>
               </div>
               {pool.isStarterBank && (
                 <p className="text-[10.5px] text-amber-600 dark:text-amber-400">
@@ -723,9 +731,6 @@ export default function SscCglPrepPage() {
           </p>
         )}
       </Card>
-
-      {/* Subject & Tier Segregated PYQ Question Bank */}
-      <QuestionBankBrowser />
     </div>
   );
 }
