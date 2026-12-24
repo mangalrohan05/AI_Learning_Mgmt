@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Compass, GraduationCap, CheckCircle2, AlertCircle, BookOpen, Loader2, Search } from 'lucide-react';
+import { CourseSubjectBanner, EmptyAtelierArt } from '@/components/ui/study-illustrations';
+import { Compass, GraduationCap, AlertCircle, BookOpen, Loader2, Search } from 'lucide-react';
 import { toast } from 'sonner';
 
 const PAGE_LIMIT = 12;
@@ -79,11 +80,13 @@ export default function ExploreCoursesPage() {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto animate-fade-up">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Textured Header Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-border atelier-card bg-grid-pattern p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Compass className="h-5 w-5 text-primary" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/12 text-primary ring-1 ring-primary/20">
+              <Compass className="h-4 w-4" />
+            </span>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Explore Courses</h1>
           </div>
           <p className="text-sm text-muted-foreground">
@@ -91,7 +94,7 @@ export default function ExploreCoursesPage() {
           </p>
         </div>
 
-        <Button variant="outline" asChild>
+        <Button variant="outline" className="bg-card/85" asChild>
           <Link href="/dashboard/courses" className="gap-2">
             <BookOpen className="h-4 w-4" />
             My Courses
@@ -162,10 +165,8 @@ export default function ExploreCoursesPage() {
             </Button>
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 px-4 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary mb-4">
-              <CheckCircle2 className="h-6 w-6" />
-            </div>
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 px-4 text-center bg-card/60">
+            <EmptyAtelierArt className="mb-3" />
             <h3 className="text-base font-semibold">No public courses yet</h3>
             <p className="text-sm text-muted-foreground max-w-sm mt-1 mb-6">
               Create a public course or switch an existing course to Public to list it here.
@@ -183,12 +184,12 @@ export default function ExploreCoursesPage() {
               return (
                 <Card
                   key={course.id}
-                  className="overflow-hidden flex flex-col justify-between border-border bg-card/95 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md"
+                  className="overflow-hidden flex flex-col justify-between border-border atelier-card hover:border-primary/45 hover:-translate-y-0.5 hover:shadow-md"
                 >
-                  <div className="h-1 w-full bg-gradient-to-r from-primary/80 via-emerald-500/60 to-amber-500/60" />
-                  <CardHeader>
-                    <div className="flex justify-between items-start gap-2">
-                      <Badge variant="outline" className="text-xs">
+                  <div className="relative">
+                    <CourseSubjectBanner title={course.title} />
+                    <div className="absolute top-3 left-4 flex items-center gap-1.5">
+                      <Badge variant="outline" className="text-[10.5px] bg-card/90 backdrop-blur-sm">
                         {course.isOwner
                           ? 'Your Course'
                           : course.isEnrolled
@@ -196,7 +197,9 @@ export default function ExploreCoursesPage() {
                             : 'Public Course'}
                       </Badge>
                     </div>
-                    <CardTitle className="text-lg line-clamp-1 mt-2">
+                  </div>
+                  <CardHeader className="pt-4">
+                    <CardTitle className="text-lg line-clamp-1">
                       {course.title}
                     </CardTitle>
                     <CardDescription className="line-clamp-2 min-h-[2.5rem]">

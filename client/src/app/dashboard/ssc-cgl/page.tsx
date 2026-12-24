@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SscExamEmblemArt } from '@/components/ui/study-illustrations';
 import {
   AlertTriangle,
   Award,
@@ -134,61 +135,64 @@ export default function SscCglPrepPage() {
 
   return (
     <div className="space-y-7 max-w-6xl mx-auto pb-12 animate-fade-up">
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card/95 atelier-aura p-6 shadow-sm">
-        <div className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-50" />
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary border border-primary/20 px-3 py-1 text-[11px] font-semibold">
+      {/* Header Banner with Notebook Texture & SSC Exam Crest Illustration */}
+      <div className="relative overflow-hidden rounded-2xl border border-border atelier-card bg-notebook-paper p-6 pl-12 sm:p-7 sm:pl-14 shadow-sm">
+        <div className="pointer-events-none absolute -top-12 right-12 h-40 w-40 rounded-full bg-emerald-400/15 blur-2xl" />
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-2 max-w-xl">
+            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary border border-primary/25 px-3 py-1 text-[11px] font-semibold">
               <Target className="h-3.5 w-3.5" />
               <span>SSC CGL CBT Simulator (Tier 1 &amp; Tier 2)</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
               SSC CGL Prep Workspace
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Randomized PYQ-bank mock tests inside an authentic TCS iON exam interface with unstoppable timing, 2-warning proctoring, SSC positive/negative auto-marking, and General (UR) cutoff analytics.
             </p>
           </div>
 
-          {pool && (
-            <div className="rounded-xl border border-border/80 bg-background/75 px-4 py-3 text-xs space-y-1 shrink-0">
-              <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                <Database className="h-3.5 w-3.5 text-primary" />
-                <span>Indexed Question Pool: {pool.totalQuestions} Qs</span>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                R:{pool.bySection.REASONING} · Q:{pool.bySection.QUANT} · E:{pool.bySection.ENGLISH} · GA:{pool.bySection.GENERAL_AWARENESS} · Comp:{pool.bySection.COMPUTER}
-              </p>
-              {pool.englishBreakdown && (
-                <p className="text-[10.5px] text-muted-foreground">
-                  English split: {pool.englishBreakdown.standalone} standalone +{' '}
-                  {pool.englishBreakdown.passageQuestions} passage Qs ({pool.englishBreakdown.passageSets} linked sets)
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 shrink-0">
+            <SscExamEmblemArt className="hidden xl:block" />
+            {pool && (
+              <div className="rounded-xl border border-border/90 atelier-card px-4 py-3 text-xs space-y-1 shrink-0 w-full sm:w-auto">
+                <div className="flex items-center gap-1.5 font-semibold text-foreground">
+                  <Database className="h-3.5 w-3.5 text-primary" />
+                  <span>Indexed Question Pool: {pool.totalQuestions} Qs</span>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  R:{pool.bySection.REASONING} · Q:{pool.bySection.QUANT} · E:{pool.bySection.ENGLISH} · GA:{pool.bySection.GENERAL_AWARENESS} · Comp:{pool.bySection.COMPUTER}
                 </p>
-              )}
-              <div className="pt-1.5">
-                <Button
-                  asChild
-                  size="sm"
-                  variant="outline"
-                  className="w-full justify-between h-8 text-xs gap-2"
-                >
-                  <Link href="/dashboard/ssc-cgl/question-bank">
-                    <span className="inline-flex items-center gap-1.5 font-semibold">
-                      <BookOpen className="h-3.5 w-3.5 text-primary" />
-                      Open Question Bank ({pool.totalQuestions})
-                    </span>
-                    <span aria-hidden="true">→</span>
-                  </Link>
-                </Button>
+                {pool.englishBreakdown && (
+                  <p className="text-[10.5px] text-muted-foreground">
+                    English split: {pool.englishBreakdown.standalone} standalone +{' '}
+                    {pool.englishBreakdown.passageQuestions} passage Qs ({pool.englishBreakdown.passageSets} linked sets)
+                  </p>
+                )}
+                <div className="pt-1.5">
+                  <Button
+                    asChild
+                    size="sm"
+                    variant="outline"
+                    className="w-full justify-between h-8 text-xs gap-2"
+                  >
+                    <Link href="/dashboard/ssc-cgl/question-bank">
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <BookOpen className="h-3.5 w-3.5 text-primary" />
+                        Open Question Bank ({pool.totalQuestions})
+                      </span>
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  </Button>
+                </div>
+                {pool.isStarterBank && (
+                  <p className="text-[10.5px] text-amber-600 dark:text-amber-400">
+                    Running on starter PYQ set — ingest local PYQs anytime via `npm run ingest:ssc`
+                  </p>
+                )}
               </div>
-              {pool.isStarterBank && (
-                <p className="text-[10.5px] text-amber-600 dark:text-amber-400">
-                  Running on starter PYQ set — ingest local PYQs anytime via `npm run ingest:ssc`
-                </p>
-              )}
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
 

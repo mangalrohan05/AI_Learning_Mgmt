@@ -132,10 +132,10 @@ export function QuestionBankBrowser() {
   const endIdx = Math.min(page * PAGE_SIZE, total);
 
   return (
-    <Card id="question-bank" className="p-5 sm:p-6 space-y-5">
+    <Card id="question-bank" className="overflow-hidden atelier-card space-y-5 p-5 sm:p-6">
       {/* Section Header & Search / Answer Reveal Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-border pb-4">
-        <div>
+      <div className="-mx-5 -mt-5 sm:-mx-6 sm:-mt-6 px-5 py-4 sm:px-6 bg-notebook-paper border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="pl-6 sm:pl-7">
           <h2 className="text-lg font-bold flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-primary" />
             PYQ Question Bank

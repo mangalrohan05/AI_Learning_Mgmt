@@ -246,6 +246,15 @@
   }
 }
 
+@keyframes atelier-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-8px, 6px, 0) rotate(1.8deg);
+  }
+}
+
 @keyframes orb-ring-spin {
   from {
     transform: rotate(0deg);
@@ -1210,50 +1219,109 @@
     animation: eye-bubble 0.3s ease-in-out infinite;
   }
 
+  .animate-atelier-drift {
+    animation: atelier-drift 18s ease-in-out infinite;
+  }
+
+  /* Rich Atelier elevated card & editorial banner surfaces */
+  .atelier-card {
+    background-image: linear-gradient(
+      145deg,
+      hsl(var(--card) / 0.98) 0%,
+      hsl(var(--card) / 0.9) 100%
+    );
+    box-shadow:
+      0 1px 0 0 hsl(0 0% 100% / 0.6) inset,
+      0 10px 28px -14px hsl(160 40% 25% / 0.14);
+  }
+
+  .dark .atelier-card {
+    box-shadow:
+      0 1px 0 0 hsl(0 0% 100% / 0.06) inset,
+      0 14px 34px -16px hsl(0 0% 0% / 0.65);
+  }
+
+  /* Notebook ruled surface texture for study banners & preview cards */
+  .bg-notebook-paper {
+    background-image:
+      linear-gradient(
+        to right,
+        transparent 38px,
+        hsl(38 78% 52% / 0.22) 38px,
+        hsl(38 78% 52% / 0.22) 39.5px,
+        transparent 39.5px
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        hsl(162 28% 36% / 0.08) 27px,
+        hsl(162 28% 36% / 0.08) 28px
+      );
+  }
+
+  .dark .bg-notebook-paper {
+    background-image:
+      linear-gradient(
+        to right,
+        transparent 38px,
+        hsl(38 80% 55% / 0.14) 38px,
+        hsl(38 80% 55% / 0.14) 39.5px,
+        transparent 39.5px
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        hsl(158 30% 70% / 0.05) 27px,
+        hsl(158 30% 70% / 0.05) 28px
+      );
+  }
+
   /* Clearly visible dot stationery paper in light mode & crisp slate dots in dark mode */
   .bg-dot-pattern {
     background-image: radial-gradient(
-      hsl(162 32% 32% / 0.21) 1.25px,
-      transparent 1.25px
+      hsl(162 36% 30% / 0.24) 1.3px,
+      transparent 1.3px
     );
-    background-size: 24px 24px;
+    background-size: 22px 22px;
   }
 
   .dark .bg-dot-pattern {
     background-image: radial-gradient(
-      hsl(158 30% 74% / 0.11) 1.15px,
-      transparent 1.15px
+      hsl(158 34% 76% / 0.13) 1.2px,
+      transparent 1.2px
     );
-    background-size: 24px 24px;
+    background-size: 22px 22px;
   }
 
   /* Crisp architectural line grid background */
   .bg-grid-pattern {
     background-image:
-      linear-gradient(to right, hsl(162 32% 34% / 0.085) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(162 32% 34% / 0.085) 1px, transparent 1px);
-    background-size: 36px 36px;
+      linear-gradient(to right, hsl(162 34% 34% / 0.11) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(162 34% 34% / 0.11) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
 
   .dark .bg-grid-pattern {
     background-image:
-      linear-gradient(to right, hsl(var(--foreground) / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--foreground) / 0.05) 1px, transparent 1px);
-    background-size: 36px 36px;
+      linear-gradient(to right, hsl(var(--foreground) / 0.065) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--foreground) / 0.065) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
 
   /* Rich dual-tone watercolor surface wash visible cleanly in light mode without fog in dark mode */
   .atelier-aura {
     background-image:
-      radial-gradient(ellipse 65% 48% at 12% 4%, hsl(160 65% 42% / 0.15), transparent 65%),
-      radial-gradient(ellipse 55% 42% at 88% 8%, hsl(38 92% 52% / 0.14), transparent 62%),
-      radial-gradient(ellipse 60% 40% at 50% 95%, hsl(172 60% 45% / 0.09), transparent 70%);
+      radial-gradient(ellipse 68% 50% at 10% 4%, hsl(160 65% 44% / 0.18), transparent 64%),
+      radial-gradient(ellipse 58% 45% at 90% 8%, hsl(38 92% 52% / 0.17), transparent 62%),
+      radial-gradient(ellipse 64% 42% at 50% 96%, hsl(172 60% 45% / 0.12), transparent 70%);
   }
 
   .dark .atelier-aura {
     background-image:
-      radial-gradient(ellipse 55% 40% at 15% 0%, hsl(var(--primary) / 0.09), transparent 65%),
-      radial-gradient(ellipse 45% 35% at 85% 5%, hsl(38 90% 50% / 0.06), transparent 65%);
+      radial-gradient(ellipse 55% 40% at 15% 0%, hsl(var(--primary) / 0.12), transparent 65%),
+      radial-gradient(ellipse 45% 35% at 85% 5%, hsl(38 90% 50% / 0.08), transparent 65%);
   }
 }
 
@@ -1262,6 +1330,7 @@
   .animate-greet-pop,
   .animate-mascot-wave,
   .animate-eye-blink,
+  .animate-atelier-drift,
   .animate-eye-bubble,
   .animate-mascot-hop,
   .animate-mascot-wiggle,

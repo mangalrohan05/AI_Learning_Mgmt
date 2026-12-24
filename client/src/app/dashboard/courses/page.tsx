@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { CourseSubjectBanner, EmptyAtelierArt } from '@/components/ui/study-illustrations';
 import { Plus, BookOpen, GraduationCap, Users, FileText, ArrowRight, AlertCircle, Search } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -163,12 +164,17 @@ export default function CoursesPage() {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto animate-fade-up">
-      {/* Top Header & Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Top Header Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-border atelier-card bg-grid-pattern p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">My Courses</h1>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/12 text-primary ring-1 ring-primary/20">
+              <BookOpen className="h-4 w-4" />
+            </span>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">My Courses</h1>
+          </div>
           <p className="text-sm text-muted-foreground">
-            Courses you teach or take.
+            Courses you teach or study in, organized with generated subject covers.
           </p>
         </div>
 
@@ -427,32 +433,28 @@ export default function CoursesPage() {
 
 function CourseCard({ course, isOwner }: { course: Course; isOwner: boolean }) {
   return (
-    <Card className="overflow-hidden flex flex-col justify-between border-border bg-card/95 hover:border-primary/50 hover:-translate-y-0.5 hover:shadow-md">
-      <div
-        className={`h-1 w-full ${
-          isOwner
-            ? 'bg-gradient-to-r from-primary to-emerald-400'
-            : 'bg-gradient-to-r from-amber-500/80 to-primary/70'
-        }`}
-      />
-      <CardHeader>
-        <div className="flex justify-between items-start gap-2">
+    <Card className="overflow-hidden flex flex-col justify-between border-border atelier-card hover:border-primary/50 hover:-translate-y-0.5 hover:shadow-md">
+      <div className="relative">
+        <CourseSubjectBanner title={course.title} />
+        <div className="absolute top-3 left-4 right-4 flex justify-between items-center gap-2">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <Badge variant={isOwner ? 'default' : 'secondary'}>
+            <Badge variant={isOwner ? 'default' : 'secondary'} className="shadow-xs">
               {isOwner ? 'Instructor / Owner' : 'Enrolled'}
             </Badge>
             {course.visibility && (
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-[10px] bg-card/90 backdrop-blur-sm">
                 {course.visibility === 'PUBLIC' ? 'Public' : 'Private'}
               </Badge>
             )}
           </div>
-          <span className="text-xs text-muted-foreground flex items-center gap-1">
-            <Users className="h-3 w-3" />
+          <span className="text-[11px] font-medium rounded-full bg-card/90 border border-border/80 px-2 py-0.5 text-muted-foreground flex items-center gap-1 backdrop-blur-sm">
+            <Users className="h-3 w-3 text-primary" />
             {course._count?.enrollments ?? 0}
           </span>
         </div>
-        <CardTitle className="text-lg line-clamp-1 mt-2">{course.title}</CardTitle>
+      </div>
+      <CardHeader className="pt-4">
+        <CardTitle className="text-lg line-clamp-1">{course.title}</CardTitle>
         <CardDescription className="line-clamp-2 min-h-[2.5rem]">
           {course.description || 'No description provided.'}
         </CardDescription>
@@ -508,10 +510,8 @@ function EmptyState({
   action: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-14 px-4 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted mb-4">
-        <BookOpen className="h-6 w-6 text-muted-foreground" />
-      </div>
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/60 py-14 px-4 text-center">
+      <EmptyAtelierArt className="mb-3" />
       <h3 className="text-base font-semibold">{title}</h3>
       <p className="text-sm text-muted-foreground max-w-sm mt-1 mb-6">{description}</p>
       {action}

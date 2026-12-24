@@ -8,13 +8,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { DashboardScholarArt, EmptyAtelierArt } from '@/components/ui/study-illustrations';
 import {
   BookOpen,
   GraduationCap,
   FileText,
   HelpCircle,
   Award,
-  TrendingUp,
   BarChart3,
   CheckCircle2,
   ArrowRight,
@@ -88,35 +88,45 @@ export default function DashboardOverviewPage() {
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto animate-fade-up">
-      {/* Welcome Banner with Textured Grid Background */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card/95 atelier-aura p-6 md:p-8 shadow-sm">
-        <div className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-60" />
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <Badge variant="outline" className="text-[10px] font-semibold uppercase tracking-wider">
-              Overview
+      {/* Welcome Banner with Notebook Texture & Custom Scholar Illustration */}
+      <div className="relative overflow-hidden rounded-2xl border border-border atelier-card bg-notebook-paper p-6 pl-12 md:p-8 md:pl-14 shadow-sm">
+        <div className="pointer-events-none absolute -top-12 right-16 h-40 w-40 rounded-full bg-emerald-400/15 blur-2xl" />
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <Badge
+              variant="outline"
+              className="text-[10px] font-semibold uppercase tracking-wider bg-card/85 border-primary/25 text-primary"
+            >
+              Study Overview
             </Badge>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-              Welcome back, {user?.firstName || 'there'}
+              Welcome back,{' '}
+              <span className="font-serif italic text-primary">{user?.firstName || 'Scholar'}</span>
             </h1>
             <p className="text-sm md:text-base text-muted-foreground">
-              Your courses, recent quiz scores, and upcoming progress.
+              Your coursework, quiz mastery, PYQ readiness, and study schedule in one place.
             </p>
+            <div className="flex flex-wrap gap-2.5 pt-2">
+              <Button asChild size="sm">
+                <Link href="/dashboard/courses">My Courses</Link>
+              </Button>
+              <Button variant="outline" size="sm" className="bg-card/85" asChild>
+                <Link href="/dashboard/explore">Browse Courses</Link>
+              </Button>
+              <Button variant="secondary" size="sm" asChild>
+                <Link href="/dashboard/ssc-cgl">SSC CGL Prep</Link>
+              </Button>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
-            <Button asChild>
-              <Link href="/dashboard/courses">My Courses</Link>
-            </Button>
-            <Button variant="outline" className="bg-background/80" asChild>
-              <Link href="/dashboard/explore">Browse Courses</Link>
-            </Button>
-          </div>
+
+          <DashboardScholarArt className="hidden sm:block shrink-0" />
         </div>
       </div>
 
       {/* Overview Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <Card className="bg-card/95 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
+        <Card className="relative overflow-hidden atelier-card hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="h-0.5 w-full bg-gradient-to-r from-primary to-emerald-400" />
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-xs font-medium text-muted-foreground">Courses</CardTitle>
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-primary">
@@ -133,7 +143,8 @@ export default function DashboardOverviewPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card/95 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
+        <Card className="relative overflow-hidden atelier-card hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="h-0.5 w-full bg-gradient-to-r from-amber-500 to-orange-400" />
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-xs font-medium text-muted-foreground">Materials</CardTitle>
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
@@ -213,7 +224,7 @@ export default function DashboardOverviewPage() {
       {/* Analytics: Bar Chart & Per-Course Completion */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Recharts Bar Chart of Recent Quiz Scores */}
-        <Card className="lg:col-span-7 border-border bg-card/60 p-5 flex flex-col justify-between">
+        <Card className="lg:col-span-7 border-border atelier-card p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
@@ -276,10 +287,8 @@ export default function DashboardOverviewPage() {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div className="h-64 flex flex-col items-center justify-center border border-dashed border-border rounded-xl bg-grid-pattern text-center p-6 space-y-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <TrendingUp className="h-5 w-5" />
-                </span>
+              <div className="h-64 flex flex-col items-center justify-center border border-dashed border-border rounded-xl bg-grid-pattern text-center p-6 space-y-2.5">
+                <EmptyAtelierArt />
                 <div>
                   <p className="text-sm font-semibold">No quiz attempts yet</p>
                   <p className="text-xs text-muted-foreground max-w-xs mt-1">
@@ -295,7 +304,7 @@ export default function DashboardOverviewPage() {
         </Card>
 
         {/* Right: Per-Course Progress Bars */}
-        <Card className="lg:col-span-5 border-border bg-card/60 p-5 flex flex-col justify-between">
+        <Card className="lg:col-span-5 border-border atelier-card p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
@@ -351,10 +360,8 @@ export default function DashboardOverviewPage() {
                 ))}
               </div>
             ) : (
-              <div className="h-64 flex flex-col items-center justify-center border border-dashed border-border rounded-xl bg-grid-pattern text-center p-6 space-y-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                  <BookOpen className="h-5 w-5" />
-                </span>
+              <div className="h-64 flex flex-col items-center justify-center border border-dashed border-border rounded-xl bg-grid-pattern text-center p-6 space-y-2.5">
+                <EmptyAtelierArt />
                 <div>
                   <p className="text-sm font-semibold">No courses yet</p>
                   <p className="text-xs text-muted-foreground max-w-xs mt-1">
