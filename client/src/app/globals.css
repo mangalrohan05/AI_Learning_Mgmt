@@ -255,6 +255,275 @@
   }
 }
 
+/* Full-body articulated robot part-by-part animations */
+@keyframes robo-whole-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes robo-whole-hop {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  25% {
+    transform: translateY(-13px) scale(1.03, 0.98);
+  }
+  52% {
+    transform: translateY(1px) scale(0.98, 1.03);
+  }
+  75% {
+    transform: translateY(-8px) scale(1.02);
+  }
+}
+
+@keyframes robo-whole-dance {
+  0%, 100% {
+    transform: translateX(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateX(-4px) rotate(-4deg);
+  }
+  50% {
+    transform: translateX(0px) translateY(-4px) rotate(0deg);
+  }
+  75% {
+    transform: translateX(4px) rotate(4deg);
+  }
+}
+
+@keyframes robo-whole-peek {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate(-7px, -2px) rotate(-9deg);
+  }
+  70% {
+    transform: translate(4px, -1px) rotate(6deg);
+  }
+}
+
+@keyframes robo-head-wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg) translateY(-1px);
+  }
+  70% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes robo-head-think {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25%, 75% {
+    transform: rotate(12deg) translateY(-1px);
+  }
+}
+
+@keyframes robo-head-nod {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(3px) rotate(4deg);
+  }
+  50% {
+    transform: translateY(-1px) rotate(-2deg);
+  }
+  75% {
+    transform: translateY(2.5px) rotate(3deg);
+  }
+}
+
+@keyframes robo-head-dance {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(7deg);
+  }
+  75% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes robo-arm-idle-l {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes robo-arm-idle-r {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes robo-arm-wave-r {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(-122deg);
+  }
+  30% {
+    transform: rotate(-98deg);
+  }
+  45% {
+    transform: rotate(-128deg);
+  }
+  60% {
+    transform: rotate(-98deg);
+  }
+  75% {
+    transform: rotate(-124deg);
+  }
+}
+
+@keyframes robo-arm-cheer-l {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25%, 65% {
+    transform: rotate(128deg);
+  }
+}
+
+@keyframes robo-arm-cheer-r {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25%, 65% {
+    transform: rotate(-128deg);
+  }
+}
+
+@keyframes robo-arm-dance-l {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(48deg);
+  }
+  75% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes robo-arm-dance-r {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(18deg);
+  }
+  75% {
+    transform: rotate(-48deg);
+  }
+}
+
+@keyframes robo-arm-think-r {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  20%, 80% {
+    transform: rotate(-108deg) translateX(-4px);
+  }
+}
+
+@keyframes robo-arm-peek-l {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  35%, 70% {
+    transform: rotate(62deg);
+  }
+}
+
+@keyframes robo-leg-hop {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  28% {
+    transform: translateY(-5px) rotate(-8deg);
+  }
+  72% {
+    transform: translateY(-3px) rotate(6deg);
+  }
+}
+
+@keyframes robo-leg-dance-l {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(16deg) translateY(-3px);
+  }
+  75% {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes robo-leg-dance-r {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-16deg) translateY(-3px);
+  }
+}
+
+@keyframes robo-antenna-bob {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-9deg);
+  }
+  70% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes robo-core-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+}
+
+@keyframes robo-shadow-pulse {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.26;
+  }
+  50% {
+    transform: scaleX(0.86);
+    opacity: 0.16;
+  }
+}
+
 @keyframes typing-dot {
   0%, 80%, 100% {
     transform: translateY(0);
@@ -366,6 +635,118 @@
     animation: milestone-complete-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  /* Articulated robot SVG joint origins & animations */
+  .robo-part {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+  .robo-joint-head {
+    transform-origin: 50% 88%;
+  }
+  .robo-joint-torso {
+    transform-origin: 50% 90%;
+  }
+  .robo-joint-arm-l {
+    transform-origin: 80% 14%;
+  }
+  .robo-joint-arm-r {
+    transform-origin: 20% 14%;
+  }
+  .robo-joint-leg {
+    transform-origin: 50% 10%;
+  }
+  .robo-antenna-bob {
+    transform-origin: 50% 95%;
+    animation: robo-antenna-bob 3.2s ease-in-out infinite;
+  }
+  .robo-eye-blink {
+    transform-origin: 50% 50%;
+    animation: eye-blink 4.5s ease-in-out infinite;
+  }
+  .robo-core-pulse {
+    transform-origin: 50% 50%;
+    animation: robo-core-pulse 2.2s ease-in-out infinite;
+  }
+  .robo-shadow-pulse {
+    transform-origin: 50% 50%;
+    animation: robo-shadow-pulse 3.4s ease-in-out infinite;
+  }
+  .robo-whole-float {
+    animation: robo-whole-float 3.4s ease-in-out infinite;
+  }
+  .robo-whole-hop {
+    animation: robo-whole-hop 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .robo-whole-dance {
+    animation: robo-whole-dance 1.15s ease-in-out both;
+  }
+  .robo-whole-peek {
+    animation: robo-whole-peek 1.15s ease-in-out both;
+  }
+  .robo-head-wave {
+    animation: robo-head-wave 1.5s ease-in-out infinite;
+  }
+  .robo-head-think {
+    animation: robo-head-think 1.3s ease-in-out both;
+  }
+  .robo-head-nod {
+    animation: robo-head-nod 0.9s ease-in-out both;
+  }
+  .robo-head-dance {
+    animation: robo-head-dance 1.15s ease-in-out both;
+  }
+  .robo-torso-breathe {
+    animation: mascot-float 3.4s ease-in-out infinite;
+  }
+  .robo-torso-nod {
+    animation: mascot-nod 0.9s ease-in-out both;
+  }
+  .robo-torso-dance {
+    animation: robo-head-dance 1.15s ease-in-out both;
+  }
+  .robo-torso-think {
+    animation: robo-head-wave 1.3s ease-in-out both;
+  }
+  .robo-arm-idle-l {
+    animation: robo-arm-idle-l 3.4s ease-in-out infinite;
+  }
+  .robo-arm-idle-r {
+    animation: robo-arm-idle-r 3.4s ease-in-out infinite;
+  }
+  .robo-arm-wave-r {
+    animation: robo-arm-wave-r 1.45s ease-in-out infinite;
+  }
+  .robo-arm-cheer-l {
+    animation: robo-arm-cheer-l 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .robo-arm-cheer-r {
+    animation: robo-arm-cheer-r 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .robo-arm-dance-l {
+    animation: robo-arm-dance-l 1.15s ease-in-out both;
+  }
+  .robo-arm-dance-r {
+    animation: robo-arm-dance-r 1.15s ease-in-out both;
+  }
+  .robo-arm-think-r {
+    animation: robo-arm-think-r 1.3s ease-in-out both;
+  }
+  .robo-arm-peek-l {
+    animation: robo-arm-peek-l 1.15s ease-in-out both;
+  }
+  .robo-leg-hop {
+    animation: robo-leg-hop 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .robo-leg-dance-l {
+    animation: robo-leg-dance-l 1.15s ease-in-out both;
+  }
+  .robo-leg-dance-r {
+    animation: robo-leg-dance-r 1.15s ease-in-out both;
+  }
+  .robo-thruster-flare {
+    animation: eye-bubble 0.35s ease-in-out infinite;
+  }
+
   /* Clearly visible dot stationery paper in light mode & crisp slate dots in dark mode */
   .bg-dot-pattern {
     background-image: radial-gradient(
@@ -430,7 +811,36 @@
   .animate-typing-dot,
   .animate-flow-stream,
   .animate-node-active,
-  .animate-milestone-pop {
+  .animate-milestone-pop,
+  .robo-whole-float,
+  .robo-whole-hop,
+  .robo-whole-dance,
+  .robo-whole-peek,
+  .robo-head-wave,
+  .robo-head-think,
+  .robo-head-nod,
+  .robo-head-dance,
+  .robo-torso-breathe,
+  .robo-torso-nod,
+  .robo-torso-dance,
+  .robo-torso-think,
+  .robo-arm-idle-l,
+  .robo-arm-idle-r,
+  .robo-arm-wave-r,
+  .robo-arm-cheer-l,
+  .robo-arm-cheer-r,
+  .robo-arm-dance-l,
+  .robo-arm-dance-r,
+  .robo-arm-think-r,
+  .robo-arm-peek-l,
+  .robo-leg-hop,
+  .robo-leg-dance-l,
+  .robo-leg-dance-r,
+  .robo-antenna-bob,
+  .robo-eye-blink,
+  .robo-core-pulse,
+  .robo-shadow-pulse,
+  .robo-thruster-flare {
     animation: none !important;
   }
 }

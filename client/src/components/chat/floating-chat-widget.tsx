@@ -9,6 +9,12 @@ import { Markdown } from '@/components/ui/markdown';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
+  ArticulatedRobot,
+  RobotAction,
+  RobotEyeMood,
+  RobotHeadBadge,
+} from '@/components/chat/articulated-robot';
+import {
   ArrowUpRight,
   BookOpenCheck,
   FileText,
@@ -25,26 +31,17 @@ import { toast } from 'sonner';
 const GREET_STORAGE_KEY = 'ai_lms_mascot_greeted';
 const STUDY_MODE_STORAGE_KEY = 'ai_lms_study_mode';
 
-type MascotAnimation = 'hop' | 'wiggle' | 'twirl' | 'squish' | 'nod' | 'peek';
-type EyeExpression = 'normal' | 'happy' | 'curious' | 'wink' | 'excited';
+type MascotAnimation = Exclude<RobotAction, 'idle' | 'wave'>;
+type EyeExpression = RobotEyeMood;
 
 const ANIMATION_SEQUENCE: { anim: MascotAnimation; eye: EyeExpression }[] = [
   { anim: 'hop', eye: 'excited' },
-  { anim: 'wiggle', eye: 'wink' },
-  { anim: 'peek', eye: 'curious' },
+  { anim: 'dance', eye: 'wink' },
+  { anim: 'think', eye: 'curious' },
   { anim: 'nod', eye: 'happy' },
-  { anim: 'squish', eye: 'excited' },
-  { anim: 'twirl', eye: 'happy' },
+  { anim: 'peek', eye: 'curious' },
+  { anim: 'hop', eye: 'happy' },
 ];
-
-const ANIM_CLASS_MAP: Record<MascotAnimation, string> = {
-  hop: 'animate-mascot-hop',
-  wiggle: 'animate-mascot-wiggle',
-  twirl: 'animate-mascot-twirl',
-  squish: 'animate-mascot-squish',
-  nod: 'animate-mascot-nod',
-  peek: 'animate-mascot-peek',
-};
 
 const PROJECT_STARTERS = [
   'How do step-by-step lessons work?',
@@ -77,67 +74,6 @@ function getPageContext(
   if (pathname.startsWith('/dashboard/courses')) return 'courses';
   if (pathname.startsWith('/dashboard')) return 'dashboard';
   return 'landing';
-}
-
-function MascotEyes({
-  offset,
-  size = 'md',
-  expression = 'normal',
-}: {
-  offset: { x: number; y: number };
-  size?: 'sm' | 'md';
-  expression?: EyeExpression;
-}) {
-  const eyeClass = size === 'sm' ? 'h-3.5 w-2.5' : 'h-[17px] w-[13px]';
-  const pupilClass =
-    expression === 'excited'
-      ? size === 'sm'
-        ? 'h-2 w-2'
-        : 'h-2.5 w-2.5'
-      : size === 'sm'
-        ? 'h-1.5 w-1.5'
-        : 'h-2 w-2';
-  const glintClass = size === 'sm' ? 'h-0.5 w-0.5' : 'h-1 w-1';
-
-  return (
-    <div className="flex items-center justify-center gap-1.5 select-none" aria-hidden="true">
-      {[0, 1].map((idx) => {
-        const isWinkEye = expression === 'wink' && idx === 1;
-        const isCuriousBoost = expression === 'curious' && idx === 0;
-        const isHappySquint = expression === 'happy';
-
-        return (
-          <div
-            key={idx}
-            className={`${eyeClass} relative rounded-full flex items-center justify-center overflow-hidden transition-transform duration-200 ${
-              isWinkEye
-                ? '!h-1 bg-transparent border-b-2 border-[#faf8f3] rounded-none translate-y-[1px]'
-                : `bg-[#faf8f3] shadow-inner animate-eye-blink ring-1 ring-emerald-950/25 ${
-                    isCuriousBoost ? 'scale-110' : ''
-                  } ${isHappySquint ? 'scale-y-75' : ''}`
-            }`}
-          >
-            {!isWinkEye && (
-              <>
-                <span className="absolute inset-0 rounded-full bg-emerald-300/20 animate-eye-bubble pointer-events-none" />
-                <span
-                  className={`${pupilClass} relative rounded-full bg-[#091512] transition-transform duration-75 ease-out flex items-start justify-end p-[1px]`}
-                  style={{
-                    transform: `translate3d(${offset.x.toFixed(2)}px, ${offset.y.toFixed(2)}px, 0)`,
-                  }}
-                >
-                  <span className={`${glintClass} rounded-full bg-white block`} />
-                  {expression === 'excited' && (
-                    <span className="absolute bottom-[1px] left-[1px] h-[2px] w-[2px] rounded-full bg-amber-200" />
-                  )}
-                </span>
-              </>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
 }
 
 export function FloatingChatWidget() {
@@ -251,7 +187,7 @@ export function FloatingChatWidget() {
     const t = window.setTimeout(() => {
       setActiveAnim(null);
       setEyeExpression('normal');
-    }, 1150);
+    }, 1350);
     return () => window.clearTimeout(t);
   }, [activeAnim]);
 
@@ -349,7 +285,14 @@ export function FloatingChatWidget() {
             mood: res.mood || 'teasy',
           });
           triggerMascotBurst({
-            anim: res.mood === 'celebratory' ? 'hop' : res.mood === 'teasy' ? 'wiggle' : 'nod',
+            anim:
+              res.mood === 'celebratory'
+                ? 'hop'
+                : res.mood === 'teasy'
+                  ? 'dance'
+                  : res.mood === 'curious'
+                    ? 'think'
+                    : 'nod',
             eye: res.mood === 'teasy' ? 'wink' : res.mood === 'curious' ? 'curious' : 'happy',
           });
 
@@ -397,7 +340,7 @@ export function FloatingChatWidget() {
         if (!launcherRef.current) return;
         const rect = launcherRef.current.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
+        const cy = rect.top + rect.height * 0.28;
         const dx = e.clientX - cx;
         const dy = e.clientY - cy;
         const dist = Math.hypot(dx, dy);
@@ -487,11 +430,11 @@ export function FloatingChatWidget() {
     }
   }
 
-  const orbMotionClass = studyMode
-    ? ''
-    : activeAnim
-      ? ANIM_CLASS_MAP[activeAnim]
-      : 'animate-mascot-float';
+  const robotAction: RobotAction = studyMode
+    ? 'idle'
+    : showGreeting
+      ? 'wave'
+      : activeAnim || 'idle';
 
   const visibleSpeechBubble = !open && (showGreeting || (!studyMode && Boolean(autoComment)));
 
@@ -506,7 +449,7 @@ export function FloatingChatWidget() {
       {open && (
         <section
           aria-label="AI LMS Project Chatbox"
-          className="pointer-events-auto w-[412px] max-w-[calc(100vw-2rem)] max-h-[min(630px,calc(100vh-6.5rem))] rounded-3xl border border-emerald-500/20 dark:border-emerald-400/20 bg-card/95 backdrop-blur-xl shadow-[0_24px_64px_-16px_rgba(16,185,129,0.28)] dark:shadow-[0_24px_70px_-12px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden animate-fade-up"
+          className="pointer-events-auto w-[412px] max-w-[calc(100vw-2rem)] max-h-[min(600px,calc(100vh-9.5rem))] rounded-3xl border border-emerald-500/20 dark:border-emerald-400/20 bg-card/95 backdrop-blur-xl shadow-[0_24px_64px_-16px_rgba(16,185,129,0.28)] dark:shadow-[0_24px_70px_-12px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden animate-fade-up"
         >
           {/* Top Metallic Shimmer Hairline */}
           <div className="h-[2px] w-full bg-gradient-to-r from-emerald-400/70 via-amber-300/80 to-teal-400/70 shrink-0" />
@@ -523,13 +466,12 @@ export function FloatingChatWidget() {
             />
 
             <div className="relative z-10 flex items-center gap-3 min-w-0">
-              <div
-                className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/25 shadow-inner ${orbMotionClass}`}
-              >
-                <MascotEyes
+              <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20 shadow-inner">
+                <RobotHeadBadge
                   offset={pupilOffset}
-                  size="sm"
-                  expression={studyMode ? 'normal' : eyeExpression}
+                  mood={studyMode ? 'normal' : eyeExpression}
+                  studyMode={studyMode}
+                  action={robotAction}
                 />
                 {!studyMode && (
                   <span
@@ -842,65 +784,45 @@ export function FloatingChatWidget() {
           aria-label={open ? 'Close project assistant chat' : 'Open project assistant chat'}
           aria-expanded={open}
           data-study-mode={studyMode ? 'on' : 'off'}
-          data-mascot-anim={activeAnim || 'idle'}
-          className={`group relative flex h-[60px] w-[60px] items-center justify-center rounded-full shadow-2xl transition-transform duration-200 hover:scale-105 active:scale-95 ${orbMotionClass}`}
+          data-mascot-anim={robotAction}
+          className="group relative flex flex-col items-center justify-end p-1 transition-transform duration-200 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-2xl"
         >
+          {/* Ambient glow under full robot */}
           <span
-            className={`absolute -inset-[3px] rounded-full pointer-events-none ${
+            className={`pointer-events-none absolute inset-x-2 bottom-2 top-6 rounded-full blur-xl transition-opacity ${
               studyMode
-                ? 'bg-gradient-to-br from-amber-400/50 via-slate-400/30 to-emerald-500/40'
-                : 'opacity-90 animate-orb-ring'
-            }`}
-            style={
-              studyMode
-                ? undefined
-                : {
-                    background:
-                      'conic-gradient(from 0deg, #34d399, #fbbf24, #14b8a6, #10b981, #34d399)',
-                  }
-            }
-            aria-hidden="true"
-          />
-
-          <span
-            className={`absolute -inset-2 rounded-full blur-md pointer-events-none transition-opacity ${
-              studyMode
-                ? 'bg-amber-400/15 opacity-45'
-                : 'bg-emerald-400/30 opacity-65 group-hover:opacity-100'
+                ? 'bg-amber-400/20 opacity-45'
+                : 'bg-emerald-400/30 opacity-70 group-hover:opacity-100'
             }`}
             aria-hidden="true"
           />
 
-          <span className="relative z-10 flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 via-emerald-800 to-slate-950 dark:from-emerald-400 dark:via-teal-600 dark:to-emerald-950 text-white shadow-inner ring-1 ring-white/25 overflow-hidden">
-            <span
-              className="pointer-events-none absolute top-1 left-2 h-4 w-7 -rotate-12 rounded-full bg-white/25 blur-[1px]"
-              aria-hidden="true"
-            />
-            {open ? (
-              <X className="relative z-10 h-6 w-6" />
-            ) : (
-              <span className="relative z-10">
-                <MascotEyes
-                  offset={pupilOffset}
-                  size="md"
-                  expression={studyMode ? 'normal' : eyeExpression}
-                />
-              </span>
-            )}
-          </span>
+          <ArticulatedRobot
+            offset={pupilOffset}
+            action={robotAction}
+            mood={showGreeting ? 'happy' : eyeExpression}
+            studyMode={studyMode}
+            isOpen={open}
+            className="relative z-10"
+          />
 
+          {/* Compact Corner Status / Close Pill */}
           <span
-            className={`absolute -top-0.5 -right-0.5 z-20 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-background shadow-md ${
-              studyMode
-                ? 'bg-amber-400 text-slate-950'
-                : 'bg-emerald-400 text-emerald-950'
+            className={`absolute -top-0.5 right-0 z-20 flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-background shadow-md transition-colors ${
+              open
+                ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
+                : studyMode
+                  ? 'bg-amber-400 text-slate-950'
+                  : 'bg-emerald-400 text-emerald-950'
             }`}
             aria-hidden="true"
           >
-            {studyMode ? (
+            {open ? (
+              <X className="h-3.5 w-3.5" />
+            ) : studyMode ? (
               <BookOpenCheck className="h-3 w-3" />
             ) : (
-              <Sparkles className="h-2.5 w-2.5" />
+              <Sparkles className="h-3 w-3" />
             )}
           </span>
         </button>
