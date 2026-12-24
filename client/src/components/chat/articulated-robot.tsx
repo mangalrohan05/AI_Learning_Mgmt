@@ -223,9 +223,7 @@ export function ArticulatedRobot({
             ? 'robo-whole-sprint'
             : effectiveAction === 'peek'
               ? 'robo-whole-peek'
-              : !studyMode
-                ? 'robo-whole-float'
-                : '';
+              : '';
 
   const headClass =
     effectiveAction === 'wave'
@@ -391,18 +389,56 @@ export function ArticulatedRobot({
           <stop offset="0%" stopColor={accentBright} stopOpacity="0.45" />
           <stop offset="100%" stopColor={accentBright} stopOpacity="0" />
         </linearGradient>
+        <linearGradient id="roboBaseLineGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor={accentBright} stopOpacity="0" />
+          <stop offset="20%" stopColor={accentBright} stopOpacity="0.5" />
+          <stop offset="50%" stopColor="#94a3b8" stopOpacity="0.65" />
+          <stop offset="80%" stopColor={accentBright} stopOpacity="0.5" />
+          <stop offset="100%" stopColor={accentBright} stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="roboBasePadGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={accentBright} stopOpacity="0.28" />
+          <stop offset="65%" stopColor="#64748b" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#64748b" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      {/* Ground Contact Shadow */}
-      <ellipse
-        cx="60"
-        cy="141"
-        rx={showJetFlames ? '20' : '28'}
-        ry="4.5"
-        fill="#020617"
-        fillOpacity={showJetFlames ? '0.15' : '0.26'}
-        className={!studyMode ? 'robo-part robo-shadow-pulse' : undefined}
-      />
+      {/* Light Translucent Standing Base Line & Sole Contacts */}
+      <g aria-hidden="true">
+        <ellipse
+          cx="60"
+          cy="134"
+          rx="42"
+          ry="5.5"
+          fill="url(#roboBasePadGrad)"
+        />
+        <line
+          x1="10"
+          y1="133"
+          x2="110"
+          y2="133"
+          stroke="url(#roboBaseLineGrad)"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        {/* Direct Left & Right Boot Floor Contact Shadows */}
+        <ellipse
+          cx="45"
+          cy="133"
+          rx={showJetFlames ? '6' : '10.5'}
+          ry={showJetFlames ? '1.6' : '2.4'}
+          fill="#020617"
+          fillOpacity={showJetFlames ? '0.12' : '0.24'}
+        />
+        <ellipse
+          cx="75"
+          cy="133"
+          rx={showJetFlames ? '6' : '10.5'}
+          ry={showJetFlames ? '1.6' : '2.4'}
+          fill="#020617"
+          fillOpacity={showJetFlames ? '0.12' : '0.24'}
+        />
+      </g>
 
       {/* Articulated Robot Assembly */}
       <g className={cn('robo-part', bodyActionClass)}>
