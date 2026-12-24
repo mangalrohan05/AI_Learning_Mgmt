@@ -63,12 +63,13 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
-      {/* Desktop Sidebar (collapsible) */}
-      <div className="hidden md:flex">
+    <div className="flex h-screen h-dvh overflow-hidden bg-background text-foreground">
+      {/* Desktop Sidebar (fixed height, stays pinned while main content scrolls) */}
+      <div className="hidden md:flex md:h-full md:shrink-0">
         <Sidebar
           collapsed={sidebarCollapsed}
           onToggleCollapse={toggleSidebarCollapse}
+          className="h-full"
         />
       </div>
 
@@ -79,8 +80,8 @@ export default function DashboardLayout({
             className="fixed inset-0 bg-background/80 backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative flex w-64 flex-col bg-card z-50 border-r border-border">
-            <div className="flex justify-end p-2">
+          <div className="relative flex w-64 h-full flex-col bg-card z-50 border-r border-border overflow-y-auto">
+            <div className="flex justify-end p-2 shrink-0">
               <Button
                 variant="ghost"
                 size="icon"
@@ -90,15 +91,15 @@ export default function DashboardLayout({
                 <X className="h-5 w-5" />
               </Button>
             </div>
-            <Sidebar className="border-r-0 min-h-0 flex-1" />
+            <Sidebar className="border-r-0 flex-1" />
           </div>
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
         {/* Top Header */}
-        <header className="flex h-16 items-center justify-between border-b border-border bg-card/85 px-6 backdrop-blur-md">
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-card/85 px-6 backdrop-blur-md">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"

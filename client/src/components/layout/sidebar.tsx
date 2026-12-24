@@ -38,7 +38,7 @@ export function Sidebar({
     <aside
       data-collapsed={collapsed ? 'true' : 'false'}
       className={cn(
-        'flex flex-col border-r border-border bg-card/90 backdrop-blur-md min-h-screen transition-[width,padding] duration-200 ease-out shrink-0',
+        'flex flex-col border-r border-border bg-card/90 backdrop-blur-md overflow-y-auto transition-[width,padding] duration-200 ease-out shrink-0',
         collapsed ? 'w-[76px] p-3' : 'w-64 p-4',
         className
       )}
