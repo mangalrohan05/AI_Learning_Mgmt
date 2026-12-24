@@ -466,7 +466,7 @@ export function FloatingChatWidget() {
       {open && (
         <section
           aria-label="AI LMS Project Chatbox"
-          className="pointer-events-auto w-[412px] max-w-[calc(100vw-2rem)] max-h-[min(600px,calc(100vh-9.5rem))] rounded-3xl border border-emerald-500/20 dark:border-emerald-400/20 bg-card/95 backdrop-blur-xl shadow-[0_24px_64px_-16px_rgba(16,185,129,0.28)] dark:shadow-[0_24px_70px_-12px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden animate-fade-up"
+          className="pointer-events-auto w-[412px] max-w-[calc(100vw-2rem)] max-h-[min(615px,calc(100vh-8rem))] rounded-3xl border border-emerald-500/20 dark:border-emerald-400/20 bg-card/95 backdrop-blur-xl shadow-[0_24px_64px_-16px_rgba(16,185,129,0.28)] dark:shadow-[0_24px_70px_-12px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden animate-fade-up"
         >
           {/* Top Metallic Shimmer Hairline */}
           <div className="h-[2px] w-full bg-gradient-to-r from-emerald-400/70 via-amber-300/80 to-teal-400/70 shrink-0" />
@@ -827,7 +827,7 @@ export function FloatingChatWidget() {
 
           {/* Compact Corner Status / Close Pill */}
           <span
-            className={`absolute -top-0.5 right-0 z-20 flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-background shadow-md transition-colors ${
+            className={`absolute top-0 right-0 z-20 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-background shadow-md transition-colors ${
               open
                 ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
                 : studyMode
@@ -837,11 +837,11 @@ export function FloatingChatWidget() {
             aria-hidden="true"
           >
             {open ? (
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3 w-3" />
             ) : studyMode ? (
-              <BookOpenCheck className="h-3 w-3" />
+              <BookOpenCheck className="h-2.5 w-2.5" />
             ) : (
-              <Sparkles className="h-3 w-3" />
+              <Sparkles className="h-2.5 w-2.5" />
             )}
           </span>
         </button>

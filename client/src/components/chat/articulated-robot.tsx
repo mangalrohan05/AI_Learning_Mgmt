@@ -360,7 +360,7 @@ export function ArticulatedRobot({
     <svg
       viewBox="0 0 120 148"
       className={cn(
-        'w-[88px] h-[106px] sm:w-[96px] sm:h-[116px] overflow-visible select-none drop-shadow-[0_10px_18px_rgba(6,78,59,0.34)] dark:drop-shadow-[0_10px_22px_rgba(0,0,0,0.78)]',
+        'w-[68px] h-[82px] sm:w-[74px] sm:h-[90px] overflow-visible select-none drop-shadow-[0_8px_14px_rgba(6,78,59,0.3)] dark:drop-shadow-[0_8px_18px_rgba(0,0,0,0.75)]',
         className
       )}
       aria-hidden="true"
