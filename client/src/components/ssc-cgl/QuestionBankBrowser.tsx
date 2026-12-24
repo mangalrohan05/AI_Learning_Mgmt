@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SscQuestionContent } from '@/components/ssc-cgl/SscQuestionContent';
 import {
   BookOpen,
   CheckCircle2,
@@ -372,9 +373,11 @@ export function QuestionBankBrowser() {
                   </details>
                 )}
 
-                <p className="text-sm font-medium text-foreground leading-relaxed whitespace-pre-wrap">
-                  {q.passagePrompt || q.questionText}
-                </p>
+                <SscQuestionContent
+                  text={q.passagePrompt || q.questionText}
+                  tone="card"
+                  className="text-sm font-medium text-foreground leading-relaxed"
+                />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {q.options.map((opt, optIdx) => {

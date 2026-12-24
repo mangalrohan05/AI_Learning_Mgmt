@@ -1,3 +1,5 @@
+import { renderQuestionTextAsHtml } from './sscTableParser';
+
 export type SscExportFormat = 'md' | 'txt' | 'csv' | 'html' | 'json';
 export type SscShareScope = 'ALL' | 'WRONG_AND_SKIPPED';
 
@@ -295,9 +297,7 @@ export function formatSscAssessmentDownload(
                 )}</div>`
               : ''
           }
-          <p style="margin:0 0 8px;font-weight:600;white-space:pre-wrap;">${escapeHtml(
-            s.passagePrompt || s.questionText
-          )}</p>
+          ${renderQuestionTextAsHtml(s.passagePrompt || s.questionText, escapeHtml)}
           <ul style="margin:0 0 8px;padding-left:18px;list-style:none;">${optsHtml}</ul>
           <div style="font-size:12px;color:#334155;">
             Your choice: <strong>${optionLetter(s.selectedIdx)}</strong> · Official Answer: <strong>${optionLetter(

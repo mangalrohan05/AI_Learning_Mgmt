@@ -1,13 +1,13 @@
 {
   "version": "2.1",
-  "generatedAt": "2026-12-24T00:13:25.596Z",
-  "totalQuestions": 4151,
+  "generatedAt": "2026-12-24T12:19:11.760Z",
+  "totalQuestions": 4147,
   "countsBySection": {
     "ENGLISH": 965,
-    "QUANT": 1027,
-    "REASONING": 906,
-    "GENERAL_AWARENESS": 1094,
-    "COMPUTER": 159
+    "QUANT": 1029,
+    "REASONING": 905,
+    "GENERAL_AWARENESS": 1090,
+    "COMPUTER": 158
   },
   "englishBreakdown": {
     "standalone": 940,
@@ -680,13 +680,13 @@
       "topicTag": "Probability"
     },
     {
-      "id": "sscq_9b6df79e87e5c320",
-      "contentHash": "9b6df79e87e5c3209e383756eac5eb59ea00c525a7d4cf095a6083b83c5b34dd",
+      "id": "sscq_d95076260790ba8e",
+      "contentHash": "d95076260790ba8e0bab0a6f2eeb1adccda4f59764a9ba80a8b47ae7f743e82a",
       "sourceTier": "TIER_2",
       "section": "QUANT",
       "examYear": 2022,
       "shiftLabel": "SSC CGL (2022) Tier-II Official Paper",
-      "questionText": "Find the mode for the given distribution (rounded off to two decimal places).\n\nClass Interval\n5-10\n10-15\n15-20\n20-25\n25-30\n30-35\n\nFrequency\n8\n7\n6\n9\n11\n10",
+      "questionText": "Find the mode for the given distribution (rounded off to two decimal places).\n\n| Class Interval | Frequency |\n| --- | --- |\n| 5-10 | 8 |\n| 10-15 | 7 |\n| 15-20 | 6 |\n| 20-25 | 9 |\n| 25-30 | 11 |\n| 30-35 | 10 |",
       "options": [
         "35.25",
         "40.25",
@@ -2274,25 +2274,6 @@
       "explanation": "The correct answer is Madhya Pradesh.\n\nKey Points\n\n• Madhya Pradesh state is the site of Bhimbetka.\n\n• The Bhimbetka rock shelters are an archaeological site in central India.\n\n• that spans the prehistoric Paleolithic and Mesolithic periods, as well as the historic period.\n\n• It is located in the Raisen District in the Indian state of Madhya Pradesh about 45 kilometers south-east of Bhopal.\n\n• It is a UNESCO World Heritage Site that consists of seven hills and over 750 rock shelters distributed over 10 km.\n\n• The Bhimbetka site has the oldest-known rock art in India, as well as is one of the largest prehistoric complexes.\n\nAdditional Information ____\n\n• Bhimbetka is also known as Bhima's Lounge (Bhima was the second of the five Pandava princes in the Hindu epic Mahabharata).\n\n• The Rock Shelters of Bhimbetka, a recognized world heritage site by UNESCO, are in the foothills of the Vindhyan Mountains on the southern edge of the central Indian plateau in the State of Madhya Pradesh.\n\n• Most of the paintings here are in red and white with occasional dashes of yellow and green, with themes culled from events in everyday life, thousands of years ago.\n\n• The scenes depicted are mainly of ",
       "sourceFile": "official-online:SSC_CGL_2022_Tier-II_Official_Paper_Held_On_2_March_2023_69611915b415b1c6cb564fc1.json",
       "topicTag": "Famous Places"
-    },
-    {
-      "id": "sscq_e1782d0e80800ba7",
-      "contentHash": "e1782d0e80800ba72ca39e9156cfb84f5e800feacdeec3a8e656442f07751f33",
-      "sourceTier": "TIER_2",
-      "section": "GENERAL_AWARENESS",
-      "examYear": 2022,
-      "shiftLabel": "SSC CGL (2022) Tier-II Official Paper",
-      "questionText": "Match List - I and List - II regarding the National Sports awards 2022.\n\nList - I\n\nList - II\n\n(a)\n\nArjun Award\n\n(i)",
-      "options": [
-        "a-i, b-ii, c-iv, d-iii",
-        "a-ii, b-i, c-iii, d-iv",
-        "a-i, b-ii, c-iii, d-iv",
-        "a-ii, b-i, c-iv, d-iii"
-      ],
-      "correctOptionIndex": 3,
-      "explanation": "The correct answer is a-ii, b-i, c-iv, d-iii.\n\nKey Points\n\n• National sports Awards 2022\n\n• The National Sports Awards are an annual set of awards given by the Government of India to recognize and honor outstanding achievements in sports.\n\n• The awards are presented to athletes, coaches, and other sports-related personnel for their exceptional performances and contributions to the field of sports.\n\n• In 2022, the National Sports Awards were presented in a virtual ceremony on August 29, 2022, due to the ongoing COVID-19 pandemic.\n\nAdditional Information ____\n\n• Rajiv Gandhi Khel Ratna Award\n\n• The Rajiv Gandhi Khel Ratna Award is the highest sports award in India, and it was conferred upon one athlete in 2022.\n\n• Arjuna Award\n\n• The Arjuna Award is given to recognize outstanding achievements in sports, and it was awarded to 33 athletes in 2022.\n\n• Dronacharya Award\n\n• The Dronacharya Award is given to coaches for their exceptional performance in the field of sports coaching.\n\n• Dhyan Chand Award\n\n• The Dhyan Chand Award is given to recognize lifetime achievements in sports.",
-      "sourceFile": "official-online:SSC_CGL_2022_Tier-II_Official_Paper_Held_On_2_March_2023_69611915b415b1c6cb564fc1.json",
-      "topicTag": "Awards and Honours"
     },
     {
       "id": "sscq_2a6c88849661eab6",
@@ -4575,13 +4556,13 @@
       "topicTag": "Chemistry"
     },
     {
-      "id": "sscq_aeb959a19e4bf3e9",
-      "contentHash": "aeb959a19e4bf3e9eb9f9b13e42f2201c15c3504b2fa81d3e23b82bc7e3b2acd",
+      "id": "sscq_b999cb46f1c1eb45",
+      "contentHash": "b999cb46f1c1eb4534ba43fb90744f92acc8255bb9d2bbe6d53d500bf57dcb75",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2022,
       "shiftLabel": "SSC CGL (2022) Tier-II Official Paper (Held On : 3 March 2023)",
-      "questionText": "Match the columns.\n\nMineral\n\nReserves region\n\n(a)\n\nBauxite\n\n(i)\n\nLohardaga\n\n(b)\n\nMica\n\n(ii)\n\nBhilwara\n\n(c)\n\nCoal\n\n(iii)\n\nJhunjhunu\n\n(d)\n\nCopper\n\n(iv)\n\nJharia",
+      "questionText": "Match the columns.\n\n| Mineral | Reserves region |\n| --- | --- |\n| (a) Bauxite | (i) Lohardaga |\n| (b) Mica | (ii) Bhilwara |\n| (c) Coal | (iii) Jhunjhunu |\n| (d) Copper | (iv) Jharia |",
       "options": [
         "A - IV, B - III, C - I, D - II",
         "A - I, B - II, C - IV, D - III",
@@ -4613,13 +4594,13 @@
       "topicTag": "Indian Geography"
     },
     {
-      "id": "sscq_2411bf9c1be18886",
-      "contentHash": "2411bf9c1be18886d0660d101caed6a05843ef33842f516195e5cdc29d5d315a",
+      "id": "sscq_ae3a5435611f60b6",
+      "contentHash": "ae3a5435611f60b6f6045716ddbc8684ef448c1415183a3a91c1c7088ad489df",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2022,
       "shiftLabel": "SSC CGL (2022) Tier-II Official Paper (Held On : 3 March 2023)",
-      "questionText": "Match List-I and List-II regarding the BCCI awards for the year 2022.\n\nList-I\n\nList-II\n\n(a)\n\nRishabh Panth\n\n(i)\n\nBest Batsman in test matches for the year 2022\n\n(b)\n\nJasprit Bhumrah\n\n(ii)\n\nBest Bowler in the test matches for the year 2022\n\n(c)\n\nSurya Kumar Yadav\n\n(iii)\n\nBest batsman in the One Day International matches for the year 2022\n\n(d)\n\nShreyas Iyer\n\n(iv)\n\nBest Batsman in T20 matches for the year 2022",
+      "questionText": "Match List-I and List-II regarding the BCCI awards for the year 2022.\n\n| List-I | List-II |\n| --- | --- |\n| (a) Rishabh Panth | (i) Best Batsman in test matches for the year 2022 |\n| (b) Jasprit Bhumrah | (ii) Best Bowler in the test matches for the year 2022 |\n| (c) Surya Kumar Yadav | (iii) Best batsman in the One Day International matches for the year 2022 |\n| (d) Shreyas Iyer | (iv) Best Batsman in T20 matches for the year 2022 |",
       "options": [
         "a - ii, b - i, c - iv, d - iii",
         "a - ii, b - i, c - iii, d - iv",
@@ -6171,25 +6152,6 @@
       "topicTag": "Unidentified"
     },
     {
-      "id": "sscq_9860dd50b3ce48b7",
-      "contentHash": "9860dd50b3ce48b7be8a2221e516585c5ac6e524100d3e3f04110be9abe81bbf",
-      "sourceTier": "TIER_2",
-      "section": "REASONING",
-      "examYear": 2022,
-      "shiftLabel": "SSC CGL (2022) Tier-II Official Paper",
-      "questionText": "Given in the table are the number codes for the given letters. Select the combination of numbers so that the letters arranged accordingly will form a meaningful word.\n\nL\nP",
-      "options": [
-        "3, 4, 1, 5, 2, 6",
-        "6, 5, 3, 4, 1, 2",
-        "2, 4, 6, 3, 5, 1",
-        "2, 4, 6, 3, 1, 5"
-      ],
-      "correctOptionIndex": 2,
-      "explanation": "Given:\n\nL\nP\nC\nE\nI\nN\n\n1\n2\n3\n4\n5\n6\n\n•\n\n3, 4, 1, 5, 2, 6: If we arrange the letters according to this combination of numbers, we get \"CELIPN,\" which is not a meaningful word.\n\n•\n\n6, 5, 3, 4, 1, 2: If we arrange the letters according to this combination of numbers, we get \"NICELP,\" which is not a meaningful word.\n\n•\n\n2, 4, 6, 3, 5, 1: If we arrange the letters according to this combination of numbers, we get \"PENCIL,\" which is a meaningful word.\n\n•\n\n2, 4, 6, 3, 1, 5: If we arrange the letters according to this combination of numbers, we get \"PENCLI,\" which is not a meaningful word.\n\nHence, option 3 is the correct answer.",
-      "sourceFile": "official-online:SSC_CGL_2022_Tier-II_Official_Paper_Held_On_6_March_2023_69611913ed11a81e6e8fae62.json",
-      "topicTag": "Unidentified"
-    },
-    {
       "id": "sscq_7b079299cceeb6ef",
       "contentHash": "7b079299cceeb6ef56d48faa2068f1e23e9c7383994a436afb145167258b97ad",
       "sourceTier": "TIER_2",
@@ -6950,13 +6912,13 @@
       "topicTag": "Science and Technology"
     },
     {
-      "id": "sscq_b101b5801b1145f6",
-      "contentHash": "b101b5801b1145f6b0e6c439064a2a6e6e7d56b7908ac7a28242a807664b42fb",
+      "id": "sscq_9d5c7b8ea499066c",
+      "contentHash": "9d5c7b8ea499066c128aa29b01bcdbd83e08fbcd01dc81dc88a68dd7e7fe0e1d",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2022,
       "shiftLabel": "SSC CGL (2022) Tier-II Official Paper",
-      "questionText": "Match List-I and List-II regarding the medal tally in National Games 2022.\n\nList-I (Team)\n\nList-II (Medals)\n\na.\n\nService team\n\ni.\n\nHighest Number of Medals (Including Gold, Silver, bronze)\n\nb.\n\nMaharashtra\n\nii.\n\nHighest Number of Gold Medals in the entire games\n\nc.\n\nHaryana\n\niii.\n\n3rd position in medal tally (according to the number gold medals)\n\nd.\n\nKarnataka\n\niv.\n\n4th position in medal tally (according to the number gold medals)",
+      "questionText": "Match List-I and List-II regarding the medal tally in National Games 2022.\n\n| List-I (Team) | List-II (Medals) |\n| --- | --- |\n| a. Service team | i. Highest Number of Medals (Including Gold, Silver, bronze) |\n| b. Maharashtra | ii. Highest Number of Gold Medals in the entire games |\n| c. Haryana | iii. 3rd position in medal tally (according to the number gold medals) |\n| d. Karnataka | iv. 4th position in medal tally (according to the number gold medals) |",
       "options": [
         "a - ii, b - i, c - iii, d - iv",
         "a - ii, b - i, c - iv, d - iii",
@@ -7216,13 +7178,13 @@
       "topicTag": "Economy"
     },
     {
-      "id": "sscq_e2d7895b2438e19b",
-      "contentHash": "e2d7895b2438e19bd789d1074a98b8d910e3617dc5e876bfb1bbeaf91803390c",
+      "id": "sscq_cbcd3fdea9cda120",
+      "contentHash": "cbcd3fdea9cda1201f4266faf1cf7a986c96b8365de50805549d5e7e95e366f8",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2022,
       "shiftLabel": "SSC CGL (2022) Tier-II Official Paper",
-      "questionText": "Match the columns.\n\nSeason\n\nMonth according to Indian calendar\n\n(A)\n\nVasanta\n\n(I)\n\nChaitra-Vaisakha\n\n(B)\n\nGrishma\n\n(II)\n\nAsvina-Kartika\n\n(C)\n\nVarsha\n\n(III)\n\nSravana-Bhadra\n\n(D)\n\nSharada\n\n(IV)\n\nJayistha-Asadha",
+      "questionText": "Match the columns.\n\n| Season | Month according to Indian calendar |\n| --- | --- |\n| (A) Vasanta | (I) Chaitra-Vaisakha |\n| (B) Grishma | (II) Asvina-Kartika |\n| (C) Varsha | (III) Sravana-Bhadra |\n| (D) Sharada | (IV) Jayistha-Asadha |",
       "options": [
         "A - I, B - IV, C - III, D - II",
         "A - II, B - III, C - IV, D - I",
@@ -7254,13 +7216,13 @@
       "topicTag": "Ancient History"
     },
     {
-      "id": "sscq_8ec5c23da998fe9e",
-      "contentHash": "8ec5c23da998fe9e0135ead2f679402d8a8f251057d9cc64358a3106a04b9a33",
+      "id": "sscq_6d80bc1d55c072df",
+      "contentHash": "6d80bc1d55c072df4f60d8179e389daf8aaa09f4681557686e3ecba6732e798b",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2022,
       "shiftLabel": "SSC CGL (2022) Tier-II Official Paper",
-      "questionText": "Match the columns.\n\nInstitutions\n\nHeadquarters\n\n(A)\n\nICAR-Central Institute for Arid Horticulture\n\n(I)\n\nBikaner\n\n(B)\n\nICAR-Central Institute of Cotton Research\n\n(II)\n\nNagpur\n\n(C)\n\nICAR-National Rice Research Institute\n\n(III)\n\nCuttack\n\n(D)\n\nICAR-Indian Institute of Horticultural Research\n\n(IV)\n\nBengaluru",
+      "questionText": "Match the columns.\n\n| Institutions | Headquarters |\n| --- | --- |\n| (A) ICAR-Central Institute for Arid Horticulture | (I) Bikaner |\n| (B) ICAR-Central Institute of Cotton Research | (II) Nagpur |\n| (C) ICAR-National Rice Research Institute | (III) Cuttack |\n| (D) ICAR-Indian Institute of Horticultural Research | (IV) Bengaluru |",
       "options": [
         "A - I, B - II, C - III, D - IV",
         "A - I, B - II, C - IV, D - III",
@@ -9230,13 +9192,13 @@
       "topicTag": "Vocabulary"
     },
     {
-      "id": "sscq_f7c030df909ea768",
-      "contentHash": "f7c030df909ea768504fd7b9af14d256237e0ec68c4d94a97f292d4d8e05e2aa",
+      "id": "sscq_896af27c2073b462",
+      "contentHash": "896af27c2073b4629e13b12244ce5d2fee6ddc12449b6e442808398c44dddda5",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2022,
       "shiftLabel": "SSC CGL (2022) Tier-II Official Paper (Held On : 7 March 2023)",
-      "questionText": "Match the columns.\n\nNutrients\n\nExamples\n\na.\n\nProtein\n\n1.\n\nCalcium, Phosphorous\n\nb.\n\nCarbohydrates\n\n2.\n\nCholesterol\n\nc.\n\nFat\n\n3.\n\nGlucose\n\nd.\n\nMinerals\n\n4.\n\nMyosin",
+      "questionText": "Match the columns.\n\n| Nutrients | Examples |\n| --- | --- |\n| a. Protein | 1. Calcium, Phosphorous |\n| b. Carbohydrates | 2. Cholesterol |\n| c. Fat | 3. Glucose |\n| d. Minerals | 4. Myosin |",
       "options": [
         "a - i, b - iii, c - ii, d - iv",
         "a - iii, b - iv, c - ii, d - i",
@@ -9382,13 +9344,13 @@
       "topicTag": "Economy"
     },
     {
-      "id": "sscq_8110087d07854baa",
-      "contentHash": "8110087d07854baaf067c1ce51fac4045e1ab324c29c1de193b810bd45779d1b",
+      "id": "sscq_c2ebc02ee059d689",
+      "contentHash": "c2ebc02ee059d6899198aacd7b0565c8300d7c3af8d34b11b63b10767c630e31",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2022,
       "shiftLabel": "SSC CGL (2022) Tier-II Official Paper (Held On : 7 March 2023)",
-      "questionText": "Match the columns.\n\nColumn - A\n\nColumn - A\n\ni.\n\nElectric current\n\na.\n\nHenry\n\nii.\n\nPotential difference\n\nb.\n\nFarad\n\niii.\n\nCapacitance\n\nc.\n\nVolt\n\niv.\n\nInductance\n\nd.\n\nAmpere",
+      "questionText": "Match the columns.\n\n| Column - A | Column - B |\n| --- | --- |\n| i. Electric current | a. Henry |\n| ii. Potential difference | b. Farad |\n| iii. Capacitance | c. Volt |\n| iv. Inductance | d. Ampere |",
       "options": [
         "i - a, ii - b, iii - c, iv - d",
         "i - b, ii - a, iii - c, iv - d",
@@ -9572,13 +9534,13 @@
       "topicTag": "Government Policies and Schemes"
     },
     {
-      "id": "sscq_376a55229b92144e",
-      "contentHash": "376a55229b92144e310bab08d65a032963fa68575204fd940967a35c11850eb7",
+      "id": "sscq_f472b1ffbdc83e13",
+      "contentHash": "f472b1ffbdc83e132d0d17e39a401a34f1e1f9aae4528786b5cb6671a393adf1",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2022,
       "shiftLabel": "SSC CGL (2022) Tier-II Official Paper (Held On : 7 March 2023)",
-      "questionText": "Match the columns.\n\nSlash and burn agriculture\n\nAssociated State\n\n(A)\n\nDahiya\n\n(I)\n\nJharkhand\n\n(B)\n\nKuruwa\n\n(II)\n\nOdisha\n\n(C)\n\nBringa\n\n(III)\n\nAndhra Pradesh\n\n(D)\n\nPenda\n\n(IV)\n\nMadhya Pradesh",
+      "questionText": "Match the columns.\n\n| Slash and burn agriculture | Associated State |\n| --- | --- |\n| (A) Dahiya | (I) Jharkhand |\n| (B) Kuruwa | (II) Odisha |\n| (C) Bringa | (III) Andhra Pradesh |\n| (D) Penda | (IV) Madhya Pradesh |",
       "options": [
         "A - IV, B - II, C - I, D - III",
         "A - IV, B - III, C - I, D - II",
@@ -11662,13 +11624,13 @@
       "topicTag": "Polity"
     },
     {
-      "id": "sscq_9c400d70897f23f9",
-      "contentHash": "9c400d70897f23f9c8f3f78394d02c962944377ca95e5708ca425ea7fa5c0691",
+      "id": "sscq_6c5b1896464b7272",
+      "contentHash": "6c5b1896464b7272591c5837acf14f7efad699bcdff6ea4803534809f85af2c3",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2023,
       "shiftLabel": "SSC CGL Tier-II 2023 Official Paper-I",
-      "questionText": "Match the following\n\nCharacteristics/Other Name\n\nName of River\n\nA.\n\nArea of Badland topography\n\n1.\n\nGodavari\n\nB.\n\nVridh Ganga\n\n2.\n\nBrahmaputra\n\nC.\n\nTsangpo\n\n3.\n\nKosi\n\nD.\n\nSorrow of Bihar\n\n4.\n\nChambal",
+      "questionText": "Match the following\n\n| Characteristics/Other Name | Name of River |\n| --- | --- |\n| A. Area of Badland topography | 1. Godavari |\n| B. Vridh Ganga | 2. Brahmaputra |\n| C. Tsangpo | 3. Kosi |\n| D. Sorrow of Bihar | 4. Chambal |",
       "options": [
         "A - 4, B - 1, C - 3, D - 2",
         "A - 1, B - 4, C - 2, D - 3",
@@ -11700,13 +11662,13 @@
       "topicTag": "Economy"
     },
     {
-      "id": "sscq_f81b0642664000aa",
-      "contentHash": "f81b0642664000aa85b890e23097a75fbb8f69e79729976629be2730fd9e90fe",
+      "id": "sscq_8ecbdcc1ce5fd0eb",
+      "contentHash": "8ecbdcc1ce5fd0ebe5a6534e2809f062987f44d49a175db2f1f15b726141fdb3",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2023,
       "shiftLabel": "SSC CGL Tier-II 2023 Official Paper-I",
-      "questionText": "Match List-I with List-II.\n\nList-I (Chemical compound)\n\nList-II (Spices)\n\nA.\n\nCurcuminoids\n\n1.\n\nCardamom\n\nB.\n\n1, 8-cineole\n\n2.\n\nBlack pepper\n\nC.\n\nEugenol\n\n3.\n\nTurmeric\n\nD.\n\nPiperine\n\n4.\n\nCloves",
+      "questionText": "Match List-I with List-II.\n\n| List-I (Chemical compound) | List-II (Spices) |\n| --- | --- |\n| A. Curcuminoids | 1. Cardamom |\n| B. 1, 8-cineole | 2. Black pepper |\n| C. Eugenol | 3. Turmeric |\n| D. Piperine | 4. Cloves |",
       "options": [
         "A - 4, B - 3, C - 2, D - 1",
         "A - 3, B - 1, C - 4, D - 2",
@@ -11757,32 +11719,13 @@
       "topicTag": "Polity"
     },
     {
-      "id": "sscq_9847fd01c50ddc69",
-      "contentHash": "9847fd01c50ddc6999250258f92a857247dab41314cfa742d0c31ff1e5e092f3",
+      "id": "sscq_aef3fe511468dfc9",
+      "contentHash": "aef3fe511468dfc9b3160bbc6b0884da46f80db77a8e448cb861e41571815cc2",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2023,
       "shiftLabel": "SSC CGL Tier-II 2023 Official Paper-I",
-      "questionText": "Match the following subject matters with their concerned Articles.\n\na\n\nb\n\n1.\n\nSuperintendence, direction and control of elections to be vested in an Election commission\n\n</td",
-      "options": [
-        "1 - C, 2 - B, 3 - A",
-        "1 - A, 2 - C, 3 - B",
-        "1 - A, 2 - B, 3 - C",
-        "1 - B, 2 - C, 3 - A"
-      ],
-      "correctOptionIndex": 3,
-      "explanation": "The correct answer is 4) 1 - B, 2 - C, 3 - A.\n\nKey Points\n\n• Article 324 pertains to the superintendence, direction, and control of elections to be vested in an Election Commission.\n\n• Article 327 deals with the power of Parliament to make provision with respect to elections to the legislature.\n\n• Article 329 establishes a bar of interference by courts in electoral matters.\n\nAdditional Information ____\n\nArticle\nDescription\n\nArticle 324\nProvides the Election Commission the authority to direct, control, and conduct elections to Parliament and to the legislatures of the states, and elections to the offices of President and Vice-President.\n\nArticle 327\nEmpowers Parliament to make laws concerning the conduct of elections to both Houses of Parliament and to the House or Houses of the Legislature of each State.\n\nArticle 329\nBars courts from interfering in electoral matters, especially once the writs for elections have been issued.",
-      "sourceFile": "official-online:SSC_CGL_Tier-II_2023_Official_Paper-I_Held_On_26_Oct_2023_69611916ff6bb82bbdbfaf09.json",
-      "topicTag": "Polity"
-    },
-    {
-      "id": "sscq_f81284ccb229edd4",
-      "contentHash": "f81284ccb229edd47bd2c6a050fbcf5332c8859dfa4785422d4a6efd11ab66a7",
-      "sourceTier": "TIER_2",
-      "section": "GENERAL_AWARENESS",
-      "examYear": 2023,
-      "shiftLabel": "SSC CGL Tier-II 2023 Official Paper-I",
-      "questionText": "Match the positions in List I with the states in List II, related to the 36th National Games 2022, and select the correct answer from the codes below.\n\nList I (Positions)\n\nList II (States)\n\nA\n\nI position in medal tally\n\n(i)\n\nMaharashtra\n\nB\n\nII position in medal tally\n\n(ii)\n\nHaryana\n\nC\n\nIII position in medal tally\n\n(iii)\n\nKarnataka\n\nD\n\nIV position in medal tally\n\n(iv)\n\nServices sports control board",
+      "questionText": "Match the positions in List I with the states in List II, related to the 36th National Games 2022, and select the correct answer from the codes below.\n\n| List I (Positions) | List II (States) |\n| --- | --- |\n| A I position in medal tally | (i) Maharashtra |\n| B II position in medal tally | (ii) Haryana |\n| C III position in medal tally | (iii) Karnataka |\n| D IV position in medal tally | (iv) Services sports control board |",
       "options": [
         "A - i, B - iii, C - ii, D - iv",
         "A - iv, B - i, C - ii, D - iii",
@@ -11852,13 +11795,13 @@
       "topicTag": "Physics"
     },
     {
-      "id": "sscq_181e9599393c40ad",
-      "contentHash": "181e9599393c40adce1e0c7c1b8a0cd2be62ef1505a1d325c766a8cecef702db",
+      "id": "sscq_a0f18ffd34d3e12a",
+      "contentHash": "a0f18ffd34d3e12ab471e8bdf0ab3f70285a2461bfa30c9436399a576f915dd3",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2023,
       "shiftLabel": "SSC CGL Tier-II 2023 Official Paper-I",
-      "questionText": "Match the following details regarding Phase-I of Bharatmala Project.\n\nScheme\n\nTargeted Length (in km)\n\nA.\n\nEconomic corridors\n\n1.\n\n9000\n\nB.\n\nBorder and international connectivity roads\n\n2.\n\n2000\n\nC.\n\nExpressways\n\n3.\n\n800\n\nD.\n\nInter-corridors and feeder roads\n\n4.\n\n6000",
+      "questionText": "Match the following details regarding Phase-I of Bharatmala Project.\n\n| Scheme | Targeted Length (in km) |\n| --- | --- |\n| A. Economic corridors | 1. 9000 |\n| B. Border and international connectivity roads | 2. 2000 |\n| C. Expressways | 3. 800 |\n| D. Inter-corridors and feeder roads | 4. 6000 |",
       "options": [
         "A - 1, B - 3, C - 2, D - 4",
         "A - 4, B - 2, C - 3, D - 1",
@@ -11907,25 +11850,6 @@
       "explanation": "The correct answer is Rajasthan.\n\nKey Points\n\n• Rajasthan had the highest gender gap in literacy rates according to the Census of India 2011.\n\n• The male literacy rate in Rajasthan was significantly higher compared to the female literacy rate.\n\n• This gap highlights the issue of gender inequality in education within the state.\n\n• Efforts have been made to improve female literacy through various government schemes and initiatives.\n\nAdditional Information ____\n\nState\nLiteracy Rate\n\nRajasthan\nMale: 80.51%, Female: 52.66%\n\nKerala\nMale: 96.11%, Female: 92.07%\n\nMizoram\nMale: 93.35%, Female: 89.27%\n\nMeghalaya\nMale: 77.17%, Female: 72.89%\n\nLiteracy Rate is defined as the percentage of people who are able to read and write with understanding in a given population. It is an important indicator of the educational level of a population. The Census of India collects data on literacy rates during its decennial surveys, providing a comprehensive overview of literacy across different states and demographic groups.",
       "sourceFile": "official-online:SSC_CGL_Tier-II_2023_Official_Paper-I_Held_On_26_Oct_2023_69611916ff6bb82bbdbfaf09.json",
       "topicTag": "Indian Geography"
-    },
-    {
-      "id": "sscq_7d2af54316e87a53",
-      "contentHash": "7d2af54316e87a539b7ddc34f2237f2ec930778213e50eb8eaf3c4c24d96df24",
-      "sourceTier": "TIER_2",
-      "section": "GENERAL_AWARENESS",
-      "examYear": 2023,
-      "shiftLabel": "SSC CGL Tier-II 2023 Official Paper-I",
-      "questionText": "Match the following Prime Ministers of India with the Five-Year Plans they initiated.\n\nList-1 (Prime Ministers)\n\nList-2 (Five-Year Plans)\n\ni.",
-      "options": [
-        "i - b, ii - c, iii - a",
-        "i - c, ii - b, iii - a",
-        "i - b, ii - a, iii - c",
-        "i - a, ii - c, iii - b"
-      ],
-      "correctOptionIndex": 3,
-      "explanation": "The correct answer is ____ ____ i - a, ii - c, iii - b ____.\n\nKey Points\n\n• Second five-year plan\n\n• The Second five-year plan was based on the Mahalanobis model, an economic development model developed by the Indian statistician Prasanta Chandra Mahalanobis in 1953.\n\n• PC Mahalanobis established the Indian Statistical Institute (ISI) in Calcutta in 1931 and for the same reason, he is known as the father of Indian Statistics. He was a member of the first Planning Commission of free India.\n\n• The second five-year plan was for the year 1956-1961, this plan was based on the Russian model of industrialization.\n\n• The second five-year plan focused on the development of the public sector and rapid Industrialisation. The plan attempted to determine a balanced allocation of investment between productive sectors in order to maximize long-run economic growth.\n\n• Tenth Five Year Plan (2002-07):\n\n• Its duration was from 2002 to 2007, under the leadership of Atal Bihari Vajpayee and Manmohan Singh.\n\n• This plan aimed to double the Per Capita Income of India in the next 10 years.\n\n• The features of this plan were to promote inclusive growth and equitable development.\n\n• It intended for an 8% GDP",
-      "sourceFile": "official-online:SSC_CGL_Tier-II_2023_Official_Paper-I_Held_On_26_Oct_2023_69611916ff6bb82bbdbfaf09.json",
-      "topicTag": "Economy"
     },
     {
       "id": "sscq_c179686a9c55e804",
@@ -12061,13 +11985,13 @@
       "topicTag": "P - Block"
     },
     {
-      "id": "sscq_211875f8d4814edd",
-      "contentHash": "211875f8d4814edd8441bdf5842391e2bbac33c1b10d4dac72fd63afd8fd4d71",
+      "id": "sscq_3636814cf043e55b",
+      "contentHash": "3636814cf043e55b33ab1d6886ae3e20e965c162a8cd1c705204b6d3b0c9af03",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2023,
       "shiftLabel": "SSC CGL Tier-II 2023 Official Paper-I",
-      "questionText": "Match List-I with List-II.\n\nList - I (Acid)\n\nList - II (Food Source)\n\nA.\n\nCarbonic acid\n\n1.\n\nMustard oil\n\nB.\n\nLauric acid\n\n2.\n\nButter\n\nC.\n\nButyric acid\n\n3.\n\nSoda Water\n\nD.\n\nErucic acid\n\n4.\n\nCoconut milk",
+      "questionText": "Match List-I with List-II.\n\n| List - I (Acid) | List - II (Food Source) |\n| --- | --- |\n| A. Carbonic acid | 1. Mustard oil |\n| B. Lauric acid | 2. Butter |\n| C. Butyric acid | 3. Soda Water |\n| D. Erucic acid | 4. Coconut milk |",
       "options": [
         "A - 1, B - 4, C - 2, D - 3",
         "A - 3, B - 4, C - 2, D - 1",
@@ -12973,13 +12897,13 @@
       "topicTag": "Profit & Loss"
     },
     {
-      "id": "sscq_0e799fee2fecf3fb",
-      "contentHash": "0e799fee2fecf3fba47914d184d8776dd3fe9104e3508beec174bb0f2cb62ffc",
+      "id": "sscq_178124dfa28fb99f",
+      "contentHash": "178124dfa28fb99fad38b030948634b90e9469b394afc9f005a7f9506ad12ff8",
       "sourceTier": "TIER_2",
       "section": "QUANT",
       "examYear": 2024,
       "shiftLabel": "SSC CGL 2024 Tier-II Official Paper-I",
-      "questionText": "Find the median of the following data. (Rounded off to 2 decimal places.)\n\nClass interval 0-5 5-10 10-15 15-20 20-25 25-30 30-35\n\nFrequency 3 5 4 2 7 6 5",
+      "questionText": "Find the median of the following data. (Rounded off to 2 decimal places.)\n\n| Class interval | Frequency |\n| --- | --- |\n| 0-5 | 3 |\n| 5-10 | 5 |\n| 10-15 | 4 |\n| 15-20 | 2 |\n| 20-25 | 7 |\n| 25-30 | 6 |\n| 30-35 | 5 |",
       "options": [
         "18.64",
         "20 .53",
@@ -14379,13 +14303,13 @@
       "topicTag": "Polity"
     },
     {
-      "id": "sscq_77a29922d1d339ac",
-      "contentHash": "77a29922d1d339ac5f0e1f076f0ab017a2ca4049f94cb58b146d3624dbe2a454",
+      "id": "sscq_2d3f0242395eb9dc",
+      "contentHash": "2d3f0242395eb9dc4ba9a9a645e3d9e9994441ff205136392d9c1330c40b566c",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2024,
       "shiftLabel": "SSC CGL 2024 Tier-II Official Paper-I",
-      "questionText": "Match the books in List 1 with their authors in List 2.\n\nList 1\n\nList 2\n\nA.\nThe Philosophy of the Bomb\n1.\nSachindranath Sanyal\n\nB.\nBandi Jiwan\n2.\nBankim Chandra Chattopadhyay\n\nC.\nPather Dabi\n3.\nBhagwati Charan Vohra\n\nD.\nAnandmath\n4.\nSarat Chandra Chattopadhyay",
+      "questionText": "Match the books in List 1 with their authors in List 2.\n\n| List 1 | List 2 |\n| --- | --- |\n| A. The Philosophy of the Bomb | 1. Sachindranath Sanyal |\n| B. Bandi Jiwan | 2. Bankim Chandra Chattopadhyay |\n| C. Pather Dabi | 3. Bhagwati Charan Vohra |\n| D. Anandmath | 4. Sarat Chandra Chattopadhyay |",
       "options": [
         "A - 3, B - 1, C - 4, D - 2",
         "A - 4, B - 3, C - 2, D - 1",
@@ -14778,25 +14702,6 @@
       "topicTag": "Internet"
     },
     {
-      "id": "sscq_ac20ffb9fdc9604a",
-      "contentHash": "ac20ffb9fdc9604a8df6b7c98ed00b5d41414c510ee836f46dd96d02cb1a0e68",
-      "sourceTier": "TIER_2",
-      "section": "COMPUTER",
-      "examYear": 2024,
-      "shiftLabel": "SSC CGL 2024 Tier-II Official Paper-I",
-      "questionText": "Match the Task Manager tabs in column A with their respective functionalities in column B.\n\nColumn A\n\nColumn B</strong",
-      "options": [
-        "1 - d, 2 - b, 3 - a, 4 - c",
-        "1 - c, 2 - b, 3 - d, 4 - a",
-        "1 - a, 2 - c, 3 - b, 4 - d",
-        "1 - b, 2 - a, 3 - c, 4 - d"
-      ],
-      "correctOptionIndex": 3,
-      "explanation": "The correct answer is Processes - b, Performance - a, Startup - c, App History - d.\n\nKey Points\n\n• Processes: Displays active applications and background processes, allowing users to monitor and manage the programs currently running on their system.\n\n• Performance: Monitors overall CPU, memory, disk, and network usage, providing a detailed overview of the system’s resource consumption.\n\n• Startup: Manages programs that run during system startup, enabling users to disable or enable startup items to improve boot times and system performance.\n\n• App History: Shows resource usage for Windows Store apps, providing insights into how much CPU time and network bandwidth these apps consume.\n\nAdditional Information ____\n\n• Task Manager:\n\n• The Task Manager is a system monitor program used to provide information about the processes and applications running on a computer, as well as the general status of the system.\n\n• It can be used to end processes and applications, view detailed performance graphs, and manage startup programs.\n\n• Resource Monitoring:\n\n• Resource monitoring involves tracking the utilization of various system resources such as CPU, memory, disk, and network.\n\n• This helps in ",
-      "sourceFile": "official-online:SSC_CGL_2024_Tier-II_Official_Paper-I_Held_On_18_Jan_2025_69611917bf26faa8691ddce9.json",
-      "topicTag": "Unidentified"
-    },
-    {
       "id": "sscq_44f80d99dd2e059d",
       "contentHash": "44f80d99dd2e059d0fb261a171d36456dc6c59de6b6a1e3ef20e0c9511936d3f",
       "sourceTier": "TIER_2",
@@ -14873,13 +14778,13 @@
       "topicTag": "Memory"
     },
     {
-      "id": "sscq_8fcefcd26b985efb",
-      "contentHash": "8fcefcd26b985efb0a302bcdb07b7f704a15496c69502abdb8c144b21734513a",
+      "id": "sscq_ed4ee40b38d4aaba",
+      "contentHash": "ed4ee40b38d4aaba4ef8a4c1ef75d71f14ee2d8c63d40641e0e28ecca5770b19",
       "sourceTier": "TIER_2",
       "section": "COMPUTER",
       "examYear": 2024,
       "shiftLabel": "SSC CGL 2024 Tier-II Official Paper-I",
-      "questionText": "Match the file locating features in column A with their corresponding functionalities in column B.\n\nColumn A\n\nColumn B\n\n1.\nSearch Bar\na)\nDisplays files and folders recently accessed\n\n2.\nQuick Access\nb)\nAllows grouping and sorting of files by attributes\n\n3.\nWildcards\nc)\nRefines searches for files with partial names\n\n4.\nFile Sorting\nd)\nLocates files and folders by typing keywords",
+      "questionText": "Match the file locating features in column A with their corresponding functionalities in column B.\n\n| Column A | Column B |\n| --- | --- |\n| 1. Search Bar | a) Displays files and folders recently accessed |\n| 2. Quick Access | b) Allows grouping and sorting of files by attributes |\n| 3. Wildcards | c) Refines searches for files with partial names |\n| 4. File Sorting | d) Locates files and folders by typing keywords |",
       "options": [
         "1 - b, 2 - d, 3 - a, 4 - c",
         "1 - a, 2 - c, 3 - b, 4 - d",
@@ -15213,25 +15118,6 @@
       "explanation": "Shortcut Trick:\n\nRadius (r) = 56 ÷ 2 = 28 cm.\n\nSlant height (l) = CSA ÷ (πr) = 3080 ÷ (22/7 × 28) = 35 cm.\n\nUsing Pythagorean triplet (3, 4, 5) × 7 → (21, 28, 35), height (h) = √(35² − 28²) = 21 cm.\n\nVolume = 1/3 × πr²h = 1/3 × 22/7 × 28² × 21 = 17248 cm³.\n\n∴ The correct answer is 17248 cm³.\n\nAlternate Method\n\nGiven:\n\nDiameter of the base = 56 cm\n\nCurved Surface Area (CSA) = 3080 cm²\n\nFormula Used:\n\nRadius (r) = Diameter ÷ 2\n\nCSA = πrl (where l is the slant height)\n\nl² = r² + h²\n\nVolume = (1/3)πr²h\n\nCalculations:\n\n⇒ Radius (r) = 56 ÷ 2 = 28 cm\n\n⇒ πrl = 3080\n\n⇒ (22/7) × 28 × l = 3080\n\n⇒ 88 × l = 3080\n\n⇒ l = 3080 ÷ 88 = 35 cm\n\n⇒ h = √(l² − r²)\n\n⇒ h = √(35² − 28²)\n\n⇒ h = √(1225 − 784) = √441 = 21 cm\n\n⇒ Volume = (1/3) × (22/7) × 28 × 28 × 21\n\n⇒ Volume = 22 × 4 × 28 × 7\n\n⇒ Volume = 17248 cm³\n\n∴ The correct answer is 17248 cm³.\n\nAdditional Information\n\nTotal Surface Area of a Cone\n\nThe total surface area includes the curved surface and the circular base: TSA = πr(r + l).\n\nVolume of a Cylinder\n\nA cylinder with the same base radius and height as a cone has exactly three times its volume. Volume = πr²h.\n\nFrustum of a Cone\n\nWhen a cone is cut by a plane parallel to its base, the lower part i",
       "sourceFile": "official-online:SSC_CGL_2024_Tier-II_Official_Paper-I_Held_On_20_Jan_2025_696119182d2e7bac49658f70.json",
       "topicTag": "Mensuration"
-    },
-    {
-      "id": "sscq_c5650c533d9aa1f6",
-      "contentHash": "c5650c533d9aa1f6e0532c7b98e60b19ab3ca61d0270a940409cc20f64efd2f6",
-      "sourceTier": "TIER_2",
-      "section": "QUANT",
-      "examYear": 2024,
-      "shiftLabel": "SSC CGL 2024 Tier-II Official Paper-I",
-      "questionText": "Find the median of the following data.\n\nClass Interval\n0-20\n20-40",
-      "options": [
-        "55",
-        "50",
-        "58",
-        "47.5"
-      ],
-      "correctOptionIndex": 3,
-      "explanation": "Shortcut Trick:\n\nCumulative Frequencies: 9, 25, 49, 64, 68.\n\nTotal frequency N = 68 ⇒ N ÷ 2 = 34.\n\nThe first cumulative frequency > 34 is 49, hence the median class is 40-60.\n\nMedian = l + [(N/2 − CF) ÷ f] × h\n\nMedian = 40 + [(34 − 25) ÷ 24] × 20 = 40 + (9 ÷ 24) × 20 = 47.5\n\n∴ The correct answer is 47.5.\n\nAlternate Method\n\nGiven:\n\nClass Intervals: 0-20, 20-40, 40-60, 60-80, 80-100\n\nFrequencies: 9, 16, 24, 15, 4\n\nFormula Used:\n\nMedian = l + [(N/2 − CF) ÷ f] × h\n\nWhere:\n\nl = lower limit of median class\n\nN = total frequency\n\nCF = cumulative frequency of the preceding class\n\nf = frequency of the median class\n\nh = class size\n\nCalculations:\n\n⇒ First, let us construct the cumulative frequency (CF) distribution:\n\n⇒ 0-20: 9\n\n⇒ 20-40: 9 + 16 = 25\n\n⇒ 40-60: 25 + 24 = 49\n\n⇒ 60-80: 49 + 15 = 64\n\n⇒ 80-100: 64 + 4 = 68\n\n⇒ Total frequency (N) = 68 ⇒ N ÷ 2 = 68 ÷ 2 = 34\n\n⇒ The cumulative frequency just greater than 34 is 49, corresponding to the class 40-60.\n\n⇒ Median class = 40-60\n\n⇒ Here, l = 40, CF = 25, f = 24, h = 20\n\n⇒ Median = 40 + [(34 − 25) ÷ 24] × 20\n\n⇒ Median = 40 + (9 ÷ 24) × 20\n\n⇒ Median = 40 + (3 ÷ 8) × 20\n\n⇒ Median = 40 + (60 ÷ 8)\n\n⇒ Median = 40 + 7.5 = 47.5\n\n∴ The correct answer is ",
-      "sourceFile": "official-online:SSC_CGL_2024_Tier-II_Official_Paper-I_Held_On_20_Jan_2025_696119182d2e7bac49658f70.json",
-      "topicTag": "Elementary Statistics"
     },
     {
       "id": "sscq_2959c705429b624b",
@@ -17571,13 +17457,13 @@
       "topicTag": "Mensuration"
     },
     {
-      "id": "sscq_ab9c95dc8cea3139",
-      "contentHash": "ab9c95dc8cea3139081fa9a7c7f0c39367c4fd4cd542b58946a318ade2fba2a8",
+      "id": "sscq_6052fb75b2b8fddd",
+      "contentHash": "6052fb75b2b8fdddf3dad1346e0570cb84a2797f9f7783cb91e5d2e7736e3ea4",
       "sourceTier": "TIER_2",
       "section": "QUANT",
       "examYear": 2025,
       "shiftLabel": "SSC CGL 2025 Tier-II",
-      "questionText": "If the marks scored by the students in a class test out of 50 then, Find the Median of the following data:\n\nMarks\nFrequency\n\n0-10\n5\n\n10-20\n8\n\n20-30\n6\n\n30-40\n6\n\n40-50\n5",
+      "questionText": "If the marks scored by the students in a class test out of 50 then, Find the Median of the following data:\n\n| Marks | Frequency |\n| --- | --- |\n| 0-10 | 5 |\n| 10-20 | 8 |\n| 20-30 | 6 |\n| 30-40 | 6 |\n| 40-50 | 5 |",
       "options": [
         "38.9",
         "23.3",
@@ -18977,13 +18863,13 @@
       "topicTag": "Sports"
     },
     {
-      "id": "sscq_a7584f1ce845574f",
-      "contentHash": "a7584f1ce845574fd4e19e1f648c453aa8b6468be92f512e95fe9e012ebcdd6e",
+      "id": "sscq_793d83f718abca50",
+      "contentHash": "793d83f718abca50c2ba806eefb3c3e69c4083d55547c5e27f9041e4ddff9cd4",
       "sourceTier": "TIER_2",
       "section": "GENERAL_AWARENESS",
       "examYear": 2025,
       "shiftLabel": "SSC CGL 2025 Tier-II",
-      "questionText": "Match List-I (Schedules) with List-II (Provisions/Functionaries) and select the correct answer using the codes given below:\n\nList-I (Schedule)\nList-II (Specific Provisions/Functionaries)\n\nA. Second Schedule\n1. Forms of Oaths for Union Ministers and Judges of SC/HC\n\nB. Third Schedule\n2. Emoluments and Privileges of the President and Governors\n\nC. Fourth Schedule\n3. Allocation of seats in the Council of States (Rajya Sabha)\n\nD. Seventh Schedule\n4. Division of legislative powers between the Union and State governments",
+      "questionText": "Match List-I (Schedules) with List-II (Provisions/Functionaries) and select the correct answer using the codes given below:\n\n| List-I (Schedule) | List-II (Specific Provisions/Functionaries) |\n| --- | --- |\n| A. Second Schedule | 1. Forms of Oaths for Union Ministers and Judges of SC/HC |\n| B. Third Schedule | 2. Emoluments and Privileges of the President and Governors |\n| C. Fourth Schedule | 3. Allocation of seats in the Council of States (Rajya Sabha) |\n| D. Seventh Schedule | 4. Division of legislative powers between the Union and State governments |",
       "options": [
         "A-2, B-1, C-3, D-4",
         "A-1, B-2, C-4, D-3",
@@ -22264,6 +22150,25 @@
       "topicTag": "Simplification"
     },
     {
+      "id": "sscq_b8bfb19442f58c59",
+      "contentHash": "b8bfb19442f58c592a7351010c6f7bf9a6221f6280d06b346656cfc5741ff83d",
+      "sourceTier": "TIER_1",
+      "section": "QUANT",
+      "examYear": 2025,
+      "shiftLabel": "SSC CGL 2025",
+      "questionText": "Determine the ratio of the number of students who play Football to the number of students who play Basketball in a survey of 120 students from the following table.\n\n| Category | Number |\n| --- | --- |\n| Play Football and Basketball | 25 |\n| Play Football but not Basketball | 45 |\n| Play Basketball but not Football | 35 |\n| Play neither sport | 15 |",
+      "options": [
+        "6:7",
+        "7:5",
+        "7:6",
+        "5:7"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Shortcut Trick:\n\nTotal Football players = 25 (Both) + 45 (Only Football) = 70\n\nTotal Basketball players = 25 (Both) + 35 (Only Basketball) = 60\n\nRatio of Football to Basketball players = 70 ÷ 60 = 7 : 6\n\n∴ The correct answer is 7:6.\n\nAlternate Method\n\nGiven:\n\nStudents playing both Football and Basketball = 25\n\nStudents playing Football but not Basketball = 45\n\nStudents playing Basketball but not Football = 35\n\nFormula Used:\n\nTotal players of a sport = Players of only that sport + Players of both sports\n\nCalculation:\n\n⇒ Number of students who play Football = 45 + 25 = 70\n\n⇒ Number of students who play Basketball = 35 + 25 = 60\n\n⇒ Required Ratio = Total Football players : Total Basketball players\n\n⇒ Required Ratio = 70 : 60\n\n⇒ Required Ratio = 7 : 6\n\n∴ The correct answer is 7:6.\n\nAdditional Information\n\nVenn Diagram Fundamentals\n\nIn a two-set Venn diagram, the total number of elements in set A is calculated by n(A) = n(Only A) + n(A and B).\n\nUnion of Two Sets\n\nThe total number of elements in at least one set is found using the formula: n(A or B) = n(A) + n(B) − n(A and B).\n\nRatio & Proportion\n\nA ratio compares two quantities of the same kind. The ratio a:b is in its simplest form whe",
+      "sourceFile": "official-online:SSC_CGL_2025_Held_On_13_Sept_2025_Shift_2_6a0f3ef9124e5a0e8bedb8eb.json",
+      "topicTag": "Data Interpretation"
+    },
+    {
       "id": "sscq_f2d53b2a77917dc9",
       "contentHash": "f2d53b2a77917dc9ec9fc45c590860df0b34360f3ff529e1e2c047b5180f89bc",
       "sourceTier": "TIER_1",
@@ -24088,13 +23993,13 @@
       "topicTag": "Average"
     },
     {
-      "id": "sscq_841dbf93be7bfeeb",
-      "contentHash": "841dbf93be7bfeebd99376e5b87fa09ffec39b12f9af059de3be500610babaff",
+      "id": "sscq_5dedf439255818dd",
+      "contentHash": "5dedf439255818ddec6c653149f753ad36b4762ff5fdff72848f3dc6e6358760",
       "sourceTier": "TIER_1",
       "section": "QUANT",
       "examYear": 2025,
       "shiftLabel": "SSC CGL 2025",
-      "questionText": "Table - Monthly Sales (in ₹1000)\n\nSales Person\nJan\nFeb\nMarch\nApril\n\nP\n50\n60\n70\n55\n\nQ\n65\n68\n62\n64\n\nThe average monthly sales of Q?",
+      "questionText": "Table - Monthly Sales (in ₹1000)\n\n| Sales Person | Jan | Feb | March | April |\n| --- | --- | --- | --- | --- |\n| P | 50 | 60 | 70 | 55 |\n| Q | 65 | 68 | 62 | 64 |\n\nThe average monthly sales of Q?",
       "options": [
         "₹63.5",
         "₹64.75",
@@ -25703,13 +25608,13 @@
       "topicTag": "Chemistry"
     },
     {
-      "id": "sscq_1e7f47de42125c95",
-      "contentHash": "1e7f47de42125c958fb148fe0d7176c424712c7ddc510a71cba9e327ffdc29db",
+      "id": "sscq_a6ce8371f58bdd41",
+      "contentHash": "a6ce8371f58bdd4148823e820760eeb0bca6121cfdfa0a0c45b15ba1f549fc77",
       "sourceTier": "TIER_1",
       "section": "GENERAL_AWARENESS",
       "examYear": 2025,
       "shiftLabel": "SSC CGL 2025",
-      "questionText": "Match the dance with its prime social/religious context:\n\nDance\nsocial/religious context\n\n1. Rauf\nA. Eid & spring-wedding festivities\n\n2. Karma\nB. Bhadra Ekadashi agrarian ritual\n\n3. Tamasha\nC. Night-long folk-theatre in Shimga season\n\n4. Jhumar\nD. Post-monsoon tea-garden recreations",
+      "questionText": "Match the dance with its prime social/religious context:\n\n| Dance | social/religious context |\n| --- | --- |\n| 1. Rauf | A. Eid & spring-wedding festivities |\n| 2. Karma | B. Bhadra Ekadashi agrarian ritual |\n| 3. Tamasha | C. Night-long folk-theatre in Shimga season |\n| 4. Jhumar | D. Post-monsoon tea-garden recreations |",
       "options": [
         "1-A, 2-B, 3-C, 4-D",
         "1-B, 2-A, 3-C, 4-D",
@@ -38300,6 +38205,25 @@
       "topicTag": "Profit & Loss"
     },
     {
+      "id": "sscq_59f086fffdf5b785",
+      "contentHash": "59f086fffdf5b78546c635dee34c9d82e0c20e2e58ebd82c40b9b4dcc050c097",
+      "sourceTier": "TIER_1",
+      "section": "QUANT",
+      "examYear": 2024,
+      "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
+      "questionText": "The given table shows the percentage of marks obtained by three students in three different subjects in an institute.\n\n| Student (maximum marks are given in brackets) | History (175) | Geography (200) | Botany (125) |\n| --- | --- | --- | --- |\n| Ram | 54 % | 87 % | 71 % |\n| Mohan | 51 % | 79 % | 78 % |\n| Shyam | 75 % | 49 % | 76% |\n\nIf in order to pass the exam, a minimum of 105 marks are needed in History, how many students pass in the exam?",
+      "options": [
+        "3",
+        "1",
+        "0",
+        "2"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Given:\n\nMinimum marks required to pass in History = 105\n\nMaximum marks in History = 175\n\nCalculation for each student:\n\nRam:\n\nHistory percentage = 54%\n\nMarks in History = (54 / 100) × 175 = 94.5 (rounded to 95)\n\nResult: Ram does not pass, as 95 × 175 = 89.25 (rounded to 89)\n\nResult: Mohan does not pass, as 89 × 175 = 131.25 (rounded to 131)\n\nResult: Shyam passes, as 131 > 105.\n\nConclusion:\n\nOnly Shyam passes in History, so the number of students who pass the exam in History is 1.",
+      "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_09_Sept_2024_Shift_1_6a0f3ea9ebc71a5ff0019a04.json",
+      "topicTag": "Data Interpretation"
+    },
+    {
       "id": "sscq_f793fdab0fced12f",
       "contentHash": "f793fdab0fced12f16367879dcef11b04ba2e434ae869408eee22e12a90d80c9",
       "sourceTier": "TIER_1",
@@ -38564,6 +38488,25 @@
       "explanation": "Shortcut Trick:\n\nIn dishonest dealer problems where goods are sold at cost price, the profit comes entirely from the false weight.\n\nProfit % = [(True Weight − False Weight) ÷ False Weight] × 100\n\nHere, True Weight = 1000 g and False Weight = 870 g.\n\nProfit % = [(1000 − 870) ÷ 870] × 100\n\nProfit % = (130 ÷ 870) × 100 = (1300 ÷ 87)% ≈ 14.94%\n\n∴ The correct answer is 14.94%.\n\nAlternate Method\n\nGiven:\n\nProfessed Selling Price = Cost Price\n\nTrue weight for 1 kg = 1000 g\n\nFalse weight used by the grocer = 870 g\n\nFormula Used:\n\nProfit % = [(Error) ÷ (True Value − Error)] × 100\n\nProfit % = [(Selling Price − Cost Price) ÷ Cost Price] × 100\n\nCalculations:\n\n⇒ Let the cost price of 1 g of rice be ₹1.\n\n⇒ Selling Price charged to the customer (for 1000 g) = ₹1000.\n\n⇒ Actual Cost Price incurred by the grocer (for providing 870 g) = ₹870.\n\n⇒ Profit = Selling Price − Cost Price\n\n⇒ Profit = 1000 − 870 = ₹130\n\n⇒ Profit Percentage = (Profit ÷ Cost Price) × 100\n\n⇒ Profit Percentage = (130 ÷ 870) × 100\n\n⇒ Profit Percentage = (1300 ÷ 87)% ≈ 14.942%\n\n⇒ Rounding off to two decimal places, we get 14.94%.\n\n∴ The correct answer is 14.94%.\n\nAdditional Information\n\nDishonest Dealer (Selling at CP)\n\nWhen a deale",
       "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_09_Sept_2024_Shift_1_6a0f3ea9ebc71a5ff0019a04.json",
       "topicTag": "Profit & Loss"
+    },
+    {
+      "id": "sscq_12acdff9a8f734f7",
+      "contentHash": "12acdff9a8f734f7ed6d0f605e0fc72b5536f8ea80a7f960ee47f7536a9141e6",
+      "sourceTier": "TIER_1",
+      "section": "QUANT",
+      "examYear": 2024,
+      "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
+      "questionText": "The following table shows the marks (out of 100) obtained by five students in five different subjects.\n\n| Student/Subject | Maths | Physics | Chemistry | English | Physical Education |\n| --- | --- | --- | --- | --- | --- |\n| Tarun | 65 | 80 | 75 | 85 | 90 |\n| Rohit | 69 | 76 | 80 | 88 | 94 |\n| Mohit | 73 | 84 | 77 | 90 | 95 |\n| Shobhit | 76 | 85 | 76 | 86 | 78 |\n| Sumit | 90 | 88 | 78 | 82 | 68 |\n\nWho obtained 79% marks in all the subjects taken together?",
+      "options": [
+        "Sumit",
+        "Mohit",
+        "Rohit",
+        "Tarun"
+      ],
+      "correctOptionIndex": 3,
+      "explanation": "Given:\n\nMaths = 65\n\nPhysics = 80\n\nChemistry = 75\n\nEnglish = 85\n\nPhysical Education = 90\n\nFormula used:\n\nTotal Marks = Maths + Physics + Chemistry + English + Physical Education\n\nPercentage = frac{{Total Marks}}{{Maximum Marks}} times 100\n\nCalculations:\n\nTotal Marks = 65 + 80 + 75 + 85 + 90\n\n⇒ Total Marks = 395\n\nPercentage = (395)/(500) × 100\n\n⇒ Percentage = 79%\n\n∴ Tarun obtained 79% marks in all the subjects taken together.",
+      "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_09_Sept_2024_Shift_1_6a0f3ea9ebc71a5ff0019a04.json",
+      "topicTag": "Data Interpretation"
     },
     {
       "id": "sscq_a4bb8e153a86ecbf",
@@ -41036,13 +40979,13 @@
       "topicTag": "Sports"
     },
     {
-      "id": "sscq_ad1b715578828d9f",
-      "contentHash": "ad1b715578828d9f8140d5510cfc4d0d9a1ba23062411cb3ee9937bc01ceb295",
+      "id": "sscq_c1070e9e40a657b6",
+      "contentHash": "c1070e9e40a657b661f9c3bb72a611fc4aa7e608d864a26b3e37b6db43133dac",
       "sourceTier": "TIER_1",
       "section": "GENERAL_AWARENESS",
       "examYear": 2024,
       "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
-      "questionText": "Match the concepts in column A with their respective descriptions in column B.\n\nColumn A\n\na. Devaluation\n\nb. Depreciation\n\nc. Deflation\n\nd. Exchange control\n\nColumn B\n\n1. decline in the market rate of exchange\n\n2. contraction of home currency\n\n3. foreign exchange rationing\n\n4. official reduction in external value of the currency",
+      "questionText": "Match the concepts in column A with their respective descriptions in column B.\n\n| Column A | Column B |\n| --- | --- |\n| a. Devaluation | 1. decline in the market rate of exchange |\n| b. Depreciation | 2. contraction of home currency |\n| c. Deflation | 3. foreign exchange rationing |\n| d. Exchange control | 4. official reduction in external value of the currency |",
       "options": [
         "a-4, b-1, c-2, d-3",
         "a-2, b-3, c-4, d-1",
@@ -41414,6 +41357,25 @@
       "explanation": "Shortcut Trick:\n\nConvert cosine terms into sine using the complementary angle rule: cos(90° − θ) = sin θ.\n\ncos 34° = sin(90° − 34°) = sin 56° and cos 59° = sin(90° − 59°) = sin 31°.\n\nSubstitute these into the expression to get: (cosec 56° × sin 56°) − (sin 31° × cosec 31°).\n\nSince cosec θ and sin θ are reciprocal to each other (cosec θ × sin θ = 1), the expression simplifies to 1 − 1 = 0.\n\n∴ The correct answer is 0.\n\nAlternate Method\n\nGiven:\n\ncosec 56° × cos 34° − cos 59° × cosec 31°\n\nFormula Used:\n\ncos(90° − θ) = sin θ\n\nsin θ × cosec θ = 1\n\nCalculations:\n\n⇒ cosec 56° × cos(90° − 56°) − cos(90° − 31°) × cosec 31°\n\n⇒ cosec 56° × sin 56° − sin 31° × cosec 31°\n\n⇒ 1 − 1\n\n⇒ 0\n\n∴ The correct answer is 0.\n\nAdditional Information\n\nTrigonometric Ratios of Complementary Angles\n\nsin(90° − θ) = cos θ | cos(90° − θ) = sin θ | tan(90° − θ) = cot θ.\n\nReciprocal Relations\n\nsin θ × cosec θ = 1 | cos θ × sec θ = 1 | tan θ × cot θ = 1.\n\nFundamental Trigonometric Identities\n\nsin²θ + cos²θ = 1 | sec²θ − tan²θ = 1 | cosec²θ − cot²θ = 1.\n</p",
       "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_11_Sept_2024_Shift_2_6a0f3eb76e3c6c59e3155122.json",
       "topicTag": "Trigonometry"
+    },
+    {
+      "id": "sscq_118df9e11bd034a1",
+      "contentHash": "118df9e11bd034a172236a644e6579855d5d1e0bbe97096dd47d6fbaaa5cbd7b",
+      "sourceTier": "TIER_1",
+      "section": "QUANT",
+      "examYear": 2024,
+      "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
+      "questionText": "The following table shows scores in different subjects obtained by Akshay in school. Study the table and answer the question that follows.\n\n| Subject | Marks obtained | Total Marks |\n| --- | --- | --- |\n| English | 73 | 100 |\n| Hindi | 56 | 80 |\n| Science | 45 | 75 |\n| Mathematics | 90 | 125 |\n| IT | 45 | 60 |\n\nIn which subject did he score the highest marks (in %)?",
+      "options": [
+        "IT",
+        "English",
+        "Hindi",
+        "Mathematics"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Given:\n\nMarks obtained and total marks for each subject:\n\nEnglish: 73/100\n\nHindi: 56/80\n\nScience: 45/75\n\nMathematics: 90/125\n\nIT: 45/60\n\nFormula used:\n\nPercentage = (Marks obtained / Total marks) × 100&",
+      "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_11_Sept_2024_Shift_2_6a0f3eb76e3c6c59e3155122.json",
+      "topicTag": "Data Interpretation"
     },
     {
       "id": "sscq_4460bcf1bcd965ce",
@@ -42537,13 +42499,13 @@
       "topicTag": "Biology"
     },
     {
-      "id": "sscq_c5fb5b810b69dcfa",
-      "contentHash": "c5fb5b810b69dcfa14988bb8d0c66ad82ea4b89d55a15dfc6cad3d2828743279",
+      "id": "sscq_62e0c180c4841c3a",
+      "contentHash": "62e0c180c4841c3a9f9278103487d07eaa278cf3bc849416510d27feafb42506",
       "sourceTier": "TIER_1",
       "section": "GENERAL_AWARENESS",
       "examYear": 2024,
       "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
-      "questionText": "Column A\nColumn B\n\ni. Annelida\na. Tapeworm\n\nii. Arthropoda\nb. Sea star\n\niii. Echinodermata\nc. Ant\n\niv. Platyhelminthes\nd. Earthworm\n\nMatch the points under Column A with those under Column B.",
+      "questionText": "| Column A | Column B |\n| --- | --- |\n| i. Annelida | a. Tapeworm |\n| ii. Arthropoda | b. Sea star |\n| iii. Echinodermata | c. Ant |\n| iv. Platyhelminthes | d. Earthworm |\n\nMatch the points under Column A with those under Column B.",
       "options": [
         "i-d, ii-c, iii-b, iv-a",
         "i-b, ii-a, iii-c, iv-d",
@@ -44589,13 +44551,13 @@
       "topicTag": "Time & Work"
     },
     {
-      "id": "sscq_947dc48f3cd6ed0c",
-      "contentHash": "947dc48f3cd6ed0c5dd5098ef71d73812c3a4912814894153eace865e8638a60",
+      "id": "sscq_b4e6b418ee3011e7",
+      "contentHash": "b4e6b418ee3011e779c2314f14beaf9efd696c5fa1a200d261e7ae5bce1b2fd2",
       "sourceTier": "TIER_1",
       "section": "QUANT",
       "examYear": 2024,
       "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
-      "questionText": "The table shows the percentage distribution of the population (only male and female) according to Gender and Literacy.\n\nState\n\nPercentage literate\n\nGender\n\nLiterate\nIlliterate\n\nM : F\nM : F\n\nA\n55\n5 : 6\n4 : 5\n\nB\n72\n1 : 1\n3 : 2\n\nC\n78\n4 : 3\n3 : 2\n\nIf the literate male population of State A is 5,00,000, then the total population of the state is",
+      "questionText": "The table shows the percentage distribution of the population (only male and female) according to Gender and Literacy.\n\n| State | Percentage literate | Literate (M : F) | Illiterate (M : F) |\n| --- | --- | --- | --- |\n| A | 55 | 5 : 6 | 4 : 5 |\n| B | 72 | 1 : 1 | 3 : 2 |\n| C | 78 | 4 : 3 | 3 : 2 |\n\nIf the literate male population of State A is 5,00,000, then the total population of the state is",
       "options": [
         "30,00,000",
         "40,00,000",
@@ -44682,25 +44644,6 @@
       "explanation": "Shortcut Trick:\n\nAccording to the angle sum property of triangles, the sum of all three interior angles must equal exactly 180°.\n\nWe can quickly sum the values in each option to find the valid set.\n\nSum of {30°, 60°, 90°} = 30° + 60° + 90° = 180°, which perfectly forms a valid triangle.\n\n∴ The correct answer is {30°, 60°, 90°}.\n\nAlternate Method\n\nGiven:\n\nFour sets of possible angles fo",
       "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_13_Sept_2024_Shift_3_6a0f3ec55a73de9e21cdee36.json",
       "topicTag": "Geometry"
-    },
-    {
-      "id": "sscq_9378e44a7a09ede1",
-      "contentHash": "9378e44a7a09ede1c29a49ff77f5fdc89ccd9cdca4a4f8933ee51b5630ba5141",
-      "sourceTier": "TIER_1",
-      "section": "QUANT",
-      "examYear": 2024,
-      "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
-      "questionText": "Simplify the following expression.\n\n(g−h)2</sp",
-      "options": [
-        "4gh",
-        "-4gh",
-        "4",
-        "0"
-      ],
-      "correctOptionIndex": 3,
-      "explanation": "Shortcut Trick:\n\nWe know the standard algebraic identity: (a + b)² − (a − b)² = 4ab.\n\nBy reversing the terms, we get: (a − b)² − (a + b)² = −4ab.\n\nSubstitute a = g and b = h directly into the given expression.\n\n⇒ (g − h)² − (g + h)² + 4gh = −4gh + 4gh = 0.\n\n∴ The correct answer is 0.\n\nAlternate Method\n\nGiven:\n\nExpression: (g − h)² − (g + h)² + 4gh\n\nFormula Used:\n\n(a − b)² = a² + b² − 2ab\n\n(a + b)² = a² + b² + 2ab\n\nCalculations:\n\nExpand the first term (g − h)²:\n\n⇒ g² + h² − 2gh\n\nExpand the second term (g + h)²:\n\n⇒ g² + h² + 2gh\n\nSubstitute both expansions back into the original expression:\n\n⇒ (g² + h² − 2gh) − (g² + h² + 2gh) + 4gh\n\nDistribute the negative sign over the second term:\n\n⇒ g² + h² − 2gh − g² − h² − 2gh + 4gh\n\nGroup the like terms together:\n\n⇒ (g² − g²) + (h² − h²) − 2gh − 2gh + 4gh\n\n⇒ 0 + 0 − 4gh + 4gh\n\n⇒ 0\n\n∴ The correct answer is 0.\n\nAdditional Information\n\nSum of Squares Identity\n\nWhen adding the squares of sum and difference, the middle terms cancel out: (a + b)² + (a − b)² = 2(a² + b²).\n\nDifference of Squares\n\nThe difference between the squares of two terms can be factored into a product: a² − b² = (a − b)(a + b).\n\nCube Formulas\n\nThe sum and difference formulas for",
-      "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_13_Sept_2024_Shift_3_6a0f3ec55a73de9e21cdee36.json",
-      "topicTag": "Algebra"
     },
     {
       "id": "sscq_4940e2c8a0b4ec36",
@@ -46242,6 +46185,25 @@
       "topicTag": "Time & Work"
     },
     {
+      "id": "sscq_d64f844588c8d8df",
+      "contentHash": "d64f844588c8d8df94433f69a473c22a8a687f0097b017ca52025d0cb815394d",
+      "sourceTier": "TIER_1",
+      "section": "QUANT",
+      "examYear": 2024,
+      "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
+      "questionText": "The following table shows the expenditures (in thousands of rupees) of a company in different categories from 2015 to 2019:\n\n| Year | Salary | Fuel and Transport | Bonus | Interest on loans | Taxes |\n| --- | --- | --- | --- | --- | --- |\n| 2015 | 288 | 98 | 3 | 23.4 | 83 |\n| 2016 | 343 | 112 | 2.52 | 32.5 | 108 |\n| 2017 | 324 | 101 | 3.84 | 41.6 | 74 |\n| 2018 | 336 | 133 | 3.68 | 36.4 | 88 |\n| 2019 | 420 | 142 | 3.96 | 49.6 | 98 |\n\nWhat is the average amount (in ₹) paid by the company on fuel and transport per year from 2015 to 2019?",
+      "options": [
+        "1,17,200",
+        "1,16,500",
+        "1,18,200",
+        "1,15,200"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Given:\n\nFuel and Transport expenditures for 2015 to 2019:\n\n2015 = 98, 2016 = 112, 2017 = 101, 2018 = 133, 2019 = 142\n\nFormula used:\n\nAverage = (Sum of all expenditures) ÷ (Number of years)\n\nCalculations:\n\nStep 1: Add all expenditures\n\n98 + 112 + 101 + 133 + 142 = 586\n\nStep 2: Divide the sum by 5 (number of years)\n\nAverage = 586 ÷ 5\n\n⇒ Average = 117.2\n\n∴ The average amount paid by the company on fuel and transport per year is ₹1,17,200.",
+      "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_18_Sept_2024_Shift_1_6a0f3ecdc36c311e7bb064d2.json",
+      "topicTag": "Data Interpretation"
+    },
+    {
       "id": "sscq_30b671ebb40c2cfc",
       "contentHash": "30b671ebb40c2cfc353f8b705f22f99cbae260d3b45804f2c5422ba6a94edfd5",
       "sourceTier": "TIER_1",
@@ -46278,6 +46240,25 @@
       "explanation": "Shortcut Trick:\n\nGiven that sin(θ) = cos(θ).\n\nDivide both sides by cos(θ) to get the ratio.\n\n⇒ sin(θ) ÷ cos(θ) = 1\n\n⇒ tan(θ) = 1\n\nFrom the standard trigonometric table, we know that tan(45°) = 1.\n\n∴ The correct answer is 45°.\n\nAlternate Method\n\nGiven:\n\nAn equation where sin(θ) and cos(θ) are equal.\n\nConcept Used:\n\nIn a right-angled triangle, if the Perpendicular and Base are equal in length, the corresponding acute angle θ is 45°.\n\nCalculations:\n\n⇒ Let Perpendicular = 1 unit and Base = 1 unit.\n\n⇒ Hypotenuse = √(1² + 1²) = √2 units.\n\n⇒ sin(45°) = Perpendicular ÷ Hypotenuse = 1 ÷ √2\n\n⇒ cos(45°) = Base ÷ Hypotenuse = 1 ÷ √2\n\n⇒ Therefore, at θ = 45°, both trigonometric functions yield the exact same value of 1 ÷ √2.\n\n∴ The correct answer is 45°.\n\nAdditional Information\n\nComplementary Angles Rule\n\nSince sin(90° − θ) = cos(θ), equating sin(θ) = cos(θ) implies sin(θ) = sin(90° − θ). Solving this gives θ = 90° − θ, which means 2θ = 90° ⇒ θ = 45°.\n\nKey Trigonometric Values at 45°\n\nAt 45°, both sine and cosine are equal (1 ÷ √2), both tangent and cotangent are equal (1), and both secant and cosecant are equal (√2).\n\nQuadrants and Equality\n\nSine and Cosine are positive and equal at 45° (1st q",
       "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_18_Sept_2024_Shift_1_6a0f3ecdc36c311e7bb064d2.json",
       "topicTag": "Trigonometry"
+    },
+    {
+      "id": "sscq_b5052bfd2a4616f3",
+      "contentHash": "b5052bfd2a4616f351d5549127ca194014259a11fe2cf4a7543e6ee1b7ca7e2f",
+      "sourceTier": "TIER_1",
+      "section": "QUANT",
+      "examYear": 2024,
+      "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
+      "questionText": "The given table shows the number of televisions that were sold by different showrooms in years 2015 to 2019.\n\n| Year/Showroom | A | B | C | D |\n| --- | --- | --- | --- | --- |\n| 2015 | 212 | 200 | 205 | 208 |\n| 2016 | 210 | 215 | 225 | 220 |\n| 2017 | 190 | 204 | 212 | 205 |\n| 2018 | 198 | 212 | 222 | 224 |\n| 2019 | 218 | 192 | 205 | 203 |\n\nFind the difference between the sale of televisions from showrooms A, B and C in 2017 and the sale of televisions from showrooms B, C and D in 2019?",
+      "options": [
+        "8",
+        "5",
+        "6",
+        "3"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Given:\n\nNumber of televisions sold:\n\nYear\nShowroom A\nShowroom B\nShowroom C\nShowroom D\n\n2017\n190\n204\n212\n205\n\n2019\n218\n192\n205\n203\n\nFormula used:\n\nDifference = (Sales of A + B + C in 2017) - (Sales of B + C + D in 2019)\n\nCalculations:\n\nSales of A, B, and C in 2017:\n\n190 + 204 + 212 = 606\n\nSales of B, C, and D in 2019:\n\n192 + 205 + 203 = 600\n\nDifference:\n\n606 - 600 = 6\n\n∴ The difference between the sales is 6 televisions.",
+      "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_18_Sept_2024_Shift_1_6a0f3ecdc36c311e7bb064d2.json",
+      "topicTag": "Data Interpretation"
     },
     {
       "id": "sscq_8e78f0395c252395",
@@ -47648,25 +47629,6 @@
       "topicTag": "Trigonometry"
     },
     {
-      "id": "sscq_bb77b983eea9c35a",
-      "contentHash": "bb77b983eea9c35a4fc2759399165bd8d7a967b8a68cde67bcdf463206ac4b3d",
-      "sourceTier": "TIER_1",
-      "section": "QUANT",
-      "examYear": 2024,
-      "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
-      "questionText": "The marks of 6 students are given. All the marks are out of 100.\n\nStudent\nEnglish\nHindi\nMaths\nPhysics",
-      "options": [
-        "75%",
-        "70%",
-        "8%",
-        "65%"
-      ],
-      "correctOptionIndex": 1,
-      "explanation": "Given:\n\nTotal marks obtained by C = 80 + 80 + 70 + 60 + 70 + 60 = 420\n\nTotal possible marks = 600\n\nFormula used:\n\nPercentage = frac{{Marks obtained}}{{Total marks}} times 100\n\nCalculations:\n\nPercentage = (420)/(600) × 100\n\n⇒ Percentage = (420 × 100)/(600)\n\n⇒ Percentage = 70%\n\nOption 2 is the correct answer.",
-      "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_19_Sept_2024_Shift_1_6a0f3ed3cda71d26928e6532.json",
-      "topicTag": "Data Interpretation"
-    },
-    {
       "id": "sscq_dfd6d364faed54e8",
       "contentHash": "dfd6d364faed54e83452000e594adc523470640558bbfe9b8d29675abb6d6ebc",
       "sourceTier": "TIER_1",
@@ -47686,13 +47648,13 @@
       "topicTag": "Problem on Age"
     },
     {
-      "id": "sscq_c22659aeb7643139",
-      "contentHash": "c22659aeb7643139d71c271a1ab1c55cc676a4cf4e91713a12ce098e8abb7d09",
+      "id": "sscq_57d82bd9c381ae0d",
+      "contentHash": "57d82bd9c381ae0d5db2efc46fe021cad2f368cc9b26f1edb69784da0ce3dacc",
       "sourceTier": "TIER_1",
       "section": "QUANT",
       "examYear": 2024,
       "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
-      "questionText": "The table given below shows the marks obtained by four students in 4 different subjects. Maximum marks for each subject is 175.\n\nStudent\nMathematics\nPhysics\nChemistry\nEnglish\n\nAmit\n105\n98\n109\n86\n\nGunja\n112\n119\n99\n97\n\nArpit\n103\n121\n94\n100\n\nKavya\n108\n102\n104\n120\n\nWhat is the aggregate percentage of marks obtained by Gunja in all the four subjects?",
+      "questionText": "The table given below shows the marks obtained by four students in 4 different subjects. Maximum marks for each subject is 175.\n\n| Student | Mathematics | Physics | Chemistry | English |\n| --- | --- | --- | --- | --- |\n| Amit | 105 | 98 | 109 | 86 |\n| Gunja | 112 | 119 | 99 | 97 |\n| Arpit | 103 | 121 | 94 | 100 |\n| Kavya | 108 | 102 | 104 | 120 |\n\nWhat is the aggregate percentage of marks obtained by Gunja in all the four subjects?",
       "options": [
         "67",
         "61",
@@ -47895,13 +47857,13 @@
       "topicTag": "Simple Interest"
     },
     {
-      "id": "sscq_ac41d4e27e74a96d",
-      "contentHash": "ac41d4e27e74a96d858a69ad93eabd062080b67204e14edd7209418fa655f4ee",
+      "id": "sscq_3603d8f3bdf0087e",
+      "contentHash": "3603d8f3bdf0087eafb4ea856c7005865f7d188bf97929c3bf5e0acaf3ca39ab",
       "sourceTier": "TIER_1",
       "section": "QUANT",
       "examYear": 2024,
       "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
-      "questionText": "A student studying in 6th class scored the following marks in 6 subjects.\n\nThe maximum marks for each subject are 100.\n\nSubjects\nMarks\n\nHindi\n98\n\nEnglish\n97\n\nMathematics\n93\n\nSocial Science\n94\n\nComputer\n92\n\nScience\n93\n\nWhat are the average marks scored by the student?",
+      "questionText": "A student studying in 6th class scored the following marks in 6 subjects.\n\nThe maximum marks for each subject are 100.\n\n| Subjects | Marks |\n| --- | --- |\n| Hindi | 98 |\n| English | 97 |\n| Mathematics | 93 |\n| Social Science | 94 |\n| Computer | 92 |\n| Science | 93 |\n\nWhat are the average marks scored by the student?",
       "options": [
         "92.5",
         "96",
@@ -49396,13 +49358,13 @@
       "topicTag": "Geometry"
     },
     {
-      "id": "sscq_27e395f6d029ecea",
-      "contentHash": "27e395f6d029ecea4676d5702d57397d5dcee690c39baaec3ceddafa8c12a9c6",
+      "id": "sscq_55a7735fdf11cd2b",
+      "contentHash": "55a7735fdf11cd2bb814382745f7634aa8e954f8b09a61221058a8cd094eb76e",
       "sourceTier": "TIER_1",
       "section": "QUANT",
       "examYear": 2024,
       "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
-      "questionText": "Study the below table and answer the question that follows.\n\nDay of the week\nDistance jogged (in km)\n\nMonday\n6\n\nTuesday\n5.5\n\nWednesday\n5.5\n\nThursday\n7\n\nFriday\n5\n\nSaturday\n3.5\n\nSunday\n7.5\n\nIf 300 calories are burned by jogging 6 km, then how many calories were burnt in the given week?",
+      "questionText": "Study the below table and answer the question that follows.\n\n| Day of the week | Distance jogged (in km) |\n| --- | --- |\n| Monday | 6 |\n| Tuesday | 5.5 |\n| Wednesday | 5.5 |\n| Thursday | 7 |\n| Friday | 5 |\n| Saturday | 3.5 |\n| Sunday | 7.5 |\n\nIf 300 calories are burned by jogging 6 km, then how many calories were burnt in the given week?",
       "options": [
         "1600",
         "2200",
@@ -50800,25 +50762,6 @@
       "explanation": "The correct answer is Hydrogen.\n\nKey Points\n\n• When iron reacts with water, particularly steam, it forms iron oxide and hydrogen gas.\n\n• The chemical equation for this reaction is: 3Fe + 4H₂O → Fe₃O₄ + 4H₂.\n\n• Hydrogen is a colorless, odorless gas that is highly flammable.\n\n• This reaction typically occurs at high temperatures where steam is involved.\n\nAdditional Information ____\n\n• Iron (Fe):\n\n• Iron is a chemical element with symbol Fe (from Latin: ferrum) and atomic number 26.\n\n• It is a metal that belongs to the first transition series and is the most common element on Earth by mass, forming much of Earth's outer and inner core.\n\n• Iron is a vital component of hemoglobin, a protein in red blood cells that transports oxygen in the blood.\n\n• Hydrogen (H₂):\n\n• Hydrogen is the chemical element with the symbol H and atomic number 1.\n\n• With a standard atomic weight of 1.008, hydrogen is the lightest element in the periodic table.\n\n• It is the most abundant chemical substance in the universe, constituting roughly 75% of all normal matter by mass.\n\n• Hydrogen is used in various industrial processes including the hydrogenation of fats and oils, production of methanol, and as a reducing",
       "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_24_Sept_2024_Shift_2_6a0f3ee1ebc71a5ff0019c26.json",
       "topicTag": "Chemistry"
-    },
-    {
-      "id": "sscq_36095002ff7d1109",
-      "contentHash": "36095002ff7d110909fcb777bf262db5f127ea85bc1baa26440f777a2fa2a524",
-      "sourceTier": "TIER_1",
-      "section": "QUANT",
-      "examYear": 2024,
-      "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
-      "questionText": "The table shows the sales (in units) of a company for different cities in the months of June and July, 2022. Study the table and answer the question that follows.\n\nCity\nJune &nbs",
-      "options": [
-        "5",
-        "155",
-        "80",
-        "30"
-      ],
-      "correctOptionIndex": 0,
-      "explanation": "Given:\n\nThe table shows the sales of a company for different cities in the months of June and July, 2022.\n\nCalculation:\n\nDelhi's sales for June = 252\n\nChennai's sales for July = 247\n\nDifference = 252 - 247 = 5\n\n∴ The difference between Delhi's sales for the month of June and Chennai's sales for the month of July is 5.",
-      "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_24_Sept_2024_Shift_2_6a0f3ee1ebc71a5ff0019c26.json",
-      "topicTag": "Data Interpretation"
     },
     {
       "id": "sscq_0f8c760714fe25ca",
@@ -52417,6 +52360,25 @@
       "topicTag": "Average"
     },
     {
+      "id": "sscq_2c2ae007ce487059",
+      "contentHash": "2c2ae007ce48705937a69358d05caf071b8e2e6749069b7d30e26f3cee2ea4fa",
+      "sourceTier": "TIER_1",
+      "section": "QUANT",
+      "examYear": 2024,
+      "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
+      "questionText": "The number of pages printed by two printers P1 and P2 over three days are given in the following table. Study the table carefully and answer the question given below.\n\n| Days/Printer | P1 | P2 |\n| --- | --- | --- |\n| Monday | 200 | 250 |\n| Tuesday | 150 | 300 |\n| Wednesday | 225 | 210 |\n\nWhat is the difference between the total number of pages printed by the two printers during these three days?",
+      "options": [
+        "175",
+        "180",
+        "170",
+        "185"
+      ],
+      "correctOptionIndex": 3,
+      "explanation": "Given:\n\nThe table shows the number of pages printed by printers P1 and P2 over three days:\n\nDays/Printer\nP1\nP2\n\nMonday\n200\n250\n\nTuesday\n150\n300\n\nWednesday\n225\n210\n\nFormula used:\n\nTotal pages = Pages printed by P1 + Pages printed by P2\n\nDifference = Total pages by P1 - Total pages by P2\n\nCalculations:\n\nTotal pages printed by P1:\n\n⇒ 200 + 150 + 225 = 575\n\nTotal pages printed by P2:\n\n⇒ 250 + 300 + 210 = 760\n\nDifference between total pages printed by P1 and P2:\n\n⇒ 760 - 575 = 185\n\n∴ The difference is 185 pages.",
+      "sourceFile": "official-online:SSC_CGL_2024_Tier-I_Official_Paper_Held_On_25_Sept_2024_Shift_3_6a0f3ee9d50c12865dcf3abc.json",
+      "topicTag": "Data Interpretation"
+    },
+    {
       "id": "sscq_ac7b8edf8fe599d6",
       "contentHash": "ac7b8edf8fe599d6127c9c0e8c73ce69c04f7603cddec47c79f09a8fa458e6d4",
       "sourceTier": "TIER_1",
@@ -52531,13 +52493,13 @@
       "topicTag": "Time & Work"
     },
     {
-      "id": "sscq_0d818b0495b9f5ce",
-      "contentHash": "0d818b0495b9f5ceb464b5bc4e186c0d58416b02827f48f63dda3f46f0aad933",
+      "id": "sscq_44800827dedd1586",
+      "contentHash": "44800827dedd15860bbb8469465a341d32d75bd8f96d768352b34793c000b66c",
       "sourceTier": "TIER_1",
       "section": "QUANT",
       "examYear": 2024,
       "shiftLabel": "SSC CGL 2024 Tier-I Official Paper",
-      "questionText": "The below table shows the number of 1 litre bottles of soft drink produced by three companies during 2016-2020. Study the given information carefully and answer the question that follows.\n\nYear\nA (in lakhs)\nB (in lakhs)\nC (in lakhs)\n\n2016\n38,000\n43,000\n51,000\n\n2017\n41,000\n52,000\n57,000\n\n2018\n53,000\n65,000\n63,000\n\n2019\n30,000\n35,000\n32,000\n\n2020\n20,000\n25,000\n28,000\n\nWhat is the difference in average production of A and C during 2016-2018 (in lakhs)?",
+      "questionText": "The below table shows the number of 1 litre bottles of soft drink produced by three companies during 2016-2020. Study the given information carefully and answer the question that follows.\n\n| Year | A (in lakhs) | B (in lakhs) | C (in lakhs) |\n| --- | --- | --- | --- |\n| 2016 | 38,000 | 43,000 | 51,000 |\n| 2017 | 41,000 | 52,000 | 57,000 |\n| 2018 | 53,000 | 65,000 | 63,000 |\n| 2019 | 30,000 | 35,000 | 32,000 |\n| 2020 | 20,000 | 25,000 | 28,000 |\n\nWhat is the difference in average production of A and C during 2016-2018 (in lakhs)?",
       "options": [
         "7800",
         "14,000",
@@ -53842,13 +53804,13 @@
       "topicTag": "Famous People"
     },
     {
-      "id": "sscq_48c3973d4a45f2d7",
-      "contentHash": "48c3973d4a45f2d7937703c65e60dc65a49aa33720ae931bcd1e524f75584f97",
+      "id": "sscq_78ffc2d7fdbdb2c2",
+      "contentHash": "78ffc2d7fdbdb2c210090fd677932eb543f2a1a05824583dc0e582d4c4026d9f",
       "sourceTier": "TIER_1",
       "section": "GENERAL_AWARENESS",
       "examYear": 2023,
       "shiftLabel": "SSC CGL 2023 Tier-I Official Paper",
-      "questionText": "Match the columns.\n\nColum-A (Class)\n\nColumn-B (Common name)\n\ni.\n\nChlorophyceae\n\na.\n\nBrown algae\n\nii.\n\nPhaeophyceae\n\nb.\n\nGreen algae\n\niii.\n\nRhodophyceae\n\nc.\n\nBlue-green algae\n\niv.\n\nCyanophyceae\n\nd.\n\nRed algae",
+      "questionText": "Match the columns.\n\n| Colum-A (Class) | Column-B (Common name) |\n| --- | --- |\n| i. Chlorophyceae | a. Brown algae |\n| ii. Phaeophyceae | b. Green algae |\n| iii. Rhodophyceae | c. Blue-green algae |\n| iv. Cyanophyceae | d. Red algae |",
       "options": [
         "i - b, ii - c, iii - a, iv - d",
         "i - b, ii - a, iii - d, iv - c",
@@ -54030,6 +53992,25 @@
       "explanation": "Shortcut Trick:\n\nTake the lowest power common from the given expression:\n\n⇒ 6²⁵(1 + 6¹ + 6² + 6³)\n\n⇒ 6²⁵(1 + 6 + 36 + 216)\n\n⇒ 6²⁵ × 259\n\nSince 259 is a factor in the expanded form, the expression is exactly divisible by 259.\n\n∴ The correct answer is 259.\n\nAlternate Method\n\nGiven:\n\nThe expression is 6²⁵ + 6²⁶ + 6²⁷ + 6²⁸\n\nCalculation:\n\nTo find the divisor, we simplify the expression by taking out the highest common factor among the terms.\n\n⇒ 6²⁵ + 6²⁶ + 6²⁷ + 6²⁸\n\nFactoring out 6²⁵ from all terms:\n\n⇒ 6²⁵(1 + 6¹ + 6² + 6³)\n\nCalculate the values of the powers of 6:\n\n⇒ 6¹ = 6\n\n⇒ 6² = 6 × 6 = 36\n\n⇒ 6³ = 6 × 6 × 6 = 216\n\nSubstitute these values back into the parentheses:\n\n⇒ 6²⁵(1 + 6 + 36 + 216)\n\nAdd the numbers inside the bracket:\n\n⇒ 6²⁵(7 + 36 + 216)\n\n⇒ 6²⁵(43 + 216)\n\n⇒ 6²⁵(259)\n\nThis means the expression can be written as a multiple of 259. Therefore, it is perfectly divisible by 259.\n\n∴ The correct answer is 259.\n\nAdditional Information\n\nFactoring Consecutive Powers\n\nFor any sum of consecutive powers like aⁿ + aⁿ⁺¹ + aⁿ⁺² + ..., you can always factor out the smallest power aⁿ. The remaining factor (1 + a + a² + ...) will directly give you the multiplier and reveal the divisors.\n\nProp",
       "sourceFile": "official-online:SSC_CGL_2023_Tier-I_Official_Paper_Held_On_14_Jul_2023_Shift_1_6a0f3e5a33a6a35112cededf.json",
       "topicTag": "Number System"
+    },
+    {
+      "id": "sscq_b0a8b9a24ae6470b",
+      "contentHash": "b0a8b9a24ae6470b1b8b78411082810f1a14cd93e2882077deee46262b00f298",
+      "sourceTier": "TIER_1",
+      "section": "QUANT",
+      "examYear": 2023,
+      "shiftLabel": "SSC CGL 2023 Tier-I Official Paper",
+      "questionText": "Study the given table and answer the question that follows.\n\nThe table shows the classification of 100 students based on the marks obtained by them in History and Geography in an examination.\n\n| Subject (Marks out of 50) | 40 and above | 30 and above | 20 and above | 10 and above | 0 and above |\n| --- | --- | --- | --- | --- | --- |\n| History | 9 | 32 | 80 | 92 | 100 |\n| Geography | 4 | 21 | 66 | 81 | 100 |\n| Average (Aggregate) | 7 | 27 | 73 | 87 | 100 |\n\nBased on the table, what is the number of students scoring less than 20% marks in aggregate?",
+      "options": [
+        "13",
+        "11",
+        "10",
+        "12"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Calculation\n\nWe have 20% of 50 = 10\n\nTherefore Required number:\n\nNumber of students scoring less than 10 marks in aggregate\n\n= 100 - Number of students scoring 10 and above marks in aggregate\n\n= 100 - 87\n\n= 13.\n\nThe number of students scoring less than 20% marks in aggregate is 13.",
+      "sourceFile": "official-online:SSC_CGL_2023_Tier-I_Official_Paper_Held_On_14_Jul_2023_Shift_1_6a0f3e5a33a6a35112cededf.json",
+      "topicTag": "Data Interpretation"
     },
     {
       "id": "sscq_9b4d18b7820a418a",
@@ -56939,13 +56920,13 @@
       "topicTag": "Invention and Discoveries"
     },
     {
-      "id": "sscq_e9ad38eae25bfcc8",
-      "contentHash": "e9ad38eae25bfcc8db7faf895e35d5c6f52fdf0f6a6449baaed13bebc37c71bb",
+      "id": "sscq_4e5f2da921026f98",
+      "contentHash": "4e5f2da921026f98c30d730ad412cd7ab4d2df41175e1cd47d1822840a1b07ff",
       "sourceTier": "TIER_1",
       "section": "GENERAL_AWARENESS",
       "examYear": 2023,
       "shiftLabel": "SSC CGL 2023 Tier-I Official Paper",
-      "questionText": "Match the following neighbouring countries of India with their official languages.\n\nCountry\n\nOfficial Language\n\n1.\n\nSri Lanka\n\na.\n\nDzongkha\n\n2.\n\nBhutan\n\nb.\n\nBurmese\n\n3.\n\nMyanmar\n\nc.\n\nSinhala",
+      "questionText": "Match the following neighbouring countries of India with their official languages.\n\n| Country | Official Language |\n| --- | --- |\n| 1. Sri Lanka | a. Dzongkha |\n| 2. Bhutan | b. Burmese |\n| 3. Myanmar | c. Sinhala |",
       "options": [
         "1 - a, 2 - c, 3 - b",
         "1 - a, 2 - b, 3 - c",
@@ -62069,6 +62050,25 @@
       "topicTag": "Geometry"
     },
     {
+      "id": "sscq_79c630ea22d8ed60",
+      "contentHash": "79c630ea22d8ed6008c8a55a6d212ec9bb17a7e5ee270a702ea0df25b77c5573",
+      "sourceTier": "TIER_1",
+      "section": "QUANT",
+      "examYear": 2023,
+      "shiftLabel": "SSC CGL 2023 Tier-I Official Paper",
+      "questionText": "The following table shows the marks distribution among the students in a class.\n\n| Marks | No. of Students |\n| --- | --- |\n| Less than 10 | 2 |\n| Less than 20 | 5 |\n| Less than 30 | 6 |\n| Less than 40 | 8 |\n| Less than 50 | 10 |\n\nHow many students scored less than 20 marks?",
+      "options": [
+        "5",
+        "7",
+        "2",
+        "6"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Concept used\n\nCumulative frequency: the total of frequencies, that are distributed over different class intervals\n\nCalculation\n\nThe students who scored less than 20 marks are 5.",
+      "sourceFile": "official-online:SSC_CGL_2023_Tier-I_Official_Paper_Held_On_24_Jul_2023_Shift_2_6a0f3e8d445f1981ffd22f97.json",
+      "topicTag": "Data Interpretation"
+    },
+    {
       "id": "sscq_3f77cf51dbfc3283",
       "contentHash": "3f77cf51dbfc328322b78eca26774eeea9a1b9c10d1eba1170539cef82ecb820",
       "sourceTier": "TIER_1",
@@ -65128,25 +65128,6 @@
       "topicTag": "Alcohols, Phenols And Ethers"
     },
     {
-      "id": "sscq_c9c6f43ccba4f371",
-      "contentHash": "c9c6f43ccba4f371bc60137a609a2ab61c14e1cd00d5f18324f7577bf311c3cc",
-      "sourceTier": "TIER_1",
-      "section": "GENERAL_AWARENESS",
-      "examYear": 2023,
-      "shiftLabel": "SSC CGL 2023 Tier-I Official Paper",
-      "questionText": "Match the columns.\n\nColumn-A (Disorder)",
-      "options": [
-        "i - a, ii - b, iii - c, iv - d",
-        "i - b, ii - c, iii - a, iv - d",
-        "i - d, ii - c, iii - b, iv - a",
-        "i - b, ii - a, iii - d, iv - c"
-      ],
-      "correctOptionIndex": 2,
-      "explanation": "The correct answer is i - d, ii - c, iii - b, iv - a. Key Points\n\n• Gaucher disease is caused by the deficiency of glucocerebrosidase enzyme, which leads to the accumulation of glucocerebroside in the lysosomes of cells.\n\n• Hunter syndrome is caused by the deficiency of the enzyme Iduronate-2-sulfatase, which leads to the accumulation of glycosaminoglycans in the lysosomes of cells.\n\n• Tay-Sachs disease is caused by the deficiency of the enzyme hexosaminidase A, which leads to the accumulation of gangliosides in the lysosomes of cells.\n\n• Phenylketonuria is caused by the deficiency of phenylalanine hydroxylase enzyme, which leads to the accumulation of phenylalanine in the blood.\n\nAdditional Information ____\n\n• Gaucher disease is a rare genetic disorder that affects the bone marrow and spleen, leading to fatigue, anemia, and bone pain.\n\n• Hunter syndrome is a rare genetic disorder that affects the connective tissues, leading to joint stiffness, coarse facial features, and delayed development.\n\n• Tay-Sachs disease is a rare genetic disorder that affects the nervous system, leading to muscle weakness, seizures, and blindness.\n\n• Phenylketonuria is a rare genetic disorder that affects",
-      "sourceFile": "official-online:SSC_CGL_2023_Tier-I_Official_Paper_Held_On_26_Jul_2023_Shift_4_6a0f3ea1cf23a15bf6d543e9.json",
-      "topicTag": "Human Physiology, Biology"
-    },
-    {
       "id": "sscq_8f8dde27ac21e390",
       "contentHash": "8f8dde27ac21e39099111e6a696d2270acf3c3aff7f738c0450906715b96e831",
       "sourceTier": "TIER_1",
@@ -65354,6 +65335,25 @@
       "explanation": "Given\n\nForce ∝ weight\n\nForce ∝ speed²\n\nForce ∝ 1/radius\n\nConcept used\n\nForce = weight × speed2 × 1/radius × k\n\nWhere, k = constant\n\nCalculation\n\nApplying the above formula:\n\n⇒ 6125 = 2750 × 352 × 1/550 × k\n\nk = 1\n\nForce = 3600 × 502 × 1/750 × 1\n\nForce = 12000\n\nThe answer is 12000.",
       "sourceFile": "official-online:SSC_CGL_2023_Tier-I_Official_Paper_Held_On_26_Jul_2023_Shift_4_6a0f3ea1cf23a15bf6d543e9.json",
       "topicTag": "Speed Time and Distance"
+    },
+    {
+      "id": "sscq_e38b28531f0af979",
+      "contentHash": "e38b28531f0af9796061e081c5419d06b60f27696bbef469a59c54c66df38441",
+      "sourceTier": "TIER_1",
+      "section": "QUANT",
+      "examYear": 2023,
+      "shiftLabel": "SSC CGL 2023 Tier-I Official Paper",
+      "questionText": "Study the given table and answer the question that follows.\n\nThe table shows the marks distribution among the students in a class.\n\n| Marks | No. of Students |\n| --- | --- |\n| Less than 10 | 2 |\n| Less than 20 | 5 |\n| Less than 30 | 6 |\n| Less than 40 | 8 |\n| Less than 50 | 10 |\n\nHow many students scored more than 40 marks?",
+      "options": [
+        "2",
+        "4",
+        "5",
+        "3"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Solution:\n\nTotal students who scored less than 40 marks = 8\n\nThe total number of students = Sum of all students = 10\n\nNumber of students who scored more than 40 marks\n\n⇒ Total students - Students scored less than 40 marks\n\n⇒ 10 - 8 = 2\n\n∴ 2 students scored more than 40 marks.",
+      "sourceFile": "official-online:SSC_CGL_2023_Tier-I_Official_Paper_Held_On_26_Jul_2023_Shift_4_6a0f3ea1cf23a15bf6d543e9.json",
+      "topicTag": "Data Interpretation"
     },
     {
       "id": "sscq_b4bc32ec3ead8de8",
@@ -67161,25 +67161,6 @@
       "topicTag": "Mensuration"
     },
     {
-      "id": "sscq_7036c6766fd1ea7f",
-      "contentHash": "7036c6766fd1ea7f8398a050f10f8ff8022801f682481f96b1b43722defafd90",
-      "sourceTier": "TIER_1",
-      "section": "QUANT",
-      "examYear": 2022,
-      "shiftLabel": "SSC CGL 2022 Tier-I Official Paper (Held On : 01 Dec 2022 Shift 1)",
-      "questionText": "The table given below shows the number of spoon manufactured by five factories.\n\nFactory\nSpoon\n\nP\n100<",
-      "options": [
-        "3 : 2",
-        "2 : 3",
-        "14 : 1",
-        "1 : 3"
-      ],
-      "correctOptionIndex": 1,
-      "explanation": "Calculation:\n\nNow, the ratio of number of spoon manufactured by P to the number of spoon manufactured by R\n\n⇒ 100 : 150\n\n⇒ 2 : 3\n\n∴ The ratio of number of spoon manufactured by P to the number of spoon manufactured by R is 2 : 3.",
-      "sourceFile": "official-online:SSC_CGL_2022_Tier-I_Official_Paper_Held_On_01_Dec_2022_Shift_1_6a0f3e0ab835398b15c9c6f5.json",
-      "topicTag": "Data Interpretation"
-    },
-    {
       "id": "sscq_7dfcd415ff37a833",
       "contentHash": "7dfcd415ff37a8336768e105883318667b550f32104ee197f7f214b5b0f2417f",
       "sourceTier": "TIER_1",
@@ -68719,13 +68700,13 @@
       "topicTag": "Geometry"
     },
     {
-      "id": "sscq_4db40e7c4a713b69",
-      "contentHash": "4db40e7c4a713b693923ce189dedde90287c52ec9fdfa2e02dffbb70388bbd7f",
+      "id": "sscq_939539c9ec34b161",
+      "contentHash": "939539c9ec34b161c083f2ed78a28009ba4811c958da5cc601b84b469e2f8e21",
       "sourceTier": "TIER_1",
       "section": "QUANT",
       "examYear": 2022,
       "shiftLabel": "SSC CGL 2022 Tier-I Official Paper (Held On : 02 Dec 2022 Shift 2)",
-      "questionText": "The table given below shows the marks obtained by six students in two subjects.\n\nSubject\n\nStudents\n\nP\n\nQ\n\nA\n\n150\n\n200\n\nB\n\n160\n\n180\n\nC\n\n200\n\n300\n\nD\n\n120\n\n400\n\nE\n\n300\n\n570\n\nF\n\n100\n\n220\n\nIf the maximum marks for subject P is 900 then what percentage of marks are obtained by A in subject P?",
+      "questionText": "The table given below shows the marks obtained by six students in two subjects.\n\n| Students | Subject P | Subject Q |\n| --- | --- | --- |\n| A | 150 | 200 |\n| B | 160 | 180 |\n| C | 200 | 300 |\n| D | 120 | 400 |\n| E | 300 | 570 |\n| F | 100 | 220 |\n\nIf the maximum marks for subject P is 900 then what percentage of marks are obtained by A in subject P?",
       "options": [
         "125.5 percent",
         "16.67 percent",
@@ -68774,25 +68755,6 @@
       "explanation": "Given:\n\nIn a 400-metre race, A runs at a speed of 16 m/sec.\n\nA gives B a start of 15 metres and still beats him by 10 sec.\n\nConcept used:\n\nDistance = Time × Speed\n\nCalculation:\n\nTime taken by A to finish the race = 400/16 = 25 seconds\n\nSince B is given a start of 15 metres, B has to cover = 400 - 15 = 385 metres\n\nTime taken by B to finish the race = 25 + 10 = 35 seconds\n\nNow, speed of B = 385/35 = 11 m/s\n\n∴ The speed of B is 11 m/s.",
       "sourceFile": "official-online:SSC_CGL_2022_Tier-I_Official_Paper_Held_On_02_Dec_2022_Shift_2_6a0f3e14b835398b15c9c749.json",
       "topicTag": "Speed Time and Distance"
-    },
-    {
-      "id": "sscq_9acf416f0a26dcfc",
-      "contentHash": "9acf416f0a26dcfc187d4e27738d76ae7decdfb8e9aafa19937cf519fb5586cf",
-      "sourceTier": "TIER_1",
-      "section": "QUANT",
-      "examYear": 2022,
-      "shiftLabel": "SSC CGL 2022 Tier-I Official Paper (Held On : 02 Dec 2022 Shift 2)",
-      "questionText": "The table given below shows the number of workers working in 5 different factories.\n\nFactories\n\nWorkers\n\nJ",
-      "options": [
-        "180",
-        "240",
-        "250",
-        "220"
-      ],
-      "correctOptionIndex": 3,
-      "explanation": "Calculation:\n\nTotal number of workers in all factories = 25 + 30 + 70 + 80 + 15 = 220\n\n∴ The total number of workers working in all factories is 220.",
-      "sourceFile": "official-online:SSC_CGL_2022_Tier-I_Official_Paper_Held_On_02_Dec_2022_Shift_2_6a0f3e14b835398b15c9c749.json",
-      "topicTag": "Data Interpretation"
     },
     {
       "id": "sscq_825183305731c667",
@@ -71816,25 +71778,6 @@
       "topicTag": "Speed Time and Distance"
     },
     {
-      "id": "sscq_e7261fb8b13d2104",
-      "contentHash": "e7261fb8b13d210464e26b2d6ac05fd0629eb10a0bf8b9733a6264e4a2698897",
-      "sourceTier": "TIER_1",
-      "section": "QUANT",
-      "examYear": 2022,
-      "shiftLabel": "SSC CGL 2022 Tier-I Official Paper (Held On : 05 Dec 2022 Shift 4)",
-      "questionText": "The table given below shows the earnings of two persons on five different days.\n\nEarnings\n\nDays\nP\nQ",
-      "options": [
-        "511 ∶ 556",
-        "531 ∶ 331",
-        "556 ∶ 511",
-        "331 ∶ 441"
-      ],
-      "correctOptionIndex": 0,
-      "explanation": "Given:\n\nTable :\n\nEarnings\n\nDays\nP\nQ\n\nMonday\n105\n150\n\nTuesday\n96\n110\n\nWednesday\n65\n122\n\nThursday\n115\n106\n\nFriday\n130\n68\n\nCalculations:\n\nTotal earning of P = 105 + 96 + 65 + 115 + 130 = 511\n\nTotal earning of Q = 150 + 110 + 122 + 106 + 68 = 556\n\nRatio of P's earning to Q's earning = 511 : 556\n\nHence, The Required value is 511 : 556.",
-      "sourceFile": "official-online:SSC_CGL_2022_Tier-I_Official_Paper_Held_On_05_Dec_2022_Shift_4_6a0f3e2841a6d355fcadfcd8.json",
-      "topicTag": "Numerical Ability"
-    },
-    {
       "id": "sscq_d1fdff7988296321",
       "contentHash": "d1fdff7988296321619c64fad5d57a320940d856b79531d100513f4835efba5b",
       "sourceTier": "TIER_1",
@@ -73412,13 +73355,13 @@
       "topicTag": "Trigonometry"
     },
     {
-      "id": "sscq_a20bbb7e1ce04390",
-      "contentHash": "a20bbb7e1ce04390eae7ea00c0c4dfc0c7719908123c9f417f0982ca76098bf5",
+      "id": "sscq_232f56b97f0fa641",
+      "contentHash": "232f56b97f0fa641b2c6e78c5cc0aa6d852f9dd9e46fa78ff43e81e8cb314efe",
       "sourceTier": "TIER_1",
       "section": "QUANT",
       "examYear": 2022,
       "shiftLabel": "SSC CGL 2022 Tier-I Official Paper (Held On : 07 Dec 2022 Shift 1)",
-      "questionText": "The table given below shows the budget allocation for education in five states in a year.\n\nStates\nBudget allocation\n\nJ\n325\n\nK\n175\n\nL\n350\n\nM\n525\n\nN\n635\n\nThe budget allocation for education in state K is what percent of the budget allocation for education in state L?",
+      "questionText": "The table given below shows the budget allocation for education in five states in a year.\n\n| States | Budget allocation |\n| --- | --- |\n| J | 325 |\n| K | 175 |\n| L | 350 |\n| M | 525 |\n| N | 635 |\n\nThe budget allocation for education in state K is what percent of the budget allocation for education in state L?",
       "options": [
         "150 percent",
         "55 percent",
@@ -73676,25 +73619,6 @@
       "explanation": "Calculations:\n\nAccording to the question,\n\n(x - y) + (y - z) + (z - x) = 0\n\nSo, (x - y)³ + (y - z)³ + (z - x)³ = 3(x - y)(y - z)(z - x)\n\nNow, ((x-y)³+(y-z)³+(z-x)³)/(6(x-y)(y-z)(z-x))\n\n⇒ 3(x - y)(y - z)(z - x)/6(x - y)(y - z)(z - x)\n\n⇒ 3/6\n\n⇒ 1/2\n\nHence, The Required value is 1/2.",
       "sourceFile": "official-online:SSC_CGL_2022_Tier-I_Official_Paper_Held_On_07_Dec_2022_Shift_1_6a0f3e323b257227394bf3e2.json",
       "topicTag": "Algebra"
-    },
-    {
-      "id": "sscq_59ee811f7e5ff530",
-      "contentHash": "59ee811f7e5ff530523e184e6c0fab8ea0d2db86cc2c121d9458e5cc023af63f",
-      "sourceTier": "TIER_1",
-      "section": "QUANT",
-      "examYear": 2022,
-      "shiftLabel": "SSC CGL 2022 Tier-I Official Paper (Held On : 07 Dec 2022 Shift 1)",
-      "questionText": "The table given below shows the number of toys manufactured by five factories.\n\nFactory\nToys\n\nF1",
-      "options": [
-        "200 percent",
-        "100 percent",
-        "300 percent",
-        "50 percent"
-      ],
-      "correctOptionIndex": 2,
-      "explanation": "Calculations:\n\nNumber of toys made by F2\n\n= 450\n\nNumber of toys made by F4\n\n= 150\n\nPercentage required\n\n= 450 × 100/150\n\n= 300%\n\nHence, The Required value is 300%.",
-      "sourceFile": "official-online:SSC_CGL_2022_Tier-I_Official_Paper_Held_On_07_Dec_2022_Shift_1_6a0f3e323b257227394bf3e2.json",
-      "topicTag": "Data Interpretation"
     },
     {
       "id": "sscq_e23ccd36466d2ca7",
@@ -74495,13 +74419,13 @@
       "topicTag": "Syllogism"
     },
     {
-      "id": "sscq_bcf388c96d23570a",
-      "contentHash": "bcf388c96d23570a0b898f51a3d8439c0b56c577314e83292431ee362ccc10c7",
+      "id": "sscq_fb6ae639e2bc2c1a",
+      "contentHash": "fb6ae639e2bc2c1a910f6847ba9b1d4141fda6ac2432a3a0e3117f2ca85f7554",
       "sourceTier": "TIER_1",
       "section": "GENERAL_AWARENESS",
       "examYear": 2022,
       "shiftLabel": "SSC CGL 2022 Tier-I Official Paper (Held On : 08 Dec 2022 Shift 2)",
-      "questionText": "Match Column - A with Column - B\n\nColumn – A\n\nColumn – B\n\ni.\n\nG1\n\na.\n\nCell synthesizes a complete copy of the DNA\n\nii.\n\nS\n\nb.\n\nFirst gap phase, the cell grows physically larger.\n\niii.\n\nG2\n\nc.\n\nCell begins to reorganize its contents in preparation for mitosis\n\niv.\n\nM\n\nd.\n\nCell divides its copied DNA and cytoplasm to make two new cells",
+      "questionText": "Match Column - A with Column - B\n\n| Column – A | Column – B |\n| --- | --- |\n| i. G1 | a. Cell synthesizes a complete copy of the DNA |\n| ii. S | b. First gap phase, the cell grows physically larger. |\n| iii. G2 | c. Cell begins to reorganize its contents in preparation for mitosis |\n| iv. M | d. Cell divides its copied DNA and cytoplasm to make two new cells |",
       "options": [
         "i - b, ii - a, iii - c, iv - d",
         "i - c, ii - a, iii - b, iv - d",
@@ -75312,13 +75236,13 @@
       "topicTag": "Number System"
     },
     {
-      "id": "sscq_4669ead080d19c77",
-      "contentHash": "4669ead080d19c77562084204e8d9d15fb146c71c1e61b343850ec4b52f95a76",
+      "id": "sscq_9122d1e1178df80a",
+      "contentHash": "9122d1e1178df80a5cf9f3fb0845d00386a7992a5f07e6f216dcc08e56a484fa",
       "sourceTier": "TIER_1",
       "section": "QUANT",
       "examYear": 2022,
       "shiftLabel": "SSC CGL 2022 Tier-I Official Paper (Held On : 08 Dec 2022 Shift 2)",
-      "questionText": "The table given below shows the number of players participating in two games in six different schools?\n\nSchools\n\nGames\n\nL\n\nM\n\nD\n\n82\n\n136\n\nE\n\n68\n\n92\n\nF\n\n56\n\n72\n\nG\n\n78\n\n94\n\nH\n\n44\n\n86\n\nI\n\n100\n\n108\n\nNumber of players participating in game L from school D and E is how much percent less than the number of players participating in game M from school H and I?",
+      "questionText": "The table given below shows the number of players participating in two games in six different schools?\n\n| Schools | Game L | Game M |\n| --- | --- | --- |\n| D | 82 | 136 |\n| E | 68 | 92 |\n| F | 56 | 72 |\n| G | 78 | 94 |\n| H | 44 | 86 |\n| I | 100 | 108 |\n\nNumber of players participating in game L from school D and E is how much percent less than the number of players participating in game M from school H and I?",
       "options": [
         "22.68 percent",
         "32.52 percent",
@@ -75350,13 +75274,13 @@
       "topicTag": "Number System"
     },
     {
-      "id": "sscq_fea7eb1f37e17101",
-      "contentHash": "fea7eb1f37e171011e0e0b529e4e1aa0d624ed2b6c5684d8749d3ee297a1fdb4",
+      "id": "sscq_65aee02a9fa669b5",
+      "contentHash": "65aee02a9fa669b5dae64f8cec7beceaa5af755cd2483e879eeba1a1522d3853",
       "sourceTier": "TIER_1",
       "section": "QUANT",
       "examYear": 2022,
       "shiftLabel": "SSC CGL 2022 Tier-I Official Paper (Held On : 08 Dec 2022 Shift 2)",
-      "questionText": "The table given below shows the cost price and profit percentage of 5 articles.\n\nArticle\n\nCost price\n\nProfit\n\nP\n\n450\n\n90%\n\nQ\n\n250\n\n100%\n\nR\n\n600\n\n60%\n\nS\n\n730\n\n70%\n\nT\n\n400\n\n80%\n\nTotal selling price of article P and Q is what percent of total selling price of article R, S and T?",
+      "questionText": "The table given below shows the cost price and profit percentage of 5 articles.\n\n| Article | Cost price | Profit |\n| --- | --- | --- |\n| P | 450 | 90% |\n| Q | 250 | 100% |\n| R | 600 | 60% |\n| S | 730 | 70% |\n| T | 400 | 80% |\n\nTotal selling price of article P and Q is what percent of total selling price of article R, S and T?",
       "options": [
         "36.26 percent",
         "49.27 percent",
@@ -76832,13 +76756,13 @@
       "topicTag": "Speed Time and Distance"
     },
     {
-      "id": "sscq_a26acb9bcabd37f2",
-      "contentHash": "a26acb9bcabd37f22b4266116416ec702a14da5b7807ad8b17d6fb66dd311c9e",
+      "id": "sscq_9a72abdcb2886d4f",
+      "contentHash": "9a72abdcb2886d4fb7e0ac18b12a798b7681e323d6e90262789e8fa1f1337ed2",
       "sourceTier": "TIER_1",
       "section": "QUANT",
       "examYear": 2022,
       "shiftLabel": "SSC CGL 2022 Tier-I Official Paper (Held On : 09 Dec 2022 Shift 3)",
-      "questionText": "The table given below shows the cost of two fruits in five different shops.\n\nFruits\n\nShops\n\nA\n\nB\n\nP\n\n75\n\n140\n\nQ\n\n120\n\n90\n\nR\n\n50\n\n35\n\nS\n\n70\n\n85\n\nT\n\n95\n\n96\n\nWhat is the difference between the cost of fruits A and B in all five shops together?",
+      "questionText": "The table given below shows the cost of two fruits in five different shops.\n\n| Shops | Fruit A | Fruit B |\n| --- | --- | --- |\n| P | 75 | 140 |\n| Q | 120 | 90 |\n| R | 50 | 35 |\n| S | 70 | 85 |\n| T | 95 | 96 |\n\nWhat is the difference between the cost of fruits A and B in all five shops together?",
       "options": [
         "24",
         "36",
@@ -76870,13 +76794,13 @@
       "topicTag": "Profit & Loss"
     },
     {
-      "id": "sscq_5f150e68dad5e47b",
-      "contentHash": "5f150e68dad5e47b251953f5882728fd4909578370ee9e42edcee7d0ad33e5c1",
+      "id": "sscq_7c59075c306448fd",
+      "contentHash": "7c59075c306448fd14ecdf5d2c03d5b5d576876b33db97fc0e4d26f528071b34",
       "sourceTier": "TIER_1",
       "section": "QUANT",
       "examYear": 2022,
       "shiftLabel": "SSC CGL 2022 Tier-I Official Paper (Held On : 09 Dec 2022 Shift 3)",
-      "questionText": "The table given below shows the number of boys and girls in a school in 6 years.\n\nYears\n\nBoys\n\nGirls\n\nA\n\n80\n\n70\n\nB\n\n60\n\n50\n\nC\n\n120\n\n100\n\nD\n\n100\n\n140\n\nE\n\n160\n\n40\n\nF\n90\n80\n\nWhat is the ratio of number of boys in year A and C together to the number of girls in year E and F together?",
+      "questionText": "The table given below shows the number of boys and girls in a school in 6 years.\n\n| Years | Boys | Girls |\n| --- | --- | --- |\n| A | 80 | 70 |\n| B | 60 | 50 |\n| C | 120 | 100 |\n| D | 100 | 140 |\n| E | 160 | 40 |\n| F | 90 | 80 |\n\nWhat is the ratio of number of boys in year A and C together to the number of girls in year E and F together?",
       "options": [
         "7 : 2",
         "7 : 3",

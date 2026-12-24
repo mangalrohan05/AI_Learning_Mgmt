@@ -9,6 +9,7 @@ import {
 } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { PaletteStatusBadge } from '@/components/ssc-cgl/PaletteStatusBadge';
+import { SscQuestionContent } from '@/components/ssc-cgl/SscQuestionContent';
 import { useExamProctoring } from '@/components/ssc-cgl/useExamProctoring';
 import {
   AlertTriangle,
@@ -707,9 +708,11 @@ export function TcsIonExamInterface({
                 )}
 
                 <div className={currentQuestion.passageText ? 'lg:col-span-6 space-y-5' : 'space-y-6'}>
-                  <div className="text-sm sm:text-base text-slate-900 leading-relaxed whitespace-pre-wrap font-medium">
-                    {currentQuestion.passagePrompt || currentQuestion.questionText}
-                  </div>
+                  <SscQuestionContent
+                    text={currentQuestion.passagePrompt || currentQuestion.questionText}
+                    tone="exam"
+                    className="text-sm sm:text-base text-slate-900 leading-relaxed font-medium"
+                  />
 
                   {currentQuestion.imageUrl && (
                     <div className="rounded border border-slate-200 bg-slate-50 p-3 inline-block max-w-full">

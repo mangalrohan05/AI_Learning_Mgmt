@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SscAssessmentActions } from '@/components/ssc-cgl/SscAssessmentActions';
+import { SscQuestionContent } from '@/components/ssc-cgl/SscQuestionContent';
 import type { SscAttemptReviewResponse } from '@/lib/api';
 import {
   AlertTriangle,
@@ -360,14 +361,18 @@ export function AttemptReviewView({ review }: { review: SscAttemptReviewResponse
                             {sol.passageText}
                           </p>
                         </details>
-                        <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
-                          {sol.passagePrompt || sol.questionText}
-                        </p>
+                        <SscQuestionContent
+                          text={sol.passagePrompt || sol.questionText}
+                          tone="card"
+                          className="text-sm font-medium leading-relaxed"
+                        />
                       </div>
                     ) : (
-                      <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
-                        {sol.questionText}
-                      </p>
+                      <SscQuestionContent
+                        text={sol.questionText}
+                        tone="card"
+                        className="text-sm font-medium leading-relaxed"
+                      />
                     )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

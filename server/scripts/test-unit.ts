@@ -30,6 +30,12 @@ async function main() {
   const { sscBankService, SscBankService } = await import('../src/services/sscBankService');
   const { scoreAttemptPaper, evaluateDestTyping } = await import('../src/lib/sscScoring');
   const {
+    normalizeEmbeddedTables,
+    isBrokenTableOrMatchQuestion,
+    hasMarkdownTable,
+    renderQuestionTextAsHtml,
+  } = await import('../src/lib/sscTableParser');
+  const {
     formatSscAssessmentDownload,
     buildSscStudyMaterialContent,
   } = await import('../src/lib/sscExport');
@@ -848,6 +854,54 @@ async function main() {
       const mistakesDoc = buildSscStudyMaterialContent(sampleReview, 'WRONG_AND_SKIPPED');
       assert.ok(!mistakesDoc.includes('What is 15% of 200?'), 'Mistake notebook excludes correct Q1');
       assert.ok(mistakesDoc.includes('Synonym of Avert'), 'Mistake notebook keeps wrong Q2');
+
+      // Verify structured table normalization, broken table rejection & HTML <table> rendering
+      const matchInput =
+        'Match the columns.\n\nMineral\n\nReserves region\n\n(a)\n\nBauxite\n\n(i)\n\nLohardaga\n\n(b)\n\nMica\n\n(ii)\n\nBhilwara\n\n(c)\n\nCoal\n\n(iii)\n\nJharia';
+      const matchTable = normalizeEmbeddedTables(matchInput);
+      assert.ok(hasMarkdownTable(matchTable));
+      assert.ok(matchTable.includes('| Mineral | Reserves region |'));
+      assert.ok(matchTable.includes('| (a) Bauxite | (i) Lohardaga |'));
+
+      const diInput =
+        'The table given below shows the cost of two fruits in five different shops.\n\nFruits\nShops\nA\nB\nP\n75\n140\nQ\n120\n90\nWhat is the difference?';
+      const diTable = normalizeEmbeddedTables(diInput);
+      assert.ok(hasMarkdownTable(diTable));
+      assert.ok(diTable.includes('| Shops | Fruit A | Fruit B |'));
+      assert.ok(diTable.includes('| P | 75 | 140 |'));
+
+      const seatingProse =
+        'Six friends are sitting around a circular table facing the centre. Who sits opposite A?';
+      assert.equal(normalizeEmbeddedTables(seatingProse), seatingProse);
+      assert.equal(isBrokenTableOrMatchQuestion(seatingProse, seatingProse), false);
+      assert.equal(
+        isBrokenTableOrMatchQuestion(
+          'Match List-I.\nList-I\nList-II\n(a)\nArjun Award\n(i)',
+          'Match List-I.\nList-I\nList-II\n(a)\nArjun Award\n(i)'
+        ),
+        true
+      );
+
+      const tableExportHtml = formatSscAssessmentDownload(
+        {
+          ...sampleReview,
+          solutions: [
+            {
+              ...sampleReview.solutions[0]!,
+              questionText: diTable,
+            },
+          ],
+        },
+        'html'
+      );
+      assert.ok(
+        tableExportHtml.content.includes('<table') &&
+          tableExportHtml.content.includes('<th') &&
+          tableExportHtml.content.includes('Fruit A'),
+        'HTML export renders Markdown pipe tables as styled HTML <table> grids'
+      );
+      const renderedHtmlTable = renderQuestionTextAsHtml(matchTable, (v) => v);
+      assert.ok(renderedHtmlTable.includes('<tbody>') && renderedHtmlTable.includes('Lohardaga'));
     });
 
     await runCase('OpenAPI 1.6.0 exposes SSC endpoints and enforces auth guard', async () => {

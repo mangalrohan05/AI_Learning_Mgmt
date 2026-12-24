@@ -11,6 +11,11 @@ import {
   resolvePoolFilePath,
   SscPoolQuestion,
 } from '../src/services/sscBankService';
+import {
+  hasMarkdownTable,
+  isBrokenTableOrMatchQuestion,
+  normalizeEmbeddedTables,
+} from '../src/lib/sscTableParser';
 import { SscSectionValue, SscTierValue } from '../src/lib/sscConstants';
 
 dotenv.config();
@@ -179,7 +184,12 @@ function isCompleteSelfContainedQuestion(
 
   const lower = stemClean.toLowerCase();
 
-  // Reject visual / missing diagram / chart / table questions
+  // Reject truncated or broken table / match-the-columns scrapes upfront
+  if (isBrokenTableOrMatchQuestion(stemRaw, stemClean)) {
+    return false;
+  }
+
+  // Reject visual / missing diagram / chart / unextractable table questions
   const visualPhrases = [
     'given figure',
     'following figure',
@@ -200,9 +210,6 @@ function isCompleteSelfContainedQuestion(
     'positions of a dice',
     'positions of this dice',
     'same dice are shown',
-    'given table',
-    'following table',
-    'table below',
     'bar graph',
     'pie chart',
     'pie-chart',
@@ -215,6 +222,11 @@ function isCompleteSelfContainedQuestion(
     'adjoining figure',
   ];
   if (visualPhrases.some((p) => lower.includes(p))) return false;
+
+  const tableVisualPhrases = ['given table', 'following table', 'table below', 'below table'];
+  if (!hasMarkdownTable(stemClean) && tableVisualPhrases.some((p) => lower.includes(p))) {
+    return false;
+  }
 
   // Reject passage/cloze questions that lack an embedded paragraph
   if (
@@ -512,7 +524,7 @@ async function run() {
           rawStem
         );
         const rawOpts = q.options.map((o: any) => String(o?.text ?? o ?? ''));
-        const cleanStem = normalizeMathAndText(rawStem, quoteTargets);
+        const cleanStem = normalizeEmbeddedTables(normalizeMathAndText(rawStem, quoteTargets));
         const cleanOpts = rawOpts.map((o: string) => normalizeMathAndText(o, false));
         const conceptTag = q.concept ? String(q.concept).trim() : null;
 
@@ -573,9 +585,11 @@ async function run() {
         const optEn = r.options?.en || (Array.isArray(r.options) ? r.options : []);
         if (!Array.isArray(optEn) || optEn.length !== 4) continue;
 
-        const cleanStem = normalizeMathAndText(
-          stemRaw,
-          /\b(?:highlighted|bold|underlined|bracketed)\b/i.test(stemRaw)
+        const cleanStem = normalizeEmbeddedTables(
+          normalizeMathAndText(
+            stemRaw,
+            /\b(?:highlighted|bold|underlined|bracketed)\b/i.test(stemRaw)
+          )
         );
         const rawOptStrs = optEn.map((o: any) => String(o));
         const cleanOpts = rawOptStrs.map((o: string) => normalizeMathAndText(o, false));
