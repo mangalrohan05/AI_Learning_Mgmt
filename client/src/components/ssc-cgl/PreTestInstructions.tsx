@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PaletteStatusBadge } from '@/components/ssc-cgl/PaletteStatusBadge';
-import type { SscSection, SscTestMode, SscTier } from '@/lib/api';
+import type { SscEnglishFocus, SscSection, SscTestMode, SscTier } from '@/lib/api';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -18,6 +18,7 @@ interface PreTestInstructionsProps {
   tier: SscTier;
   mode: SscTestMode;
   targetSection?: SscSection;
+  englishFocus?: SscEnglishFocus;
   candidateName: string;
   starting: boolean;
   onCancel: () => void;
@@ -36,6 +37,7 @@ export function PreTestInstructions({
   tier,
   mode,
   targetSection,
+  englishFocus,
   candidateName,
   starting,
   onCancel,
@@ -49,7 +51,11 @@ export function PreTestInstructions({
     mode === 'DEST_TYPING'
       ? 'SSC CGL Tier 2 — Section III Module 2: Data Entry Speed Test (DEST)'
       : mode === 'SECTIONAL' && targetSection
-        ? `SSC CGL ${isTier1 ? 'Tier 1' : 'Tier 2'} Sectional Drill — ${SECTION_LABELS[targetSection]}`
+        ? `SSC CGL ${isTier1 ? 'Tier 1' : 'Tier 2'} ${
+            targetSection === 'ENGLISH' && englishFocus === 'PASSAGE_ONLY'
+              ? 'Passage Drill — Comprehension Sets'
+              : `Sectional Drill — ${SECTION_LABELS[targetSection]}`
+          }`
         : isTier1
           ? 'SSC CGL Tier 1 — Combined Graduate Level Computer Based Exam'
           : 'SSC CGL Tier 2 — Paper-I Computer Based Exam';
@@ -192,10 +198,26 @@ export function PreTestInstructions({
               </div>
             ) : mode === 'SECTIONAL' && targetSection ? (
               <div className="rounded-lg border border-slate-200 p-4 text-sm space-y-2 bg-slate-50">
-                <p className="font-bold text-slate-900">Sectional Quick Drill: {SECTION_LABELS[targetSection]}</p>
+                <p className="font-bold text-slate-900">
+                  {targetSection === 'ENGLISH' && englishFocus === 'PASSAGE_ONLY'
+                    ? 'Comprehension Passage Drill (Linked Set)'
+                    : targetSection === 'ENGLISH' && englishFocus === 'STANDALONE_ONLY'
+                      ? 'English Grammar & Vocabulary Drill'
+                      : `Sectional Quick Drill: ${SECTION_LABELS[targetSection]}`}
+                </p>
                 <p>
-                  Questions: <strong>{targetSection === 'COMPUTER' ? 20 : 25}</strong> random PYQs ·{' '}
-                  Marking: <strong>+{isTier1 ? '2.00' : '3.00'} correct</strong> /{' '}
+                  Questions:{' '}
+                  <strong>
+                    {targetSection === 'ENGLISH' && englishFocus === 'PASSAGE_ONLY'
+                      ? 5
+                      : targetSection === 'COMPUTER'
+                        ? 20
+                        : 25}
+                  </strong>{' '}
+                  {targetSection === 'ENGLISH' && englishFocus === 'PASSAGE_ONLY'
+                    ? 'linked comprehension questions'
+                    : 'random PYQs'}{' '}
+                  · Marking: <strong>+{isTier1 ? '2.00' : '3.00'} correct</strong> /{' '}
                   <strong className="text-red-700">-{isTier1 ? '0.50' : '1.00'} wrong</strong>.
                 </p>
               </div>

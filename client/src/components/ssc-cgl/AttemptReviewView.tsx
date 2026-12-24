@@ -347,9 +347,25 @@ export function AttemptReviewView({ review }: { review: SscAttemptReviewResponse
                       </div>
                     </div>
 
-                    <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
-                      {sol.questionText}
-                    </p>
+                    {sol.passageText ? (
+                      <div className="space-y-2.5">
+                        <details className="rounded-lg border border-border bg-muted/35 p-3 text-xs">
+                          <summary className="cursor-pointer font-semibold text-foreground select-none">
+                            {sol.topicTag || 'Comprehension Passage'} (click to read passage)
+                          </summary>
+                          <p className="mt-2 leading-relaxed text-muted-foreground whitespace-pre-wrap">
+                            {sol.passageText}
+                          </p>
+                        </details>
+                        <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
+                          {sol.passagePrompt || sol.questionText}
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
+                        {sol.questionText}
+                      </p>
+                    )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {sol.options.map((opt, idx) => {

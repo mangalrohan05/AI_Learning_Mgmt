@@ -7,6 +7,8 @@ import { prisma } from '../lib/prisma';
 import { SscSectionValue, SscTierValue } from '../lib/sscConstants';
 import { logger } from '../lib/logger';
 
+export type SscEnglishFocus = 'MIXED' | 'STANDALONE_ONLY' | 'PASSAGE_ONLY';
+
 export interface SscPoolQuestion {
   id: string;
   contentHash: string;
@@ -22,6 +24,9 @@ export interface SscPoolQuestion {
   explanation?: string | null;
   sourceFile?: string | null;
   topicTag?: string | null;
+  passageId?: string | null;
+  passageText?: string | null;
+  passagePrompt?: string | null;
 }
 
 export interface SanitizedSscQuestion {
@@ -34,6 +39,87 @@ export interface SanitizedSscQuestion {
   imageUrl?: string | null;
   options: [string, string, string, string];
   topicTag?: string | null;
+  passageId?: string | null;
+  passageText?: string | null;
+  passagePrompt?: string | null;
+}
+
+export interface ParsedPassageMeta {
+  passageId: string;
+  passageText: string;
+  passagePrompt: string;
+  topicTag: 'Cloze Passage' | 'Reading Comprehension';
+  orderHint: number;
+}
+
+export function cleanPdfLigatures(text: string): string {
+  return String(text || '')
+    .replace(/\uFB00/g, 'ff')
+    .replace(/\uFB01/g, 'fi')
+    .replace(/\uFB02/g, 'fl')
+    .replace(/\uFB03/g, 'ffi')
+    .replace(/\uFB04/g, 'ffl')
+    .replace(/\bfi\s+ll\b/gi, 'fill')
+    .replace(/\bfi\s+sh\b/gi, 'fish')
+    .replace(/\bfi\s+rst\b/gi, 'first')
+    .replace(/\bfi\s+nd\b/gi, 'find')
+    .replace(/\bfi\s+ve\b/gi, 'five');
+}
+
+/**
+ * Splits a self-contained English Cloze or Reading Comprehension question into a shared
+ * `passageId` + `passageText` and per-question `passagePrompt` so sets stay grouped and aligned.
+ */
+export function parseEnglishPassageQuestion(
+  questionText: string,
+  section: SscSectionValue
+): ParsedPassageMeta | null {
+  if (section !== 'ENGLISH') return null;
+  const cleaned = cleanPdfLigatures(questionText).trim();
+  if (cleaned.length < 240) return null;
+
+  // Pattern 1: Cloze passage ("Comprehension:\nIn the following passage ... \n\nSelect the most appropriate...")
+  const clozeMatch = cleaned.match(
+    /^(?:Comprehension:\s*\n?)?(In the following passage[\s\S]{150,}?)\n+\s*((?:Select|Fill|Choose|Identify)[\s\S]*?(?:blank(?:\s*no\.?)?\s*\d+|most appropriate option)[^\n]*\.?)\s*$/i
+  );
+  if (clozeMatch) {
+    const passageBody = clozeMatch[1]!.replace(/\s*\n\s*/g, ' ').replace(/[ \t]+/g, ' ').trim();
+    const promptBody = clozeMatch[2]!.trim();
+    const orderMatch = promptBody.match(/blank\s*(?:no\.?\s*)?(\d+)/i);
+    const hash = crypto
+      .createHash('sha256')
+      .update(passageBody.toLowerCase().replace(/\s+/g, ' '))
+      .digest('hex');
+    return {
+      passageId: `psg_${hash.slice(0, 12)}`,
+      passageText: passageBody,
+      passagePrompt: promptBody,
+      topicTag: 'Cloze Passage',
+      orderHint: orderMatch ? Number(orderMatch[1]) : 99,
+    };
+  }
+
+  // Pattern 2: Reading Comprehension ("Read the following/given passage ...:\n<passage>\n\n<question>")
+  const rcMatch = cleaned.match(
+    /^(?:Comprehension:\s*\n?)?Read the (?:following|given) passage[^\n:]*:\s*\n?([\s\S]{200,}?)\n{2,}\s*([^\n]+)\s*$/i
+  );
+  if (rcMatch) {
+    const passageBody = rcMatch[1]!.replace(/\s*\n\s*/g, ' ').replace(/[ \t]+/g, ' ').trim();
+    const promptBody = rcMatch[2]!.trim();
+    const hash = crypto
+      .createHash('sha256')
+      .update(passageBody.toLowerCase().replace(/\s+/g, ' '))
+      .digest('hex');
+    return {
+      passageId: `psg_${hash.slice(0, 12)}`,
+      passageText: passageBody,
+      passagePrompt: promptBody,
+      topicTag: 'Reading Comprehension',
+      orderHint: 99,
+    };
+  }
+
+  return null;
 }
 
 export interface DrawnPaperSection {
@@ -98,6 +184,9 @@ export class SscBankService {
   private allQuestions: SscPoolQuestion[] = [];
   private byId = new Map<string, SscPoolQuestion>();
   private bySection = new Map<SscSectionValue, SscPoolQuestion[]>();
+  private englishStandalone: SscPoolQuestion[] = [];
+  private englishPassageSets = new Map<string, SscPoolQuestion[]>();
+  private englishPassageOrderHint = new Map<string, number>();
   private loaded = false;
   private syncedToDb = false;
 
@@ -130,6 +219,9 @@ export class SscBankService {
     this.allQuestions = [];
     this.byId.clear();
     this.bySection.clear();
+    this.englishStandalone = [];
+    this.englishPassageSets.clear();
+    this.englishPassageOrderHint.clear();
     for (const s of VALID_SECTIONS) this.bySection.set(s, []);
 
     const seenHashes = new Set<string>();
@@ -142,21 +234,50 @@ export class SscBankService {
       ) {
         continue;
       }
-      const hash = row.contentHash || computeQuestionHash(row.section, row.questionText, row.options);
+      const cleanStem = cleanPdfLigatures(row.questionText);
+      const hash = row.contentHash || computeQuestionHash(row.section, cleanStem, row.options);
       if (seenHashes.has(hash)) continue;
       seenHashes.add(hash);
 
+      const passageMeta = parseEnglishPassageQuestion(cleanStem, row.section);
       const normalized: SscPoolQuestion = {
         ...row,
+        questionText: cleanStem,
         id: row.id || `sscq_${hash.slice(0, 16)}`,
         contentHash: hash,
         correctOptionIndex: Math.min(3, Math.max(0, Number(row.correctOptionIndex) || 0)),
+        topicTag: passageMeta?.topicTag || row.topicTag || null,
+        passageId: passageMeta?.passageId || row.passageId || null,
+        passageText: passageMeta?.passageText || row.passageText || null,
+        passagePrompt: passageMeta?.passagePrompt || row.passagePrompt || null,
       };
 
       this.allQuestions.push(normalized);
       this.byId.set(normalized.id, normalized);
       this.bySection.get(normalized.section)!.push(normalized);
+
+      if (normalized.section === 'ENGLISH') {
+        if (normalized.passageId) {
+          this.englishPassageOrderHint.set(normalized.id, passageMeta?.orderHint ?? 99);
+          const group = this.englishPassageSets.get(normalized.passageId) || [];
+          group.push(normalized);
+          this.englishPassageSets.set(normalized.passageId, group);
+        } else {
+          this.englishStandalone.push(normalized);
+        }
+      }
     }
+
+    // Keep questions within each passage set in natural blank/reading order
+    for (const [psgId, group] of this.englishPassageSets.entries()) {
+      group.sort(
+        (a, b) =>
+          (this.englishPassageOrderHint.get(a.id) ?? 99) -
+          (this.englishPassageOrderHint.get(b.id) ?? 99)
+      );
+      this.englishPassageSets.set(psgId, group);
+    }
+
     this.loaded = true;
   }
 
@@ -235,6 +356,9 @@ export class SscBankService {
       imageUrl: q.imageUrl || null,
       options: q.options,
       topicTag: q.topicTag || null,
+      passageId: q.passageId || null,
+      passageText: q.passageText || null,
+      passagePrompt: q.passagePrompt || null,
     };
   }
 
@@ -249,6 +373,10 @@ export class SscBankService {
     };
     const tier1SourceCount = this.allQuestions.filter((q) => q.sourceTier === 'TIER_1').length;
     const tier2SourceCount = this.allQuestions.filter((q) => q.sourceTier === 'TIER_2').length;
+    const passageQuestionsCount = Array.from(this.englishPassageSets.values()).reduce(
+      (sum, arr) => sum + arr.length,
+      0
+    );
     const sampleOnly = this.allQuestions.some((q) =>
       String(q.sourceFile || '').includes('starter-pyq-bank')
     );
@@ -256,6 +384,11 @@ export class SscBankService {
     return {
       totalQuestions: this.allQuestions.length,
       bySection: bySectionCounts,
+      englishBreakdown: {
+        standalone: this.englishStandalone.length,
+        passageQuestions: passageQuestionsCount,
+        passageSets: this.englishPassageSets.size,
+      },
       bySourceTier: {
         TIER_1: tier1SourceCount,
         TIER_2: tier2SourceCount,
@@ -277,9 +410,92 @@ export class SscBankService {
     };
   }
 
+  private pickUnseenFirstItems(
+    bucket: SscPoolQuestion[],
+    count: number,
+    options: {
+      preferredTier?: SscTierValue;
+      seenIds: Set<string>;
+      unseenFirst: boolean;
+      excludeIds?: Set<string>;
+    }
+  ): SscPoolQuestion[] {
+    const filtered = bucket.filter((q) => !options.excludeIds?.has(q.id));
+    if (filtered.length === 0 || count <= 0) return [];
+
+    const picked: SscPoolQuestion[] = [];
+    const usedIds = new Set<string>();
+
+    const takeFrom = (candidates: SscPoolQuestion[]) => {
+      if (picked.length >= count) return;
+      const shuffled = fisherYatesShuffle(candidates);
+      for (const item of shuffled) {
+        if (picked.length >= count) break;
+        if (usedIds.has(item.id)) continue;
+        usedIds.add(item.id);
+        picked.push(item);
+      }
+    };
+
+    const preferredMatch = options.preferredTier
+      ? filtered.filter((q) => q.sourceTier === options.preferredTier)
+      : filtered;
+    const crossTierMatch = options.preferredTier
+      ? filtered.filter((q) => q.sourceTier !== options.preferredTier)
+      : [];
+
+    if (options.unseenFirst) {
+      takeFrom(preferredMatch.filter((q) => !options.seenIds.has(q.id)));
+      takeFrom(crossTierMatch.filter((q) => !options.seenIds.has(q.id)));
+      takeFrom(preferredMatch.filter((q) => options.seenIds.has(q.id)));
+      takeFrom(crossTierMatch.filter((q) => options.seenIds.has(q.id)));
+    } else {
+      takeFrom(preferredMatch);
+      takeFrom(crossTierMatch);
+    }
+
+    return picked;
+  }
+
+  private pickPassageSets(
+    maxQuestions: number,
+    options: {
+      seenIds: Set<string>;
+      unseenFirst: boolean;
+      excludeIds?: Set<string>;
+    }
+  ): SscPoolQuestion[] {
+    if (maxQuestions <= 0 || this.englishPassageSets.size === 0) return [];
+
+    const validSets = Array.from(this.englishPassageSets.values())
+      .map((grp) => grp.filter((q) => !options.excludeIds?.has(q.id)))
+      .filter((grp) => grp.length > 0 && grp.length <= maxQuestions);
+
+    if (validSets.length === 0) return [];
+
+    const unseenSets = fisherYatesShuffle(
+      validSets.filter((grp) => grp.every((q) => !options.seenIds.has(q.id)))
+    );
+    const seenSets = fisherYatesShuffle(
+      validSets.filter((grp) => grp.some((q) => options.seenIds.has(q.id)))
+    );
+    const orderedSets = options.unseenFirst ? [...unseenSets, ...seenSets] : fisherYatesShuffle(validSets);
+
+    const out: SscPoolQuestion[] = [];
+    for (const setGroup of orderedSets) {
+      if (out.length + setGroup.length > maxQuestions) continue;
+      out.push(...setGroup);
+      if (out.length >= maxQuestions) break;
+    }
+    return out;
+  }
+
   /**
-   * Randomly draws up to `count` unique questions from the entire ingested section pool.
-   * Prioritizes preferred tier & unseen questions before shuffling seen items so repeats stay minimal.
+   * Randomly draws up to `count` unique questions from the ingested section pool.
+   * For ENGLISH, segregates standalone items from cohesive linked comprehension passage sets:
+   * - STANDALONE_ONLY: grammar/vocab/para-jumble/idioms only (zero passages)
+   * - PASSAGE_ONLY: complete cohesive passage sets in blank/question order
+   * - MIXED (default): standalone items first + 1 linked 5-question passage set at the end (authentic SSC CGL)
    */
   public sampleSectionQuestions(options: {
     section: SscSectionValue;
@@ -288,48 +504,78 @@ export class SscBankService {
     seenIds?: Set<string>;
     unseenFirst?: boolean;
     excludeIds?: Set<string>;
+    englishFocus?: SscEnglishFocus;
   }): SscPoolQuestion[] {
     this.loadFromDisk();
-    const fullBucket = (this.bySection.get(options.section) || []).filter(
-      (q) => !options.excludeIds?.has(q.id)
-    );
-    if (fullBucket.length === 0) return [];
-
     const seen = options.seenIds || new Set<string>();
     const unseenFirst = options.unseenFirst !== false;
 
-    const picked: SscPoolQuestion[] = [];
-    const usedIds = new Set<string>();
+    if (options.section === 'ENGLISH') {
+      const focus: SscEnglishFocus = options.englishFocus || 'MIXED';
+      const exclude = new Set<string>(options.excludeIds || []);
 
-    const takeFrom = (candidates: SscPoolQuestion[]) => {
-      if (picked.length >= options.count) return;
-      const shuffled = fisherYatesShuffle(candidates);
-      for (const item of shuffled) {
-        if (picked.length >= options.count) break;
-        if (usedIds.has(item.id)) continue;
-        usedIds.add(item.id);
-        picked.push(item);
+      if (focus === 'STANDALONE_ONLY') {
+        return this.pickUnseenFirstItems(this.englishStandalone, options.count, {
+          preferredTier: options.preferredTier,
+          seenIds: seen,
+          unseenFirst,
+          excludeIds: exclude,
+        });
       }
-    };
 
-    const preferredMatch = options.preferredTier
-      ? fullBucket.filter((q) => q.sourceTier === options.preferredTier)
-      : fullBucket;
-    const crossTierMatch = options.preferredTier
-      ? fullBucket.filter((q) => q.sourceTier !== options.preferredTier)
-      : [];
+      if (focus === 'PASSAGE_ONLY') {
+        return this.pickPassageSets(options.count, {
+          seenIds: seen,
+          unseenFirst,
+          excludeIds: exclude,
+        });
+      }
 
-    if (unseenFirst) {
-      takeFrom(preferredMatch.filter((q) => !seen.has(q.id)));
-      takeFrom(crossTierMatch.filter((q) => !seen.has(q.id)));
-      takeFrom(preferredMatch.filter((q) => seen.has(q.id)));
-      takeFrom(crossTierMatch.filter((q) => seen.has(q.id)));
-    } else {
-      takeFrom(preferredMatch);
-      takeFrom(crossTierMatch);
+      // MIXED authentic SSC CGL layout: standalone items first, 1 complete passage set (5 Qs) at the end
+      let passageBlock: SscPoolQuestion[] = [];
+      if (options.count >= 15 && this.englishPassageSets.size > 0) {
+        passageBlock = this.pickPassageSets(5, {
+          seenIds: seen,
+          unseenFirst,
+          excludeIds: exclude,
+        });
+        for (const q of passageBlock) exclude.add(q.id);
+      }
+
+      const standaloneTarget = Math.max(0, options.count - passageBlock.length);
+      const standaloneItems = this.pickUnseenFirstItems(this.englishStandalone, standaloneTarget, {
+        preferredTier: options.preferredTier,
+        seenIds: seen,
+        unseenFirst,
+        excludeIds: exclude,
+      });
+
+      const combined = [...standaloneItems, ...passageBlock];
+      // Safety top-up if pool was almost exhausted by excludeIds
+      if (combined.length < options.count) {
+        for (const q of combined) exclude.add(q.id);
+        const topUp = this.pickUnseenFirstItems(
+          this.bySection.get('ENGLISH') || [],
+          options.count - combined.length,
+          {
+            preferredTier: options.preferredTier,
+            seenIds: seen,
+            unseenFirst,
+            excludeIds: exclude,
+          }
+        );
+        return [...combined, ...topUp];
+      }
+      return combined;
     }
 
-    return picked;
+    const fullBucket = this.bySection.get(options.section) || [];
+    return this.pickUnseenFirstItems(fullBucket, options.count, {
+      preferredTier: options.preferredTier,
+      seenIds: seen,
+      unseenFirst,
+      excludeIds: options.excludeIds,
+    });
   }
 
   /**

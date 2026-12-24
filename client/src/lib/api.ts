@@ -1117,6 +1117,7 @@ export const api = {
       tier: SscTier;
       mode?: SscTestMode;
       targetSection?: SscSection;
+      englishFocus?: SscEnglishFocus;
       unseenFirst?: boolean;
       resumeExisting?: boolean;
     }
@@ -1212,6 +1213,7 @@ export type SscSection =
   | 'ENGLISH'
   | 'COMPUTER';
 export type SscTestMode = 'RANDOM_FULL' | 'SECTIONAL' | 'DEST_TYPING';
+export type SscEnglishFocus = 'MIXED' | 'STANDALONE_ONLY' | 'PASSAGE_ONLY';
 export type SscAttemptStatus =
   | 'IN_PROGRESS'
   | 'COMPLETED'
@@ -1227,6 +1229,11 @@ export type SscPaletteState =
 export interface SscPoolStats {
   totalQuestions: number;
   bySection: Record<SscSection, number>;
+  englishBreakdown?: {
+    standalone: number;
+    passageQuestions: number;
+    passageSets: number;
+  };
   bySourceTier: { TIER_1: number; TIER_2: number };
   tier1TargetCount: number;
   tier2TargetCount: number;
@@ -1320,6 +1327,9 @@ export interface SscSanitizedQuestion {
   imageUrl?: string | null;
   options: [string, string, string, string];
   topicTag?: string | null;
+  passageId?: string | null;
+  passageText?: string | null;
+  passagePrompt?: string | null;
 }
 
 export interface SscDrawnPaperSection {
@@ -1438,6 +1448,9 @@ export interface SscAttemptReviewResponse {
     examYear: number | null;
     shiftLabel: string | null;
     topicTag: string | null;
+    passageId?: string | null;
+    passageText?: string | null;
+    passagePrompt?: string | null;
   }[];
   timeInsights?: {
     fastCorrectCount: number;

@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAppAuth } from '@/components/auth/guest-auth-provider';
-import { api, SscDashboardResponse, SscSection, SscTestMode, SscTier } from '@/lib/api';
+import { api, SscDashboardResponse, SscEnglishFocus, SscSection, SscTestMode, SscTier } from '@/lib/api';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -95,13 +95,19 @@ export default function SscCglPrepPage() {
     }
   }
 
-  function launchExam(tier: SscTier, mode: SscTestMode, targetSection?: SscSection) {
+  function launchExam(
+    tier: SscTier,
+    mode: SscTestMode,
+    targetSection?: SscSection,
+    englishFocus?: SscEnglishFocus
+  ) {
     const params = new URLSearchParams({
       tier,
       mode,
       unseenFirst: unseenFirst ? '1' : '0',
     });
     if (targetSection) params.set('section', targetSection);
+    if (englishFocus) params.set('englishFocus', englishFocus);
     router.push(`/dashboard/ssc-cgl/exam/launch?${params.toString()}`);
   }
 
@@ -153,6 +159,12 @@ export default function SscCglPrepPage() {
               <p className="text-[11px] text-muted-foreground">
                 R:{pool.bySection.REASONING} · Q:{pool.bySection.QUANT} · E:{pool.bySection.ENGLISH} · GA:{pool.bySection.GENERAL_AWARENESS} · Comp:{pool.bySection.COMPUTER}
               </p>
+              {pool.englishBreakdown && (
+                <p className="text-[10.5px] text-muted-foreground">
+                  English split: {pool.englishBreakdown.standalone} standalone +{' '}
+                  {pool.englishBreakdown.passageQuestions} passage Qs ({pool.englishBreakdown.passageSets} linked sets)
+                </p>
+              )}
               {pool.isStarterBank && (
                 <p className="text-[10.5px] text-amber-600 dark:text-amber-400">
                   Running on starter PYQ set — ingest local PYQs anytime via `npm run ingest:ssc`
@@ -481,15 +493,53 @@ export default function SscCglPrepPage() {
                         {opt.count} Qs · {opt.minutes} min · +2 / -0.5
                       </p>
                     </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => launchExam('TIER_1', 'SECTIONAL', opt.section)}
-                      className="w-full text-xs"
-                    >
-                      Launch {opt.label.split(' ')[0]} Drill
-                    </Button>
+                    {opt.section === 'ENGLISH' ? (
+                      <div className="space-y-1.5">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => launchExam('TIER_1', 'SECTIONAL', 'ENGLISH', 'MIXED')}
+                          className="w-full text-xs"
+                        >
+                          Mixed English (20 + 5 Passage)
+                        </Button>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() =>
+                              launchExam('TIER_1', 'SECTIONAL', 'ENGLISH', 'STANDALONE_ONLY')
+                            }
+                            className="h-7 text-[11px] border border-border/70 px-1.5"
+                          >
+                            Grammar (25)
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() =>
+                              launchExam('TIER_1', 'SECTIONAL', 'ENGLISH', 'PASSAGE_ONLY')
+                            }
+                            className="h-7 text-[11px] border border-border/70 px-1.5"
+                          >
+                            Passages (5)
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => launchExam('TIER_1', 'SECTIONAL', opt.section)}
+                        className="w-full text-xs"
+                      >
+                        Launch {opt.label.split(' ')[0]} Drill
+                      </Button>
+                    )}
                   </Card>
                 ))}
               </div>

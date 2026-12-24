@@ -22,6 +22,7 @@ import {
   DrawnPaperSection,
   SanitizedSscQuestion,
   sscBankService,
+  SscEnglishFocus,
 } from './sscBankService';
 import { sscCutoffService } from './sscCutoffService';
 
@@ -29,6 +30,7 @@ export interface StartSscAttemptInput {
   tier: SscTierValue;
   mode?: SscTestModeValue;
   targetSection?: SscSectionValue;
+  englishFocus?: SscEnglishFocus;
   unseenFirst?: boolean;
   resumeExisting?: boolean;
 }
@@ -239,19 +241,33 @@ export class SscExamService {
       const targetSec: SscSectionValue = input.targetSection || 'QUANT';
       const marksPositive = input.tier === 'TIER_2' ? 3 : 2;
       const marksNegative = input.tier === 'TIER_2' ? 1 : 0.5;
+      const isPassageOnly = targetSec === 'ENGLISH' && input.englishFocus === 'PASSAGE_ONLY';
+      const isStandaloneOnly =
+        targetSec === 'ENGLISH' && input.englishFocus === 'STANDALONE_ONLY';
+      const qCount = isPassageOnly ? 5 : targetSec === 'COMPUTER' ? 20 : 25;
+      const moduleLabel = isPassageOnly
+        ? 'Comprehension Passage Drill (Linked Set)'
+        : isStandaloneOnly
+          ? 'English Grammar & Vocabulary Drill'
+          : `Sectional Quick Drill: ${SECTION_LABELS[targetSec]}`;
+
       blueprints = [
         {
           key: `DRILL_${targetSec}`,
-          label: SECTION_LABELS[targetSec],
+          label: isPassageOnly ? 'Comprehension Passages' : SECTION_LABELS[targetSec],
           section: targetSec,
-          moduleName: `Sectional Quick Drill: ${SECTION_LABELS[targetSec]}`,
-          questionCount: targetSec === 'COMPUTER' ? 20 : 25,
+          moduleName: moduleLabel,
+          questionCount: qCount,
           marksPositive,
           marksNegative,
           sectionTimeSeconds: null,
         },
       ];
-      title = `${input.tier === 'TIER_2' ? 'Tier 2' : 'Tier 1'} Drill — ${SECTION_LABELS[targetSec]}`;
+      title = isPassageOnly
+        ? `${input.tier === 'TIER_2' ? 'Tier 2' : 'Tier 1'} Drill — Comprehension Passages`
+        : isStandaloneOnly
+          ? `${input.tier === 'TIER_2' ? 'Tier 2' : 'Tier 1'} Drill — English (Grammar & Vocab)`
+          : `${input.tier === 'TIER_2' ? 'Tier 2' : 'Tier 1'} Drill — ${SECTION_LABELS[targetSec]}`;
     } else if (input.tier === 'TIER_1') {
       blueprints = TIER_1_BLUEPRINT;
       title = `SSC CGL Tier 1 Mock (${now.toLocaleDateString('en-IN')})`;
@@ -290,6 +306,7 @@ export class SscExamService {
         seenIds,
         unseenFirst,
         excludeIds,
+        englishFocus: bp.section === 'ENGLISH' ? input.englishFocus : undefined,
       });
 
       for (const q of picked) excludeIds.add(q.id);
@@ -716,6 +733,9 @@ export class SscExamService {
         examYear: q?.examYear || null,
         shiftLabel: q?.shiftLabel || null,
         topicTag: q?.topicTag || null,
+        passageId: q?.passageId || null,
+        passageText: q?.passageText || null,
+        passagePrompt: q?.passagePrompt || null,
       };
     });
 

@@ -610,6 +610,46 @@ async function main() {
       assert.equal(parsed.length, 1);
       assert.equal(parsed[0]!.correctOptionIndex, 1);
       assert.equal(parsed[0]!.options[1], '30');
+
+      // Verify English passage segregation (MIXED vs STANDALONE_ONLY vs PASSAGE_ONLY)
+      assert.ok(
+        stats.englishBreakdown.passageSets >= 4,
+        `Expected >= 4 cohesive passage sets, got ${stats.englishBreakdown.passageSets}`
+      );
+      const standaloneEng = sscBankService.sampleSectionQuestions({
+        section: 'ENGLISH',
+        count: 25,
+        englishFocus: 'STANDALONE_ONLY',
+      });
+      assert.equal(standaloneEng.length, 25);
+      assert.ok(
+        standaloneEng.every((q) => !q.passageId),
+        'STANDALONE_ONLY must not draw passage questions'
+      );
+
+      const passageOnly = sscBankService.sampleSectionQuestions({
+        section: 'ENGLISH',
+        count: 5,
+        englishFocus: 'PASSAGE_ONLY',
+      });
+      assert.equal(passageOnly.length, 5);
+      const drawnPassageIds = new Set(passageOnly.map((q) => q.passageId));
+      assert.equal(drawnPassageIds.size, 1, 'PASSAGE_ONLY must draw a single cohesive passage set');
+      assert.ok(passageOnly[0]?.passageText && passageOnly[0]?.passagePrompt);
+
+      const mixedEng = sscBankService.sampleSectionQuestions({
+        section: 'ENGLISH',
+        count: 25,
+        englishFocus: 'MIXED',
+      });
+      assert.equal(mixedEng.length, 25);
+      assert.ok(
+        mixedEng.slice(0, 20).every((q) => !q.passageId),
+        'Leading 20 MIXED English questions must be standalone grammar/vocab items'
+      );
+      const tailPassageIds = new Set(mixedEng.slice(20).map((q) => q.passageId));
+      assert.equal(tailPassageIds.size, 1, 'Trailing 5 MIXED questions must belong to 1 passage set');
+      assert.ok(Boolean(mixedEng[20]?.passageId));
     });
 
     await runCase('SSC auto-marking enforces Tier 1 (+2/-0.5), Tier 2 (+3/-1) & Violet-only trap', () => {

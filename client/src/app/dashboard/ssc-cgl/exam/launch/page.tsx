@@ -3,7 +3,7 @@
 import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAppAuth } from '@/components/auth/guest-auth-provider';
-import { api, SscSection, SscTestMode, SscTier } from '@/lib/api';
+import { api, SscEnglishFocus, SscSection, SscTestMode, SscTier } from '@/lib/api';
 import { PreTestInstructions } from '@/components/ssc-cgl/PreTestInstructions';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -20,6 +20,12 @@ function LaunchInner() {
     modeParam === 'SECTIONAL' || modeParam === 'DEST_TYPING' ? modeParam : 'RANDOM_FULL'
   ) as SscTestMode;
   const sectionParam = params.get('section') as SscSection | null;
+  const focusParam = params.get('englishFocus');
+  const englishFocus = (
+    focusParam === 'STANDALONE_ONLY' || focusParam === 'PASSAGE_ONLY'
+      ? focusParam
+      : undefined
+  ) as SscEnglishFocus | undefined;
   const unseenFirst = params.get('unseenFirst') !== '0';
 
   const candidateName = user?.firstName || user?.fullName || 'Candidate';
@@ -40,6 +46,7 @@ function LaunchInner() {
         tier,
         mode,
         targetSection: sectionParam || undefined,
+        englishFocus,
         unseenFirst,
         resumeExisting: false,
       });
@@ -56,6 +63,7 @@ function LaunchInner() {
       tier={tier}
       mode={mode}
       targetSection={sectionParam || undefined}
+      englishFocus={englishFocus}
       candidateName={candidateName}
       starting={starting}
       onCancel={() => router.push('/dashboard/ssc-cgl')}

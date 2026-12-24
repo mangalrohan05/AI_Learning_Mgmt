@@ -1,10 +1,13 @@
 import fs from 'fs';
 import fsPromises from 'fs/promises';
 import path from 'path';
+import { pathToFileURL } from 'url';
 import dotenv from 'dotenv';
 import { prisma } from '../src/lib/prisma';
 import {
+  cleanPdfLigatures,
   computeQuestionHash,
+  parseEnglishPassageQuestion,
   resolvePoolFilePath,
   SscPoolQuestion,
 } from '../src/services/sscBankService';
@@ -28,7 +31,7 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 function normalizeMathAndText(raw: string, quoteInlineBold = false): string {
-  let s = String(raw || '')
+  let s = cleanPdfLigatures(String(raw || ''))
     .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\u200B-\u200D\uFEFF]/g, '')
     // Decode common HTML entities and preserve underlined/bolded target spans
     .replace(/&nbsp;/gi, ' ')
@@ -267,6 +270,141 @@ function extractYearFromTitle(text: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
+async function extract2025RcPassage(): Promise<SscPoolQuestion[]> {
+  const candidates = [
+    path.resolve(process.cwd(), '../pyq/2025.pdf'),
+    path.resolve(process.cwd(), 'pyq/2025.pdf'),
+  ];
+  const pdfPath = candidates.find((p) => fs.existsSync(p));
+  if (!pdfPath) return [];
+
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const workerPath = require.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(workerPath).href;
+  const fontsPath = path.resolve(path.dirname(workerPath), '../../standard_fonts');
+  const data = new Uint8Array(await fsPromises.readFile(pdfPath));
+  const doc = await pdfjs.getDocument({
+    data,
+    standardFontDataUrl: pathToFileURL(fontsPath).href + '/',
+  }).promise;
+
+  const lines: string[] = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p);
+    const tc = await page.getTextContent();
+    const byY = new Map<number, { x: number; s: string }[]>();
+    for (const it of tc.items as any[]) {
+      const s = String(it.str || '').trim();
+      if (!s) continue;
+      const y = Math.round(it.transform[5] / 3) * 3;
+      const arr = byY.get(y) || [];
+      arr.push({ x: Number(it.transform[4]), s });
+      byY.set(y, arr);
+    }
+    const ys = Array.from(byY.keys()).sort((a, b) => b - a);
+    for (const y of ys) {
+      lines.push(
+        byY
+          .get(y)!
+          .sort((a, b) => a.x - b.x)
+          .map((i) => i.s)
+          .join(' ')
+      );
+    }
+  }
+
+  // Locate the English Reading Comprehension block (Que. 96 .. Que. 100)
+  const startIdx = lines.findIndex((l) => /^Que\.\s*96\b/i.test(l) && /passage/i.test(l));
+  if (startIdx < 0) return [];
+
+  const rcLines = lines.slice(startIdx);
+  const fullBlock = rcLines.join('\n');
+  const q96Match = fullBlock.match(
+    /Que\.\s*96\s+(Read the following passage[^\n:]*:[\s\S]+?)(?=How does social media|1\.\s)/i
+  );
+  if (!q96Match) return [];
+
+  // Split passage paragraphs from Q96's specific question sentence cleanly
+  const passageAndQ96 = rcLines
+    .slice(0, rcLines.findIndex((l) => /^1\.\s+Promoting/i.test(l)))
+    .join('\n')
+    .replace(/^Que\.\s*96\s+/i, '')
+    .trim();
+  const splitIdx = passageAndQ96.lastIndexOf('\n');
+  if (splitIdx < 200) return [];
+  const rcHeaderAndBody = passageAndQ96
+    .slice(0, splitIdx)
+    .replace(/\n+/g, ' ')
+    .replace(/[ \t]+/g, ' ')
+    .trim();
+
+  // Parse each question block (Que. 96 .. Que. 100)
+  const blocks: { qNum: number; rawLines: string[] }[] = [];
+  let cur: { qNum: number; rawLines: string[] } | null = null;
+  for (const l of rcLines) {
+    const qm = l.match(/^Que\.\s*(\d+)\s+(.*)$/i);
+    if (qm) {
+      if (cur) blocks.push(cur);
+      cur = { qNum: Number(qm[1]), rawLines: qm[2] ? [qm[2]] : [] };
+      continue;
+    }
+    if (cur) cur.rawLines.push(l);
+  }
+  if (cur) blocks.push(cur);
+
+  const out: SscPoolQuestion[] = [];
+  for (const b of blocks) {
+    if (b.qNum < 96 || b.qNum > 100) continue;
+    const ansLine = b.rawLines.find((l) => /Correct Option\s*-\s*[1-4]/i.test(l));
+    if (!ansLine) continue;
+    const ansIdx = Number(ansLine.match(/([1-4])/)![1]) - 1;
+
+    const opts: string[] = [];
+    const promptLines: string[] = [];
+    for (const l of b.rawLines) {
+      if (/Correct Option\s*-/i.test(l)) continue;
+      const om = l.match(/^([1-4])\.\s+(.+)$/);
+      if (om) {
+        opts.push(cleanPdfLigatures(om[2]!).trim());
+      } else if (opts.length === 0) {
+        promptLines.push(l);
+      } else {
+        opts[opts.length - 1] = `${opts[opts.length - 1]} ${cleanPdfLigatures(l)}`.trim();
+      }
+    }
+
+    const qPrompt =
+      b.qNum === 96
+        ? passageAndQ96.slice(splitIdx + 1).trim()
+        : promptLines.join(' ').replace(/[ \t]+/g, ' ').trim();
+
+    if (!qPrompt || opts.length !== 4) continue;
+    const cleanPrompt = cleanPdfLigatures(qPrompt);
+    const fullStem = `Comprehension:\n${rcHeaderAndBody.replace(
+      /^Read the following passage[^:]*:\s*/i,
+      'Read the following passage and answer the questions based on the passage :\n'
+    )}\n\n${cleanPrompt}`;
+    const optsTuple = opts as [string, string, string, string];
+    const hash = computeQuestionHash('ENGLISH', fullStem, optsTuple);
+
+    out.push({
+      id: `sscq_${hash.slice(0, 16)}`,
+      contentHash: hash,
+      sourceTier: 'TIER_1',
+      section: 'ENGLISH',
+      examYear: 2025,
+      shiftLabel: '12 Sept 2025 Shift 2',
+      questionText: fullStem,
+      options: optsTuple,
+      correctOptionIndex: ansIdx,
+      explanation: null,
+      sourceFile: '2025.pdf',
+      topicTag: 'Reading Comprehension',
+    });
+  }
+  return out;
+}
+
 async function run() {
   const poolFile = resolvePoolFilePath();
 
@@ -280,15 +418,33 @@ async function run() {
     for (const q of existingList) {
       if (
         q.sourceFile &&
-        ['2021.pdf', '2022.pdf', '2023.pdf', '2024.pdf', '2025.pdf'].includes(q.sourceFile) &&
+        ['2021.pdf', '2022.pdf', '2023.pdf', '2024.pdf'].includes(q.sourceFile) &&
         q.questionText.startsWith('Comprehension:') &&
         isCompleteSelfContainedQuestion(q.questionText, q.questionText, q.options, q.options)
       ) {
-        preservedLocalPassageQs.push(q);
+        const cleanedStem = cleanPdfLigatures(q.questionText);
+        const cleanedOpts = q.options.map((o) => cleanPdfLigatures(o)) as [
+          string,
+          string,
+          string,
+          string,
+        ];
+        const newHash = computeQuestionHash(q.section, cleanedStem, cleanedOpts);
+        preservedLocalPassageQs.push({
+          ...q,
+          id: `sscq_${newHash.slice(0, 16)}`,
+          contentHash: newHash,
+          questionText: cleanedStem,
+          options: cleanedOpts,
+        });
       }
     }
   }
-  console.log(`Preserved ${preservedLocalPassageQs.length} full-passage Comprehension Qs from local PDFs.`);
+  const rc2025 = await extract2025RcPassage();
+  preservedLocalPassageQs.push(...rc2025);
+  console.log(
+    `Preserved ${preservedLocalPassageQs.length} full-passage Comprehension/RC Qs from local PDFs (${rc2025.length} from 2025.pdf).`
+  );
 
   // 2. Discover Tier-I & Tier-II official paper paths from akarohitmishra/ssc-all-exam
   console.log('Fetching official SSC-CGL paper index from akarohitmishra/ssc-all-exam...');
@@ -479,16 +635,35 @@ async function run() {
     }
   }
 
-  const finalBank = Array.from(dedup.values());
+  const finalBank = Array.from(dedup.values()).map((q) => {
+    const passageMeta = parseEnglishPassageQuestion(q.questionText, q.section);
+    if (!passageMeta) return q;
+    return {
+      ...q,
+      topicTag: passageMeta.topicTag,
+      passageId: passageMeta.passageId,
+      passageText: passageMeta.passageText,
+      passagePrompt: passageMeta.passagePrompt,
+    };
+  });
   const countsBySection: Record<string, number> = {};
   const countsByTier: Record<string, number> = {};
+  let englishPassageCount = 0;
+  const passageSetIds = new Set<string>();
   for (const q of finalBank) {
     countsBySection[q.section] = (countsBySection[q.section] || 0) + 1;
     countsByTier[q.sourceTier] = (countsByTier[q.sourceTier] || 0) + 1;
+    if (q.section === 'ENGLISH' && q.passageId) {
+      englishPassageCount++;
+      passageSetIds.add(q.passageId);
+    }
   }
 
   console.log(`\nTotal verified complete PYQs: ${finalBank.length}`);
   console.log('By Section:', countsBySection);
+  console.log(
+    `English Segregated: standalone=${(countsBySection.ENGLISH || 0) - englishPassageCount}, passageQuestions=${englishPassageCount} (${passageSetIds.size} sets)`
+  );
   console.log('By Tier:', countsByTier);
 
   await fsPromises.mkdir(path.dirname(poolFile), { recursive: true });
@@ -496,10 +671,15 @@ async function run() {
     poolFile,
     JSON.stringify(
       {
-        version: '2.0',
+        version: '2.1',
         generatedAt: new Date().toISOString(),
         totalQuestions: finalBank.length,
         countsBySection,
+        englishBreakdown: {
+          standalone: (countsBySection.ENGLISH || 0) - englishPassageCount,
+          passageQuestions: englishPassageCount,
+          passageSets: passageSetIds.size,
+        },
         questions: finalBank,
       },
       null,

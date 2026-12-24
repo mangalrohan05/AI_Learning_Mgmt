@@ -680,55 +680,79 @@ export function TcsIonExamInterface({
             </div>
           </div>
 
-          {/* Question Body & MCQ Options */}
-          <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-5 space-y-6">
+          {/* Question Body & MCQ Options (Split Pane for Segregated Passages) */}
+          <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-5">
             {currentQuestion ? (
-              <>
-                <div className="text-sm sm:text-base text-slate-900 leading-relaxed whitespace-pre-wrap font-medium">
-                  {currentQuestion.questionText}
-                </div>
-
-                {currentQuestion.imageUrl && (
-                  <div className="rounded border border-slate-200 bg-slate-50 p-3 inline-block max-w-full">
-                    <img
-                      src={currentQuestion.imageUrl}
-                      alt={`Question ${globalQuestionOffset} figure`}
-                      className="max-h-72 object-contain"
-                    />
+              <div
+                className={
+                  currentQuestion.passageText
+                    ? 'grid grid-cols-1 lg:grid-cols-12 gap-5 h-full'
+                    : 'space-y-6'
+                }
+              >
+                {currentQuestion.passageText && (
+                  <div className="lg:col-span-6 rounded-lg border border-slate-300 bg-slate-50/80 p-4 sm:p-5 space-y-2.5 lg:max-h-[65vh] lg:overflow-y-auto">
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-blue-800">
+                        {currentQuestion.topicTag || 'Comprehension Passage'}
+                      </span>
+                      <span className="text-[10.5px] font-medium text-slate-500">
+                        Linked Passage Set
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap font-normal">
+                      {currentQuestion.passageText}
+                    </p>
                   </div>
                 )}
 
-                <div className="space-y-2.5 pt-2 max-w-3xl">
-                  {currentQuestion.options.map((opt, optIdx) => {
-                    const isSelected = draftOption === optIdx;
-                    return (
-                      <label
-                        key={optIdx}
-                        data-testid={`ssc-option-${optIdx}`}
-                        className={`flex items-start gap-3 rounded-lg border p-3.5 text-sm cursor-pointer transition-all ${
-                          isSelected
-                            ? 'border-blue-600 bg-blue-50/90 ring-1 ring-blue-600 text-slate-950 font-medium'
-                            : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50 text-slate-800'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name={`q_${currentQId}`}
-                          checked={isSelected}
-                          onChange={() => setDraftOption(optIdx)}
-                          className="mt-1 h-4 w-4 accent-blue-700 shrink-0"
-                        />
-                        <span className="leading-snug">
-                          <strong className="mr-2 text-slate-500">
-                            ({String.fromCharCode(65 + optIdx)})
-                          </strong>
-                          {opt}
-                        </span>
-                      </label>
-                    );
-                  })}
+                <div className={currentQuestion.passageText ? 'lg:col-span-6 space-y-5' : 'space-y-6'}>
+                  <div className="text-sm sm:text-base text-slate-900 leading-relaxed whitespace-pre-wrap font-medium">
+                    {currentQuestion.passagePrompt || currentQuestion.questionText}
+                  </div>
+
+                  {currentQuestion.imageUrl && (
+                    <div className="rounded border border-slate-200 bg-slate-50 p-3 inline-block max-w-full">
+                      <img
+                        src={currentQuestion.imageUrl}
+                        alt={`Question ${globalQuestionOffset} figure`}
+                        className="max-h-72 object-contain"
+                      />
+                    </div>
+                  )}
+
+                  <div className="space-y-2.5 pt-1 max-w-3xl">
+                    {currentQuestion.options.map((opt, optIdx) => {
+                      const isSelected = draftOption === optIdx;
+                      return (
+                        <label
+                          key={optIdx}
+                          data-testid={`ssc-option-${optIdx}`}
+                          className={`flex items-start gap-3 rounded-lg border p-3.5 text-sm cursor-pointer transition-all ${
+                            isSelected
+                              ? 'border-blue-600 bg-blue-50/90 ring-1 ring-blue-600 text-slate-950 font-medium'
+                              : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50 text-slate-800'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name={`q_${currentQId}`}
+                            checked={isSelected}
+                            onChange={() => setDraftOption(optIdx)}
+                            className="mt-1 h-4 w-4 accent-blue-700 shrink-0"
+                          />
+                          <span className="leading-snug">
+                            <strong className="mr-2 text-slate-500">
+                              ({String.fromCharCode(65 + optIdx)})
+                            </strong>
+                            {opt}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
-              </>
+              </div>
             ) : (
               <p className="text-sm text-slate-500">No question available in this section.</p>
             )}

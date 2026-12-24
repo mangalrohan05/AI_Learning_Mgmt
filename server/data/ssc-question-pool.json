@@ -1,23 +1,28 @@
 {
-  "version": "2.0",
-  "generatedAt": "2026-12-24T00:03:46.260Z",
-  "totalQuestions": 4146,
+  "version": "2.1",
+  "generatedAt": "2026-12-24T00:13:25.596Z",
+  "totalQuestions": 4151,
   "countsBySection": {
-    "ENGLISH": 960,
+    "ENGLISH": 965,
     "QUANT": 1027,
     "REASONING": 906,
     "GENERAL_AWARENESS": 1094,
     "COMPUTER": 159
   },
+  "englishBreakdown": {
+    "standalone": 940,
+    "passageQuestions": 25,
+    "passageSets": 5
+  },
   "questions": [
     {
-      "id": "sscq_ec34eecde3301f07",
-      "contentHash": "ec34eecde3301f076bee9610a0f93dada9e19390e00344f09eb9c6e30977a0a5",
+      "id": "sscq_4c4ed3594807fcb6",
+      "contentHash": "4c4ed3594807fcb6c1de329b518096a641756618b113079b813dffe12f219b3e",
       "sourceTier": "TIER_1",
       "section": "ENGLISH",
       "examYear": 2021,
       "shiftLabel": "11 April 2022 Shift 1",
-      "questionText": "Comprehension:\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fi ll in each blank.\nThe rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2)\n______ fi sh enclosures. After thousands of hectares of Chilika lake were made (3) ______ free,\nIrrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19\nlockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made\nit (5) ______ for dolphins to move from one part of the lake to another.\n\nSelect the most appropriate option to fi ll in blank no.1.",
+      "questionText": "Comprehension:\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2)\n______ fish enclosures. After thousands of hectares of Chilika lake were made (3) ______ free,\nIrrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19\nlockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made\nit (5) ______ for dolphins to move from one part of the lake to another.\n\nSelect the most appropriate option to fill in blank no.1.",
       "options": [
         "natives",
         "inhabitants",
@@ -26,16 +31,20 @@
       ],
       "correctOptionIndex": 2,
       "explanation": null,
-      "sourceFile": "2021.pdf"
+      "sourceFile": "2021.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_a2f050e50fa7",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. The rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2) ______ fish enclosures. After thousands of hectares of Chilika lake were made (3) ______ free, Irrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19 lockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made it (5) ______ for dolphins to move from one part of the lake to another.",
+      "passagePrompt": "Select the most appropriate option to fill in blank no.1."
     },
     {
-      "id": "sscq_cbd0384ab82d8ef3",
-      "contentHash": "cbd0384ab82d8ef3b8bd31e367fcedba9667e04b8a07c5f50acbd5e15e6dfb13",
+      "id": "sscq_2ed19deb19e5cea2",
+      "contentHash": "2ed19deb19e5cea278d3e94fef5be5a2a71e002769a0368f4894b4f0d470be76",
       "sourceTier": "TIER_1",
       "section": "ENGLISH",
       "examYear": 2021,
       "shiftLabel": "11 April 2022 Shift 1",
-      "questionText": "Comprehension:\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fi ll in each blank.\nThe rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2)\n______ fi sh enclosures. After thousands of hectares of Chilika lake were made (3) ______ free,\nIrrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19\nlockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made\nit (5) ______ for dolphins to move from one part of the lake to another.\n\nSelect the most appropriate option to fi ll in blank no.2.",
+      "questionText": "Comprehension:\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2)\n______ fish enclosures. After thousands of hectares of Chilika lake were made (3) ______ free,\nIrrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19\nlockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made\nit (5) ______ for dolphins to move from one part of the lake to another.\n\nSelect the most appropriate option to fill in blank no.2.",
       "options": [
         "unconstitutional",
         "illegal",
@@ -44,16 +53,20 @@
       ],
       "correctOptionIndex": 1,
       "explanation": null,
-      "sourceFile": "2021.pdf"
+      "sourceFile": "2021.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_a2f050e50fa7",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. The rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2) ______ fish enclosures. After thousands of hectares of Chilika lake were made (3) ______ free, Irrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19 lockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made it (5) ______ for dolphins to move from one part of the lake to another.",
+      "passagePrompt": "Select the most appropriate option to fill in blank no.2."
     },
     {
-      "id": "sscq_c0ea103a97d378d3",
-      "contentHash": "c0ea103a97d378d39690d568284300b3c5636892629e36967c3f9543ccf11545",
+      "id": "sscq_db80296f98543244",
+      "contentHash": "db80296f98543244d1d12f549dc3a6d9a7877594e3d17f7350bb67920665adfc",
       "sourceTier": "TIER_1",
       "section": "ENGLISH",
       "examYear": 2021,
       "shiftLabel": "11 April 2022 Shift 1",
-      "questionText": "Comprehension:\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fi ll in each blank.\nThe rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2)\n______ fi sh enclosures. After thousands of hectares of Chilika lake were made (3) ______ free,\nIrrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19\nlockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made\nit (5) ______ for dolphins to move from one part of the lake to another.\n\nSelect the most appropriate option to fi ll in blank no.3.",
+      "questionText": "Comprehension:\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2)\n______ fish enclosures. After thousands of hectares of Chilika lake were made (3) ______ free,\nIrrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19\nlockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made\nit (5) ______ for dolphins to move from one part of the lake to another.\n\nSelect the most appropriate option to fill in blank no.3.",
       "options": [
         "intervention",
         "trespass",
@@ -62,16 +75,20 @@
       ],
       "correctOptionIndex": 3,
       "explanation": null,
-      "sourceFile": "2021.pdf"
+      "sourceFile": "2021.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_a2f050e50fa7",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. The rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2) ______ fish enclosures. After thousands of hectares of Chilika lake were made (3) ______ free, Irrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19 lockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made it (5) ______ for dolphins to move from one part of the lake to another.",
+      "passagePrompt": "Select the most appropriate option to fill in blank no.3."
     },
     {
-      "id": "sscq_d1dbeaec2c99a152",
-      "contentHash": "d1dbeaec2c99a152cbebdebae7d6b2b6d1e380162c5c6d7148b61d8ccc23a188",
+      "id": "sscq_04cb3456742d63ff",
+      "contentHash": "04cb3456742d63ff6032e4c4b73e21d272d12111f66f0ebf704703cadabb8f89",
       "sourceTier": "TIER_1",
       "section": "ENGLISH",
       "examYear": 2021,
       "shiftLabel": "11 April 2022 Shift 1",
-      "questionText": "Comprehension:\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fi ll in each blank.\nThe rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2)\n______ fi sh enclosures. After thousands of hectares of Chilika lake were made (3) ______ free,\nIrrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19\nlockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made\nit (5) ______ for dolphins to move from one part of the lake to another.\n\nSelect the most appropriate option to fi ll in blank no.4.",
+      "questionText": "Comprehension:\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2)\n______ fish enclosures. After thousands of hectares of Chilika lake were made (3) ______ free,\nIrrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19\nlockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made\nit (5) ______ for dolphins to move from one part of the lake to another.\n\nSelect the most appropriate option to fill in blank no.4.",
       "options": [
         "Nevertheless",
         "Whereas",
@@ -80,16 +97,20 @@
       ],
       "correctOptionIndex": 3,
       "explanation": null,
-      "sourceFile": "2021.pdf"
+      "sourceFile": "2021.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_a2f050e50fa7",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. The rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2) ______ fish enclosures. After thousands of hectares of Chilika lake were made (3) ______ free, Irrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19 lockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made it (5) ______ for dolphins to move from one part of the lake to another.",
+      "passagePrompt": "Select the most appropriate option to fill in blank no.4."
     },
     {
-      "id": "sscq_e406e6286a169f48",
-      "contentHash": "e406e6286a169f48de944a8ce48c7f0abc21165abf353d40c32b9fe30bc4aa6f",
+      "id": "sscq_e4193b402510487f",
+      "contentHash": "e4193b402510487ff2af81a98680744cfa73543ec533e2c7299f4afd581e6625",
       "sourceTier": "TIER_1",
       "section": "ENGLISH",
       "examYear": 2021,
       "shiftLabel": "11 April 2022 Shift 1",
-      "questionText": "Comprehension:\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fi ll in each blank.\nThe rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2)\n______ fi sh enclosures. After thousands of hectares of Chilika lake were made (3) ______ free,\nIrrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19\nlockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made\nit (5) ______ for dolphins to move from one part of the lake to another.\n\nSelect the most appropriate option to fi ll in blank no.5.",
+      "questionText": "Comprehension:\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2)\n______ fish enclosures. After thousands of hectares of Chilika lake were made (3) ______ free,\nIrrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19\nlockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made\nit (5) ______ for dolphins to move from one part of the lake to another.\n\nSelect the most appropriate option to fill in blank no.5.",
       "options": [
         "hurtful",
         "disturbing",
@@ -98,7 +119,11 @@
       ],
       "correctOptionIndex": 3,
       "explanation": null,
-      "sourceFile": "2021.pdf"
+      "sourceFile": "2021.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_a2f050e50fa7",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. The rise in the Irrawaddy dolphin (1) ______ in Chilika can be attributed to the eviction of (2) ______ fish enclosures. After thousands of hectares of Chilika lake were made (3) ______ free, Irrawaddy dolphins found unobstructed area for movement. (4) ______, due to the COVID-19 lockdown last year, there were comparatively fewer tourist boats on Chilika lake, which made it (5) ______ for dolphins to move from one part of the lake to another.",
+      "passagePrompt": "Select the most appropriate option to fill in blank no.5."
     },
     {
       "id": "sscq_53e41e160cb67e81",
@@ -116,7 +141,11 @@
       ],
       "correctOptionIndex": 3,
       "explanation": null,
-      "sourceFile": "2022.pdf"
+      "sourceFile": "2022.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_5752d0bbd713",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. Digital India can be the prime (1)________ behind making a reality of the government’s promise of minimum government, maximum governance. Such a transformation requires technology to be firmly (2)_________ into government, something that the Digital India project lists as one of its foremost objectives. Embedding technology into government (3) _________ will do three things; transform the government and make it more transparent and efficient, transform the lives of citizens especially those at the bottom of the (4)_________ pyramid and make our economy more efficient and competitive. A 2014 McKinsey Global Institute report predicts that the large-scale (5) ________ of technology through Digital India positions India with the biggest opportunity yet to accelerate economic growth.",
+      "passagePrompt": "Select the most appropriate option to fill in blank number 1."
     },
     {
       "id": "sscq_56f5534b3f26072b",
@@ -134,7 +163,11 @@
       ],
       "correctOptionIndex": 1,
       "explanation": null,
-      "sourceFile": "2022.pdf"
+      "sourceFile": "2022.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_5752d0bbd713",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. Digital India can be the prime (1)________ behind making a reality of the government’s promise of minimum government, maximum governance. Such a transformation requires technology to be firmly (2)_________ into government, something that the Digital India project lists as one of its foremost objectives. Embedding technology into government (3) _________ will do three things; transform the government and make it more transparent and efficient, transform the lives of citizens especially those at the bottom of the (4)_________ pyramid and make our economy more efficient and competitive. A 2014 McKinsey Global Institute report predicts that the large-scale (5) ________ of technology through Digital India positions India with the biggest opportunity yet to accelerate economic growth.",
+      "passagePrompt": "Select the most appropriate option to fill in blank number 2."
     },
     {
       "id": "sscq_6a4501079f86ed0b",
@@ -152,7 +185,11 @@
       ],
       "correctOptionIndex": 2,
       "explanation": null,
-      "sourceFile": "2022.pdf"
+      "sourceFile": "2022.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_5752d0bbd713",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. Digital India can be the prime (1)________ behind making a reality of the government’s promise of minimum government, maximum governance. Such a transformation requires technology to be firmly (2)_________ into government, something that the Digital India project lists as one of its foremost objectives. Embedding technology into government (3) _________ will do three things; transform the government and make it more transparent and efficient, transform the lives of citizens especially those at the bottom of the (4)_________ pyramid and make our economy more efficient and competitive. A 2014 McKinsey Global Institute report predicts that the large-scale (5) ________ of technology through Digital India positions India with the biggest opportunity yet to accelerate economic growth.",
+      "passagePrompt": "Select the most appropriate option to fill in blank number 3."
     },
     {
       "id": "sscq_6bfb7f495b12b0b6",
@@ -170,7 +207,11 @@
       ],
       "correctOptionIndex": 1,
       "explanation": null,
-      "sourceFile": "2022.pdf"
+      "sourceFile": "2022.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_5752d0bbd713",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. Digital India can be the prime (1)________ behind making a reality of the government’s promise of minimum government, maximum governance. Such a transformation requires technology to be firmly (2)_________ into government, something that the Digital India project lists as one of its foremost objectives. Embedding technology into government (3) _________ will do three things; transform the government and make it more transparent and efficient, transform the lives of citizens especially those at the bottom of the (4)_________ pyramid and make our economy more efficient and competitive. A 2014 McKinsey Global Institute report predicts that the large-scale (5) ________ of technology through Digital India positions India with the biggest opportunity yet to accelerate economic growth.",
+      "passagePrompt": "Select the most appropriate option to fill in blank number 4."
     },
     {
       "id": "sscq_f561c9d15dd56446",
@@ -188,7 +229,11 @@
       ],
       "correctOptionIndex": 2,
       "explanation": null,
-      "sourceFile": "2022.pdf"
+      "sourceFile": "2022.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_5752d0bbd713",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. Digital India can be the prime (1)________ behind making a reality of the government’s promise of minimum government, maximum governance. Such a transformation requires technology to be firmly (2)_________ into government, something that the Digital India project lists as one of its foremost objectives. Embedding technology into government (3) _________ will do three things; transform the government and make it more transparent and efficient, transform the lives of citizens especially those at the bottom of the (4)_________ pyramid and make our economy more efficient and competitive. A 2014 McKinsey Global Institute report predicts that the large-scale (5) ________ of technology through Digital India positions India with the biggest opportunity yet to accelerate economic growth.",
+      "passagePrompt": "Select the most appropriate option to fill in blank number 5."
     },
     {
       "id": "sscq_ea9c33e4f88974c5",
@@ -206,7 +251,11 @@
       ],
       "correctOptionIndex": 2,
       "explanation": null,
-      "sourceFile": "2023.pdf"
+      "sourceFile": "2023.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_0c5935aa8599",
+      "passageText": "In the following passage some words have been deleted. Fill in the blanks with the help of the alternatives given. Select the most appropriate option for each number. Human life is (1) _______ a unique blessing, which in turn depends on the (2) _______ of the Self. He who is not aware of the Self can neither have peace nor can he foster peaceful co- existence. We have to link our soul with God and body with the physical world for substance. (3) _______ the formless God is invisible to the naked eye, our mind often wanders wherever it goes. (4) _______ , we are unable to develop any love for the Divine. And religion like the white light of heavens (5) _______ multi-coloured fragmentations by the prisms of men and loses its gravity. Instead of uniting, it becomes a major dividing force. French philosopher Tail hard de Chardin, thinking deeply on meaning of our existence and relationship with the Divine, expounds, “we are not human beings having a spiritual experience, we are spiritual beings having a human experience”.",
+      "passagePrompt": "Select the most appropriate option to fill in blank no. 1."
     },
     {
       "id": "sscq_34179197c03fa080",
@@ -224,7 +273,11 @@
       ],
       "correctOptionIndex": 2,
       "explanation": null,
-      "sourceFile": "2023.pdf"
+      "sourceFile": "2023.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_0c5935aa8599",
+      "passageText": "In the following passage some words have been deleted. Fill in the blanks with the help of the alternatives given. Select the most appropriate option for each number. Human life is (1) _______ a unique blessing, which in turn depends on the (2) _______ of the Self. He who is not aware of the Self can neither have peace nor can he foster peaceful co- existence. We have to link our soul with God and body with the physical world for substance. (3) _______ the formless God is invisible to the naked eye, our mind often wanders wherever it goes. (4) _______ , we are unable to develop any love for the Divine. And religion like the white light of heavens (5) _______ multi-coloured fragmentations by the prisms of men and loses its gravity. Instead of uniting, it becomes a major dividing force. French philosopher Tail hard de Chardin, thinking deeply on meaning of our existence and relationship with the Divine, expounds, “we are not human beings having a spiritual experience, we are spiritual beings having a human experience”.",
+      "passagePrompt": "Select the most appropriate option to fill in blank no. 2."
     },
     {
       "id": "sscq_598192e29b5b80b5",
@@ -242,7 +295,11 @@
       ],
       "correctOptionIndex": 0,
       "explanation": null,
-      "sourceFile": "2023.pdf"
+      "sourceFile": "2023.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_0c5935aa8599",
+      "passageText": "In the following passage some words have been deleted. Fill in the blanks with the help of the alternatives given. Select the most appropriate option for each number. Human life is (1) _______ a unique blessing, which in turn depends on the (2) _______ of the Self. He who is not aware of the Self can neither have peace nor can he foster peaceful co- existence. We have to link our soul with God and body with the physical world for substance. (3) _______ the formless God is invisible to the naked eye, our mind often wanders wherever it goes. (4) _______ , we are unable to develop any love for the Divine. And religion like the white light of heavens (5) _______ multi-coloured fragmentations by the prisms of men and loses its gravity. Instead of uniting, it becomes a major dividing force. French philosopher Tail hard de Chardin, thinking deeply on meaning of our existence and relationship with the Divine, expounds, “we are not human beings having a spiritual experience, we are spiritual beings having a human experience”.",
+      "passagePrompt": "Select the most appropriate option to fill in blank no. 3."
     },
     {
       "id": "sscq_afaf7b43d69604ad",
@@ -260,7 +317,11 @@
       ],
       "correctOptionIndex": 0,
       "explanation": null,
-      "sourceFile": "2023.pdf"
+      "sourceFile": "2023.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_0c5935aa8599",
+      "passageText": "In the following passage some words have been deleted. Fill in the blanks with the help of the alternatives given. Select the most appropriate option for each number. Human life is (1) _______ a unique blessing, which in turn depends on the (2) _______ of the Self. He who is not aware of the Self can neither have peace nor can he foster peaceful co- existence. We have to link our soul with God and body with the physical world for substance. (3) _______ the formless God is invisible to the naked eye, our mind often wanders wherever it goes. (4) _______ , we are unable to develop any love for the Divine. And religion like the white light of heavens (5) _______ multi-coloured fragmentations by the prisms of men and loses its gravity. Instead of uniting, it becomes a major dividing force. French philosopher Tail hard de Chardin, thinking deeply on meaning of our existence and relationship with the Divine, expounds, “we are not human beings having a spiritual experience, we are spiritual beings having a human experience”.",
+      "passagePrompt": "Select the most appropriate option to fill in blank no. 4."
     },
     {
       "id": "sscq_51e9c78d023780ab",
@@ -278,7 +339,11 @@
       ],
       "correctOptionIndex": 3,
       "explanation": null,
-      "sourceFile": "2023.pdf"
+      "sourceFile": "2023.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_0c5935aa8599",
+      "passageText": "In the following passage some words have been deleted. Fill in the blanks with the help of the alternatives given. Select the most appropriate option for each number. Human life is (1) _______ a unique blessing, which in turn depends on the (2) _______ of the Self. He who is not aware of the Self can neither have peace nor can he foster peaceful co- existence. We have to link our soul with God and body with the physical world for substance. (3) _______ the formless God is invisible to the naked eye, our mind often wanders wherever it goes. (4) _______ , we are unable to develop any love for the Divine. And religion like the white light of heavens (5) _______ multi-coloured fragmentations by the prisms of men and loses its gravity. Instead of uniting, it becomes a major dividing force. French philosopher Tail hard de Chardin, thinking deeply on meaning of our existence and relationship with the Divine, expounds, “we are not human beings having a spiritual experience, we are spiritual beings having a human experience”.",
+      "passagePrompt": "Select the most appropriate option to fill in blank no. 5."
     },
     {
       "id": "sscq_b71292676280472d",
@@ -296,7 +361,11 @@
       ],
       "correctOptionIndex": 3,
       "explanation": null,
-      "sourceFile": "2024.pdf"
+      "sourceFile": "2024.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_9871128b4068",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. There is a saying that coming events cast their shadows before. (1)________, it is not universally true. Something can happen within a second, and one may not (2)________ it. (3)________, some instances show that predictions based on certain signs have gone wrong. People generally say that natural calamities can be predicted by observing the animals. But what if animals are suffering from some disease and don’t show any signs before the event appears? They may fail to make peculiar sounds or actions about the events which are going to take place. (4)________, some unnatural calamities that are likely to appear may forecast their shadows by some bad omens. (5)________, we should not completely cancel out the possibilities that animals can sense certain unnatural happenings.",
+      "passagePrompt": "Select the most appropriate option to fill in blank number 1."
     },
     {
       "id": "sscq_57f3c9ce7ea5ce6a",
@@ -314,7 +383,11 @@
       ],
       "correctOptionIndex": 1,
       "explanation": null,
-      "sourceFile": "2024.pdf"
+      "sourceFile": "2024.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_9871128b4068",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. There is a saying that coming events cast their shadows before. (1)________, it is not universally true. Something can happen within a second, and one may not (2)________ it. (3)________, some instances show that predictions based on certain signs have gone wrong. People generally say that natural calamities can be predicted by observing the animals. But what if animals are suffering from some disease and don’t show any signs before the event appears? They may fail to make peculiar sounds or actions about the events which are going to take place. (4)________, some unnatural calamities that are likely to appear may forecast their shadows by some bad omens. (5)________, we should not completely cancel out the possibilities that animals can sense certain unnatural happenings.",
+      "passagePrompt": "Select the most appropriate option to fill in blank number 2."
     },
     {
       "id": "sscq_b4077d408469b7b8",
@@ -332,7 +405,11 @@
       ],
       "correctOptionIndex": 1,
       "explanation": null,
-      "sourceFile": "2024.pdf"
+      "sourceFile": "2024.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_9871128b4068",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. There is a saying that coming events cast their shadows before. (1)________, it is not universally true. Something can happen within a second, and one may not (2)________ it. (3)________, some instances show that predictions based on certain signs have gone wrong. People generally say that natural calamities can be predicted by observing the animals. But what if animals are suffering from some disease and don’t show any signs before the event appears? They may fail to make peculiar sounds or actions about the events which are going to take place. (4)________, some unnatural calamities that are likely to appear may forecast their shadows by some bad omens. (5)________, we should not completely cancel out the possibilities that animals can sense certain unnatural happenings.",
+      "passagePrompt": "Select the most appropriate option to fill in blank number 3."
     },
     {
       "id": "sscq_52e67da05fcd2fea",
@@ -350,7 +427,11 @@
       ],
       "correctOptionIndex": 0,
       "explanation": null,
-      "sourceFile": "2024.pdf"
+      "sourceFile": "2024.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_9871128b4068",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. There is a saying that coming events cast their shadows before. (1)________, it is not universally true. Something can happen within a second, and one may not (2)________ it. (3)________, some instances show that predictions based on certain signs have gone wrong. People generally say that natural calamities can be predicted by observing the animals. But what if animals are suffering from some disease and don’t show any signs before the event appears? They may fail to make peculiar sounds or actions about the events which are going to take place. (4)________, some unnatural calamities that are likely to appear may forecast their shadows by some bad omens. (5)________, we should not completely cancel out the possibilities that animals can sense certain unnatural happenings.",
+      "passagePrompt": "Select the most appropriate option to fill in blank number 4."
     },
     {
       "id": "sscq_e4b448ef0d1647f3",
@@ -368,7 +449,121 @@
       ],
       "correctOptionIndex": 3,
       "explanation": null,
-      "sourceFile": "2024.pdf"
+      "sourceFile": "2024.pdf",
+      "topicTag": "Cloze Passage",
+      "passageId": "psg_9871128b4068",
+      "passageText": "In the following passage, some words have been deleted. Read the passage carefully and select the most appropriate option to fill in each blank. There is a saying that coming events cast their shadows before. (1)________, it is not universally true. Something can happen within a second, and one may not (2)________ it. (3)________, some instances show that predictions based on certain signs have gone wrong. People generally say that natural calamities can be predicted by observing the animals. But what if animals are suffering from some disease and don’t show any signs before the event appears? They may fail to make peculiar sounds or actions about the events which are going to take place. (4)________, some unnatural calamities that are likely to appear may forecast their shadows by some bad omens. (5)________, we should not completely cancel out the possibilities that animals can sense certain unnatural happenings.",
+      "passagePrompt": "Select the most appropriate option to fill in blank number 5."
+    },
+    {
+      "id": "sscq_2610ff0c0f03b72f",
+      "contentHash": "2610ff0c0f03b72fb2b7a5dff268b2507ad03840548a37a320b4257cc4ab40fe",
+      "sourceTier": "TIER_1",
+      "section": "ENGLISH",
+      "examYear": 2025,
+      "shiftLabel": "12 Sept 2025 Shift 2",
+      "questionText": "Comprehension:\nRead the following passage and answer the questions based on the passage :\nThe widespread adoption of social media has significantly reshaped the democratic arena, functioning both as a tool for civic empowerment and a vehicle for deception. Platforms such as Twitter, Facebook, and Instagram, once used primarily for personal sharing, have evolved into crucial mediums for political dialogue, allowing people to voice their opinions, rally for movements, and hold authorities accountable in real-time. Democracy, at its foundation, relies on the free exchange of information, and social media appears to facilitate this by breaking down traditional barriers. Politicians can directly engage with their audience, avoiding editorial mediation, while grassroots initiatives use viral content to highlight underrepresented perspectives. During pivotal moments—such as elections, demonstrations, or policy discussions—social media becomes a digital public square, encouraging active participation that was previously limited to physical gatherings or print media. Yet, this remarkable openness comes with significant risks. The same platforms that spread truth can also house falsehoods, deepen divides, and algorithmically create echo chambers. Instances of election meddling through fake profiles, organized harassment, and widespread misinformation have compromised the integrity of voting processes in various countries. Additionally, content that evokes strong emotions is often promoted for its engagement potential rather than its factual accuracy, turning political conversations into noisy, superficial confrontations. The impact of social media on democracy is thus not just a matter of its technical design, but also the ethical standards guiding its use. Effective regulation, enhanced media literacy, and transparency in algorithms are vital to leverage its democratic advantages while curbing its detrimental effects. Ultimately, social media is a reflection of collective societal actions. Its role as either a support for democratic strength or a means of manipulating public opinion depends greatly on the responsible conduct of users, institutions, and the platforms themselves.\n\nHow does social media primarily contribute to democracy according to the passage?",
+      "options": [
+        "Promoting entertainment",
+        "Replacing newspapers",
+        "Facilitating free flow of information",
+        "Organizing trade unions"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": null,
+      "sourceFile": "2025.pdf",
+      "topicTag": "Reading Comprehension",
+      "passageId": "psg_da5fd3edd39e",
+      "passageText": "The widespread adoption of social media has significantly reshaped the democratic arena, functioning both as a tool for civic empowerment and a vehicle for deception. Platforms such as Twitter, Facebook, and Instagram, once used primarily for personal sharing, have evolved into crucial mediums for political dialogue, allowing people to voice their opinions, rally for movements, and hold authorities accountable in real-time. Democracy, at its foundation, relies on the free exchange of information, and social media appears to facilitate this by breaking down traditional barriers. Politicians can directly engage with their audience, avoiding editorial mediation, while grassroots initiatives use viral content to highlight underrepresented perspectives. During pivotal moments—such as elections, demonstrations, or policy discussions—social media becomes a digital public square, encouraging active participation that was previously limited to physical gatherings or print media. Yet, this remarkable openness comes with significant risks. The same platforms that spread truth can also house falsehoods, deepen divides, and algorithmically create echo chambers. Instances of election meddling through fake profiles, organized harassment, and widespread misinformation have compromised the integrity of voting processes in various countries. Additionally, content that evokes strong emotions is often promoted for its engagement potential rather than its factual accuracy, turning political conversations into noisy, superficial confrontations. The impact of social media on democracy is thus not just a matter of its technical design, but also the ethical standards guiding its use. Effective regulation, enhanced media literacy, and transparency in algorithms are vital to leverage its democratic advantages while curbing its detrimental effects. Ultimately, social media is a reflection of collective societal actions. Its role as either a support for democratic strength or a means of manipulating public opinion depends greatly on the responsible conduct of users, institutions, and the platforms themselves.",
+      "passagePrompt": "How does social media primarily contribute to democracy according to the passage?"
+    },
+    {
+      "id": "sscq_109c92afb47ebe40",
+      "contentHash": "109c92afb47ebe40635fa4c1b1644334b5a8b70f2a4f3b4f102c70a0a27012ce",
+      "sourceTier": "TIER_1",
+      "section": "ENGLISH",
+      "examYear": 2025,
+      "shiftLabel": "12 Sept 2025 Shift 2",
+      "questionText": "Comprehension:\nRead the following passage and answer the questions based on the passage :\nThe widespread adoption of social media has significantly reshaped the democratic arena, functioning both as a tool for civic empowerment and a vehicle for deception. Platforms such as Twitter, Facebook, and Instagram, once used primarily for personal sharing, have evolved into crucial mediums for political dialogue, allowing people to voice their opinions, rally for movements, and hold authorities accountable in real-time. Democracy, at its foundation, relies on the free exchange of information, and social media appears to facilitate this by breaking down traditional barriers. Politicians can directly engage with their audience, avoiding editorial mediation, while grassroots initiatives use viral content to highlight underrepresented perspectives. During pivotal moments—such as elections, demonstrations, or policy discussions—social media becomes a digital public square, encouraging active participation that was previously limited to physical gatherings or print media. Yet, this remarkable openness comes with significant risks. The same platforms that spread truth can also house falsehoods, deepen divides, and algorithmically create echo chambers. Instances of election meddling through fake profiles, organized harassment, and widespread misinformation have compromised the integrity of voting processes in various countries. Additionally, content that evokes strong emotions is often promoted for its engagement potential rather than its factual accuracy, turning political conversations into noisy, superficial confrontations. The impact of social media on democracy is thus not just a matter of its technical design, but also the ethical standards guiding its use. Effective regulation, enhanced media literacy, and transparency in algorithms are vital to leverage its democratic advantages while curbing its detrimental effects. Ultimately, social media is a reflection of collective societal actions. Its role as either a support for democratic strength or a means of manipulating public opinion depends greatly on the responsible conduct of users, institutions, and the platforms themselves.\n\nWhy is social media described as having a dual nature in democratic contexts?",
+      "options": [
+        "Its affordability",
+        "Its visual design",
+        "Its ability to spread both truth and misinformation",
+        "Its international reach"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": null,
+      "sourceFile": "2025.pdf",
+      "topicTag": "Reading Comprehension",
+      "passageId": "psg_da5fd3edd39e",
+      "passageText": "The widespread adoption of social media has significantly reshaped the democratic arena, functioning both as a tool for civic empowerment and a vehicle for deception. Platforms such as Twitter, Facebook, and Instagram, once used primarily for personal sharing, have evolved into crucial mediums for political dialogue, allowing people to voice their opinions, rally for movements, and hold authorities accountable in real-time. Democracy, at its foundation, relies on the free exchange of information, and social media appears to facilitate this by breaking down traditional barriers. Politicians can directly engage with their audience, avoiding editorial mediation, while grassroots initiatives use viral content to highlight underrepresented perspectives. During pivotal moments—such as elections, demonstrations, or policy discussions—social media becomes a digital public square, encouraging active participation that was previously limited to physical gatherings or print media. Yet, this remarkable openness comes with significant risks. The same platforms that spread truth can also house falsehoods, deepen divides, and algorithmically create echo chambers. Instances of election meddling through fake profiles, organized harassment, and widespread misinformation have compromised the integrity of voting processes in various countries. Additionally, content that evokes strong emotions is often promoted for its engagement potential rather than its factual accuracy, turning political conversations into noisy, superficial confrontations. The impact of social media on democracy is thus not just a matter of its technical design, but also the ethical standards guiding its use. Effective regulation, enhanced media literacy, and transparency in algorithms are vital to leverage its democratic advantages while curbing its detrimental effects. Ultimately, social media is a reflection of collective societal actions. Its role as either a support for democratic strength or a means of manipulating public opinion depends greatly on the responsible conduct of users, institutions, and the platforms themselves.",
+      "passagePrompt": "Why is social media described as having a dual nature in democratic contexts?"
+    },
+    {
+      "id": "sscq_197f5f7a3b5b7943",
+      "contentHash": "197f5f7a3b5b7943c917a9767e6d982dcf68e79190e63751fb014e02f43850df",
+      "sourceTier": "TIER_1",
+      "section": "ENGLISH",
+      "examYear": 2025,
+      "shiftLabel": "12 Sept 2025 Shift 2",
+      "questionText": "Comprehension:\nRead the following passage and answer the questions based on the passage :\nThe widespread adoption of social media has significantly reshaped the democratic arena, functioning both as a tool for civic empowerment and a vehicle for deception. Platforms such as Twitter, Facebook, and Instagram, once used primarily for personal sharing, have evolved into crucial mediums for political dialogue, allowing people to voice their opinions, rally for movements, and hold authorities accountable in real-time. Democracy, at its foundation, relies on the free exchange of information, and social media appears to facilitate this by breaking down traditional barriers. Politicians can directly engage with their audience, avoiding editorial mediation, while grassroots initiatives use viral content to highlight underrepresented perspectives. During pivotal moments—such as elections, demonstrations, or policy discussions—social media becomes a digital public square, encouraging active participation that was previously limited to physical gatherings or print media. Yet, this remarkable openness comes with significant risks. The same platforms that spread truth can also house falsehoods, deepen divides, and algorithmically create echo chambers. Instances of election meddling through fake profiles, organized harassment, and widespread misinformation have compromised the integrity of voting processes in various countries. Additionally, content that evokes strong emotions is often promoted for its engagement potential rather than its factual accuracy, turning political conversations into noisy, superficial confrontations. The impact of social media on democracy is thus not just a matter of its technical design, but also the ethical standards guiding its use. Effective regulation, enhanced media literacy, and transparency in algorithms are vital to leverage its democratic advantages while curbing its detrimental effects. Ultimately, social media is a reflection of collective societal actions. Its role as either a support for democratic strength or a means of manipulating public opinion depends greatly on the responsible conduct of users, institutions, and the platforms themselves.\n\nWhat factor is attributed to elevating marginalized voices through social media in the passage?",
+      "options": [
+        "Editorial boards",
+        "Gatekeeping journalism",
+        "Viral reach and grassroots mobilization",
+        "Institutional press"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": null,
+      "sourceFile": "2025.pdf",
+      "topicTag": "Reading Comprehension",
+      "passageId": "psg_da5fd3edd39e",
+      "passageText": "The widespread adoption of social media has significantly reshaped the democratic arena, functioning both as a tool for civic empowerment and a vehicle for deception. Platforms such as Twitter, Facebook, and Instagram, once used primarily for personal sharing, have evolved into crucial mediums for political dialogue, allowing people to voice their opinions, rally for movements, and hold authorities accountable in real-time. Democracy, at its foundation, relies on the free exchange of information, and social media appears to facilitate this by breaking down traditional barriers. Politicians can directly engage with their audience, avoiding editorial mediation, while grassroots initiatives use viral content to highlight underrepresented perspectives. During pivotal moments—such as elections, demonstrations, or policy discussions—social media becomes a digital public square, encouraging active participation that was previously limited to physical gatherings or print media. Yet, this remarkable openness comes with significant risks. The same platforms that spread truth can also house falsehoods, deepen divides, and algorithmically create echo chambers. Instances of election meddling through fake profiles, organized harassment, and widespread misinformation have compromised the integrity of voting processes in various countries. Additionally, content that evokes strong emotions is often promoted for its engagement potential rather than its factual accuracy, turning political conversations into noisy, superficial confrontations. The impact of social media on democracy is thus not just a matter of its technical design, but also the ethical standards guiding its use. Effective regulation, enhanced media literacy, and transparency in algorithms are vital to leverage its democratic advantages while curbing its detrimental effects. Ultimately, social media is a reflection of collective societal actions. Its role as either a support for democratic strength or a means of manipulating public opinion depends greatly on the responsible conduct of users, institutions, and the platforms themselves.",
+      "passagePrompt": "What factor is attributed to elevating marginalized voices through social media in the passage?"
+    },
+    {
+      "id": "sscq_5809272fd306d5aa",
+      "contentHash": "5809272fd306d5aa61de293eef999651ea5e73a0b0efffcfa9c08b82ca25ce21",
+      "sourceTier": "TIER_1",
+      "section": "ENGLISH",
+      "examYear": 2025,
+      "shiftLabel": "12 Sept 2025 Shift 2",
+      "questionText": "Comprehension:\nRead the following passage and answer the questions based on the passage :\nThe widespread adoption of social media has significantly reshaped the democratic arena, functioning both as a tool for civic empowerment and a vehicle for deception. Platforms such as Twitter, Facebook, and Instagram, once used primarily for personal sharing, have evolved into crucial mediums for political dialogue, allowing people to voice their opinions, rally for movements, and hold authorities accountable in real-time. Democracy, at its foundation, relies on the free exchange of information, and social media appears to facilitate this by breaking down traditional barriers. Politicians can directly engage with their audience, avoiding editorial mediation, while grassroots initiatives use viral content to highlight underrepresented perspectives. During pivotal moments—such as elections, demonstrations, or policy discussions—social media becomes a digital public square, encouraging active participation that was previously limited to physical gatherings or print media. Yet, this remarkable openness comes with significant risks. The same platforms that spread truth can also house falsehoods, deepen divides, and algorithmically create echo chambers. Instances of election meddling through fake profiles, organized harassment, and widespread misinformation have compromised the integrity of voting processes in various countries. Additionally, content that evokes strong emotions is often promoted for its engagement potential rather than its factual accuracy, turning political conversations into noisy, superficial confrontations. The impact of social media on democracy is thus not just a matter of its technical design, but also the ethical standards guiding its use. Effective regulation, enhanced media literacy, and transparency in algorithms are vital to leverage its democratic advantages while curbing its detrimental effects. Ultimately, social media is a reflection of collective societal actions. Its role as either a support for democratic strength or a means of manipulating public opinion depends greatly on the responsible conduct of users, institutions, and the platforms themselves.\n\nWhat does the author propose as key measures to address the challenges of social media in democracies?",
+      "options": [
+        "Enhanced meme culture",
+        "Legalizing all content",
+        "Algorithmic transparency and media literacy",
+        "Global censorship policies"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": null,
+      "sourceFile": "2025.pdf",
+      "topicTag": "Reading Comprehension",
+      "passageId": "psg_da5fd3edd39e",
+      "passageText": "The widespread adoption of social media has significantly reshaped the democratic arena, functioning both as a tool for civic empowerment and a vehicle for deception. Platforms such as Twitter, Facebook, and Instagram, once used primarily for personal sharing, have evolved into crucial mediums for political dialogue, allowing people to voice their opinions, rally for movements, and hold authorities accountable in real-time. Democracy, at its foundation, relies on the free exchange of information, and social media appears to facilitate this by breaking down traditional barriers. Politicians can directly engage with their audience, avoiding editorial mediation, while grassroots initiatives use viral content to highlight underrepresented perspectives. During pivotal moments—such as elections, demonstrations, or policy discussions—social media becomes a digital public square, encouraging active participation that was previously limited to physical gatherings or print media. Yet, this remarkable openness comes with significant risks. The same platforms that spread truth can also house falsehoods, deepen divides, and algorithmically create echo chambers. Instances of election meddling through fake profiles, organized harassment, and widespread misinformation have compromised the integrity of voting processes in various countries. Additionally, content that evokes strong emotions is often promoted for its engagement potential rather than its factual accuracy, turning political conversations into noisy, superficial confrontations. The impact of social media on democracy is thus not just a matter of its technical design, but also the ethical standards guiding its use. Effective regulation, enhanced media literacy, and transparency in algorithms are vital to leverage its democratic advantages while curbing its detrimental effects. Ultimately, social media is a reflection of collective societal actions. Its role as either a support for democratic strength or a means of manipulating public opinion depends greatly on the responsible conduct of users, institutions, and the platforms themselves.",
+      "passagePrompt": "What does the author propose as key measures to address the challenges of social media in democracies?"
+    },
+    {
+      "id": "sscq_cd3247b3ae9e56fc",
+      "contentHash": "cd3247b3ae9e56fc9c8ca56787e26f49f64813cc2008156c4a8f01c4c43f02fc",
+      "sourceTier": "TIER_1",
+      "section": "ENGLISH",
+      "examYear": 2025,
+      "shiftLabel": "12 Sept 2025 Shift 2",
+      "questionText": "Comprehension:\nRead the following passage and answer the questions based on the passage :\nThe widespread adoption of social media has significantly reshaped the democratic arena, functioning both as a tool for civic empowerment and a vehicle for deception. Platforms such as Twitter, Facebook, and Instagram, once used primarily for personal sharing, have evolved into crucial mediums for political dialogue, allowing people to voice their opinions, rally for movements, and hold authorities accountable in real-time. Democracy, at its foundation, relies on the free exchange of information, and social media appears to facilitate this by breaking down traditional barriers. Politicians can directly engage with their audience, avoiding editorial mediation, while grassroots initiatives use viral content to highlight underrepresented perspectives. During pivotal moments—such as elections, demonstrations, or policy discussions—social media becomes a digital public square, encouraging active participation that was previously limited to physical gatherings or print media. Yet, this remarkable openness comes with significant risks. The same platforms that spread truth can also house falsehoods, deepen divides, and algorithmically create echo chambers. Instances of election meddling through fake profiles, organized harassment, and widespread misinformation have compromised the integrity of voting processes in various countries. Additionally, content that evokes strong emotions is often promoted for its engagement potential rather than its factual accuracy, turning political conversations into noisy, superficial confrontations. The impact of social media on democracy is thus not just a matter of its technical design, but also the ethical standards guiding its use. Effective regulation, enhanced media literacy, and transparency in algorithms are vital to leverage its democratic advantages while curbing its detrimental effects. Ultimately, social media is a reflection of collective societal actions. Its role as either a support for democratic strength or a means of manipulating public opinion depends greatly on the responsible conduct of users, institutions, and the platforms themselves.\n\nAccording to the author, what influences whether social media acts to sustain or weaken democracy?",
+      "options": [
+        "Political advertisements",
+        "How platforms are funded",
+        "Societal intent and ethical usage",
+        "Popularity of influencers"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": null,
+      "sourceFile": "2025.pdf",
+      "topicTag": "Reading Comprehension",
+      "passageId": "psg_da5fd3edd39e",
+      "passageText": "The widespread adoption of social media has significantly reshaped the democratic arena, functioning both as a tool for civic empowerment and a vehicle for deception. Platforms such as Twitter, Facebook, and Instagram, once used primarily for personal sharing, have evolved into crucial mediums for political dialogue, allowing people to voice their opinions, rally for movements, and hold authorities accountable in real-time. Democracy, at its foundation, relies on the free exchange of information, and social media appears to facilitate this by breaking down traditional barriers. Politicians can directly engage with their audience, avoiding editorial mediation, while grassroots initiatives use viral content to highlight underrepresented perspectives. During pivotal moments—such as elections, demonstrations, or policy discussions—social media becomes a digital public square, encouraging active participation that was previously limited to physical gatherings or print media. Yet, this remarkable openness comes with significant risks. The same platforms that spread truth can also house falsehoods, deepen divides, and algorithmically create echo chambers. Instances of election meddling through fake profiles, organized harassment, and widespread misinformation have compromised the integrity of voting processes in various countries. Additionally, content that evokes strong emotions is often promoted for its engagement potential rather than its factual accuracy, turning political conversations into noisy, superficial confrontations. The impact of social media on democracy is thus not just a matter of its technical design, but also the ethical standards guiding its use. Effective regulation, enhanced media literacy, and transparency in algorithms are vital to leverage its democratic advantages while curbing its detrimental effects. Ultimately, social media is a reflection of collective societal actions. Its role as either a support for democratic strength or a means of manipulating public opinion depends greatly on the responsible conduct of users, institutions, and the platforms themselves.",
+      "passagePrompt": "According to the author, what influences whether social media acts to sustain or weaken democracy?"
     },
     {
       "id": "sscq_19fe68cf6004c407",

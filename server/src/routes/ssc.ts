@@ -16,6 +16,7 @@ const startAttemptSchema = z.object({
   targetSection: z
     .enum(['REASONING', 'GENERAL_AWARENESS', 'QUANT', 'ENGLISH', 'COMPUTER'])
     .optional(),
+  englishFocus: z.enum(['MIXED', 'STANDALONE_ONLY', 'PASSAGE_ONLY']).optional(),
   unseenFirst: z.boolean().optional(),
   resumeExisting: z.boolean().optional(),
 });
